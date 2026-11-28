@@ -1,5 +1,5 @@
 """Who Lives Here?: Level 1 (name the friend) and Level 2 (two friends, then step or skip), after the shared setup screen."""
-from helpers import LEFT, RIGHT, clean
+from helpers import LEFT, RIGHT, answer_who, clean, fast_timers, play, skip
 
 
 def start(page, base_url, query=""):
@@ -9,18 +9,10 @@ def start(page, base_url, query=""):
     page.wait_for_selector('#stage[data-phase="id"]')
 
 
-def answer_animal(page):
-    target = page.get_attribute("#stage", "data-target")
-    page.click(f'.choice[data-i="{target}"]')
-    return int(target)
-
-
 def test_level_1_left_hand_plays_ten_rounds_of_left_hand_notes(page, base_url):
+    # One of the few tests that plays a whole game at real speed, waiting out every pause (about 25 seconds).
     start(page, base_url)
-    seen = []
-    for _ in range(10):
-        page.wait_for_selector('#stage[data-phase="id"]')
-        seen.append(answer_animal(page))
+    seen = [answer_who(page) for _ in range(10)]
     page.wait_for_selector("#finish:not([hidden])", timeout=5000)
     assert set(seen) <= LEFT
     assert all(a != b for a, b in zip(seen, seen[1:])), "no note twice in a row"
@@ -51,29 +43,27 @@ def test_a_wrong_pick_is_gentle_and_costs_the_star(page, base_url):
 
 
 def test_right_hand_only_asks_right_hand_notes(page, base_url):
+    fast_timers(page)
     page.goto(base_url + "who-lives-here/")
     page.click('#handSeg button[data-v="right"]')
     page.click("#playBtn")
-    seen = []
-    for _ in range(4):
-        page.wait_for_selector('#stage[data-phase="id"]')
-        seen.append(answer_animal(page))
+    seen = play(page, answer_who, rounds=4)
     assert set(seen) <= RIGHT
 
 
 def test_level_2_names_both_friends_then_step_or_skip(page, base_url):
+    fast_timers(page)
     page.goto(base_url + "who-lives-here/")
     page.click('#levelSeg button[data-v="2"]')
     page.click("#playBtn")
-    for _ in range(2):
-        page.wait_for_selector('#stage[data-phase="id"]')
-        answer_animal(page)
+    play(page, answer_who, rounds=2)
     page.wait_for_selector('#stage[data-phase="interval"]')
     assert page.locator(".choice.int").count() == 2
     answer = page.get_attribute("#stage", "data-answer")
     assert answer in ("step", "skip")
     page.click(f'.choice[data-int="{answer}"]')
     assert page.locator("#ask").inner_text().lower().startswith(f"a {answer}")
+    skip(page)
     page.wait_for_selector(".slot.filled.pair")
     clean(page)
 
@@ -97,6 +87,7 @@ def test_a_seed_deals_the_same_game_every_time(page, base_url):
 
 
 def test_setup_comes_first_and_the_friends_are_shared_with_note_flash(page, base_url):
+    fast_timers(page)
     page.goto(base_url + "note-flash/")
     page.click('#handSeg button[data-v="right"]')
     for i in (11, 12, 13, 14):  # Note Flash: Charlie, Donna, Ellie, Felix
@@ -107,10 +98,7 @@ def test_setup_comes_first_and_the_friends_are_shared_with_note_flash(page, base
     on = page.locator('.fr[aria-pressed="true"]').evaluate_all("els => els.map(e => Number(e.dataset.i))")
     assert on == [7, 8, 9, 10]
     page.click("#playBtn")
-    seen = set()
-    for _ in range(6):
-        page.wait_for_selector('#stage[data-phase="id"]')
-        seen.add(answer_animal(page))
+    seen = set(play(page, answer_who, rounds=6))
     assert seen <= {7, 8, 9, 10}
     clean(page)
 

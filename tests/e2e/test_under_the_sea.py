@@ -1,7 +1,7 @@
 """Under the Sea: meet the friends, both hands."""
 import pytest
 
-from helpers import clean
+from helpers import clean, fast_timers, skip
 
 
 def test_opens_on_the_sea_friends_with_their_piano_keys(page, base_url):
@@ -43,9 +43,10 @@ def test_laptop_arrow_keys_walk_through_the_friends(page, base_url):
 
 
 def test_parade_visits_every_friend_and_ends(page, base_url):
+    fast_timers(page)
     page.goto(base_url + "under-the-sea/")
     page.click("#paradeBtn")
-    page.wait_for_timeout(8 * 420 + 400)
+    skip(page, 8 * 420 + 400)
     assert page.locator("#paradeBtn").is_enabled()
     assert page.locator("#cardName").inner_text() == "Charlie Cat"  # the parade ends at the top, middle C
     clean(page)

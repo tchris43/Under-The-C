@@ -7,6 +7,7 @@ import functools
 import http.server
 import os
 import socketserver
+import sys
 import threading
 from pathlib import Path
 
@@ -22,10 +23,17 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+class _Server(socketserver.ThreadingTCPServer):
+    def handle_error(self, request, client_address):
+        # A test that closes its page mid-download drops the connection; that is not a failure worth printing.
+        if not isinstance(sys.exc_info()[1], (ConnectionResetError, BrokenPipeError)):
+            super().handle_error(request, client_address)
+
+
 @pytest.fixture(scope="session")
 def base_url():
     handler = functools.partial(_QuietHandler, directory=str(SITE))
-    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    httpd = _Server(("127.0.0.1", 0), handler)
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{httpd.server_address[1]}/"
