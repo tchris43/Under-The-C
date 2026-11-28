@@ -36,13 +36,13 @@ def test_sections_show_the_right_friends(page, base_url):
     assert page.locator("#piano .wkey").count() == 15
 
 
-def test_land_friends_stand_on_a_hill_that_only_shows_with_them(page, base_url):
+def test_land_friends_have_ground_that_only_shows_with_them(page, base_url):
     page.goto(base_url + "under-the-sea/")
     assert page.locator("#world .land").count() == 0  # only Charlie Cat sits above the sea here
     for section in ("right", "all"):
         page.click(f'#sectionSeg button[data-v="{section}"]')
         assert page.locator("#world .land").count() == 1
-        # The hill is drawn behind the friends, so tapping a friend still picks it.
+        # The ground is drawn behind the friends, so tapping a friend still picks it.
         page.click('#world .char[data-i="11"]')
         assert page.locator("#cardName").inner_text() == "Gracie Giraffe"
     clean(page)
