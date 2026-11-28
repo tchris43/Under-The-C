@@ -15,6 +15,12 @@ concurrency:
 
 jobs:
   test:
+    # One job per browser engine, side by side, so each stays well under the time limit.
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    name: test (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,12 +36,12 @@ jobs:
       - name: Install test tools
         run: |
           python -m pip install -r requirements-dev.txt
-          python -m playwright install --with-deps chromium webkit
+          python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Unit tests (music rules and game logic)
         run: node --test tests/unit/*.test.js
-      - name: Browser tests (Chrome and iPad Safari engines)
+      - name: Browser tests (${{ matrix.browser }}; webkit is the iPad Safari engine)
         env:
-          BROWSERS: chromium,webkit
+          BROWSERS: ${{ matrix.browser }}
         run: python -m pytest tests/e2e -q
 
   deploy:
