@@ -148,7 +148,7 @@ function miss(el, why) {
     if (!el.classList.contains('lk')) later(() => el.classList.remove('no'), 400);
   }
   const n = NOTES[state.target];
-  if (why === 'octave') say(`Right letter! Find the other ${n.letter}.`);
+  if (why === 'octave') say(`Right letter! Find the right ${n.letter}.`);
   else if (state.misses >= 2) {
     const g = $('#ghostG');
     g.innerHTML = `<g transform="translate(${spatialX(n.step)} ${yOf(n.step)}) scale(.95)">${charSVG(n.id)}</g>`;

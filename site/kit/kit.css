@@ -147,7 +147,7 @@ body:not(.kb) .kbtip { display: none }
 .setup .field { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 100% }
 .setup .field .seg { max-width: 100% }
 .setup h3 { margin: 0; font: 800 17px/1.2 var(--font-body); color: var(--ink-soft) }
-.friends { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 640px }  /* 6 + 6 */
+.friends { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 720px }  /* 8 + 7: left hand, then the right hand above middle C */
 .fr { --c: #ccc; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 84px; padding: 6px 2px;
   border: 3px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink-soft); cursor: pointer;
   font: 800 18px/1 var(--font-display); touch-action: manipulation; box-shadow: 0 4px 0 var(--line); opacity: .45; filter: grayscale(.9);
@@ -210,3 +210,5 @@ body[data-screen="play"] .stage .staff { margin-top: 0 }
 .update-note.in-header .btn { min-height: 40px; padding: 0 12px; box-shadow: 0 3px 0 var(--line) }
 .top:has(.update-note.in-header) { gap: 10px }
 @media (max-width: 560px) { .update-note.in-header span { display: none } }
+/* On a phone the Both hands shortcut is hidden: fifteen piano keys would be too narrow for small fingers. */
+@media (max-width: 560px) { #handSeg [data-v="both"] { display: none } }

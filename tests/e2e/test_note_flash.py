@@ -114,7 +114,7 @@ def test_piano_keys_mode_needs_the_exact_key(page, base_url):
         if LETTER_OF[t] == "C":
             other = 7 if t == 0 else 0
             page.click(f'.pk[data-i="{other}"]')
-            assert page.locator("#ask").inner_text() == "Right letter! Find the other C."
+            assert page.locator("#ask").inner_text() == "Right letter! Find the right C."
             page.click(f'.pk[data-i="{t}"]')
             assert "ok" in page.locator(f'.pk[data-i="{t}"]').get_attribute("class").split()
             clean(page)

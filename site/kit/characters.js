@@ -126,10 +126,70 @@ export function clownfish() {
   <path d="M18 7 Q21 9.5 24 5" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/>
   <path d="M-4 -26 L0 -36 L4 -26Z" fill="#FFD65C" ${O}/><circle cx="0" cy="-37" r="2.6" fill="#E84B3C" ${O}/>`;
 }
+
+function fox() {
+  const c = '#E8813A';
+  return `<path d="M-19 -9 L-16 -32 L-2 -19Z" fill="${c}" ${O}/><path d="M19 -9 L16 -32 L2 -19Z" fill="${c}" ${O}/>
+  <path d="M-16.5 -27 L-16 -32 L-12.5 -28.5Z M16.5 -27 L16 -32 L12.5 -28.5Z" fill="${INK}"/>
+  <path d="M-14 -14 L-13.5 -23 L-8 -18Z M14 -14 L13.5 -23 L8 -18Z" fill="#FFD9BF"/>
+  <path d="M-19 2 L-27 7 L-18 10Z M19 2 L27 7 L18 10Z" fill="${c}" ${O}/>
+  <circle r="21" fill="${c}" ${O}/>
+  <path d="M-16 2 C-10 1 -4 4 0 8 C4 4 10 1 16 2 C14 13 8 20 0 21 C-8 20 -14 13 -16 2Z" fill="#FFF4E6"/>
+  <ellipse cx="0" cy="7" rx="3.8" ry="2.8" fill="${INK}"/>
+  <path d="M0 9.5 L0 12 M-4 12.5 Q0 16 4 12.5" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
+  ${eyes(-8, 8, -5)}${cheeks(13, 5)}`;
+}
+function giraffe() {
+  const y = '#F2BE4C', p = '#C98A3A';
+  return `<path d="M-8 -16 L-10 -30 M8 -16 L10 -30" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="-10" cy="-31" r="4.2" fill="${p}" ${O}/><circle cx="10" cy="-31" r="4.2" fill="${p}" ${O}/>
+  <ellipse cx="-22" cy="-9" rx="9" ry="4.6" fill="${y}" ${O} transform="rotate(-24 -22 -9)"/><ellipse cx="22" cy="-9" rx="9" ry="4.6" fill="${y}" ${O} transform="rotate(24 22 -9)"/>
+  <circle r="21" fill="${y}" ${O}/>
+  <circle cx="-13" cy="-9" r="3.6" fill="${p}"/><circle cx="14" cy="-11" r="2.8" fill="${p}"/><circle cx="-5" cy="-16" r="2.4" fill="${p}"/>
+  <ellipse cx="0" cy="9" rx="12" ry="8.5" fill="#F8DDA0"/>
+  <ellipse cx="-3.6" cy="6.5" rx="1.7" ry="1.3" fill="${INK}"/><ellipse cx="3.6" cy="6.5" rx="1.7" ry="1.3" fill="${INK}"/>
+  ${smile(0, 11, 4.5)}${eyes(-8, 8, -5)}${cheeks(14, 4)}`;
+}
+function ape() {           // same build as the original gorilla, in monkey browns
+  const body = '#8B5A3C', face = '#E6BC93';
+  return `<circle cx="-25" cy="-2" r="8" fill="${body}" ${O}/><circle cx="25" cy="-2" r="8" fill="${body}" ${O}/>
+  <circle cx="-25" cy="-2" r="3.6" fill="${face}"/><circle cx="25" cy="-2" r="3.6" fill="${face}"/>
+  <circle r="23" fill="${body}" ${O}/>
+  <path d="M-16 -6 C-16 -19 -2 -17 0 -9 C2 -17 16 -19 16 -6 C22 4 16 20 0 20 C-16 20 -22 4 -16 -6Z" fill="${face}"/>
+  <path d="M-3 -23 C-1 -28 4 -28 5 -24" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+  ${eyes(-7, 7, -5)}
+  <ellipse cx="-3.4" cy="6" rx="1.8" ry="1.4" fill="${INK}"/><ellipse cx="3.4" cy="6" rx="1.8" ry="1.4" fill="${INK}"/>
+  ${smile(0, 11, 5.5)}${cheeks(12, 9)}`;
+}
+function butterfly() {
+  const w1 = '#F49AB0', w2 = '#FFC94D', head = '#B48BE0';
+  const wing = s => `<ellipse cx="${s * 25}" cy="-11" rx="13" ry="15" fill="${w1}" ${O} transform="rotate(${s * 28} ${s * 25} -11)"/>
+    <ellipse cx="${s * 22}" cy="13" rx="9.5" ry="10" fill="${w2}" ${O} transform="rotate(${s * -24} ${s * 22} 13)"/>
+    <circle cx="${s * 28}" cy="-14" r="3.6" fill="#fff" opacity=".9"/><circle cx="${s * 24}" cy="14" r="2.6" fill="#fff" opacity=".9"/>`;
+  return `${wing(-1)}${wing(1)}
+  <path d="M-6 -19 C-9 -27 -12 -31 -15 -32 M6 -19 C9 -27 12 -31 15 -32" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="-15.5" cy="-32.5" r="3.4" fill="${INK}"/><circle cx="15.5" cy="-32.5" r="3.4" fill="${INK}"/>
+  <circle r="20" fill="${head}" ${O}/>
+  ${eyes(-7, 7, -4)}${smile(0, 7, 5)}${cheeks(12, 5)}`;
+}
+function chameleon() {
+  const g = '#6DBE4B', d = '#3E9A3A';
+  return `<path d="M14 14 C30 22 38 8 32 2 C27 -3 21 3 26 7" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+  <path d="M14 14 C30 22 38 8 32 2 C27 -3 21 3 26 7" fill="none" stroke="${g}" stroke-width="5" stroke-linecap="round"/>
+  <path d="M-10 -16 L-5 -30 L0 -20 L5 -30 L10 -16Z" fill="${d}" ${O}/>
+  <circle r="21" fill="${g}" ${O}/>
+  <path d="M-12 12 Q0 17 12 12" fill="none" stroke="${d}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>
+  <circle cx="-10" cy="-6" r="8" fill="${g}" ${O}/><circle cx="10" cy="-6" r="8" fill="${g}" ${O}/>
+  ${eyes(-9, 9, -6, 3.6)}${smile(0, 6, 6)}${cheeks(14, 6)}`;
+}
+
 export function charSVG(id) {
   switch (id) {
-    case 'gracie':  return gorilla('#E8618C', '#FFC2D4', true);
-    case 'flossy':  return fish('#F6C443', '#F29E2E', false);
+    case 'gracie':  return giraffe();
+    case 'felix':   return fox();
+    case 'archie':  return ape();
+    case 'bella':   return butterfly();
+    case 'carl':    return chameleon();
     case 'ellie':   return elephant();
     case 'donna':   return dog();
     case 'charlie': return cat();
