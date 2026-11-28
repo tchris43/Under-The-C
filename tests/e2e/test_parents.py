@@ -76,8 +76,15 @@ def test_the_headline_and_try_it_free_are_on_the_first_screen(browser_setup, bas
         context.close()
 
 
-def test_is_not_linked_from_the_home_page(page, base_url):
-    # On purpose: it is the Facebook landing page. Counter-example: a "For parents" link on the home page.
+def test_home_page_has_a_small_for_parents_link_at_the_bottom(page, base_url):
+    # Counter-example: the link placed among the game cards, where a child could tap it by accident.
     page.goto(base_url)
-    hrefs = page.locator("a").evaluate_all("els => els.map(a => a.getAttribute('href') || '')")
-    assert not [h for h in hrefs if "parents" in h], f"home page links to the parents page: {hrefs}"
+    link = page.get_by_role("link", name="For parents")
+    assert link.get_attribute("href") == "parents/"
+    games_bottom = page.locator("nav.games").bounding_box()
+    privacy_bottom = page.locator(".privacy").bounding_box()
+    box = link.bounding_box()
+    assert box["y"] > privacy_bottom["y"] + privacy_bottom["height"] - 1 > games_bottom["y"] + games_bottom["height"]
+    link.click()
+    assert "one friend at a time" in page.locator("h1").inner_text()
+    clean(page)
