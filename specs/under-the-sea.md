@@ -8,7 +8,7 @@ Meet the friends. Tests: `tests/e2e/test_under_the_sea.py`.
 3. Tapping a piano key does the same for that key's friend. Sliding across keys plays each one.
 4. Right hand shows the five land friends; Everyone shows all twelve. The picture zooms to that part of the staff.
    When the scene is tall (an iPad held upright), the staff and friends grow into the sky instead of leaving it empty,
-   and everything still fits on one screen.
+   and everything still fits on one screen. On an iPad on its side the sea and right-hand friends stay just as big.
 5. Coco lives inside his circus tent in his space; Daisy has her hoop on the middle line; Finn lies between the bass clef dots.
 6. Parade plays every friend on screen from low to high, then cheers.
 7. Laptop: the piano rows play the keys (shown on the keys); Note letters mode types A–G; arrows walk up and down.

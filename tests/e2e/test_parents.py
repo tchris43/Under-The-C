@@ -74,3 +74,10 @@ def test_the_headline_and_try_it_free_are_on_the_first_screen(browser_setup, bas
             assert box["y"] + box["height"] <= h, "visible without scrolling"
     finally:
         context.close()
+
+
+def test_is_not_linked_from_the_home_page(page, base_url):
+    # On purpose: it is the Facebook landing page. Counter-example: a "For parents" link on the home page.
+    page.goto(base_url)
+    hrefs = page.locator("a").evaluate_all("els => els.map(a => a.getAttribute('href') || '')")
+    assert not [h for h in hrefs if "parents" in h], f"home page links to the parents page: {hrefs}"

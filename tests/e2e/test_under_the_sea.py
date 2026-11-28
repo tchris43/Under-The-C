@@ -118,3 +118,20 @@ def test_on_an_upright_ipad_the_friends_grow_into_the_sky(browser_setup, base_ur
         assert min(sizes) >= least, f"friends are {min(sizes):.0f}px across (their glow); at least {least}px"
     finally:
         context.close()
+
+
+# iPad on its side: Taylor kept the bigger sea and right-hand friends here too (2026-11-28).
+# Counter-example: the old layout (commit fd77ac8) drew them about 83px across in iPad landscape.
+@pytest.mark.parametrize("section", ["sea", "right"])
+def test_on_a_sideways_ipad_the_sea_and_right_hand_friends_stay_big(browser_setup, base_url, section):
+    browser, _ = browser_setup
+    context = browser.new_context(viewport={"width": 1366, "height": 1024}, has_touch=True)
+    page = context.new_page()
+    try:
+        page.goto(base_url + "under-the-sea/")
+        page.click(f'#sectionSeg button[data-v="{section}"]')
+        page.wait_for_timeout(200)
+        sizes = page.locator("#world .char .ring").evaluate_all("els => els.map(e => e.getBoundingClientRect().width)")
+        assert min(sizes) >= 100, f"friends are {min(sizes):.0f}px across (their glow); at least 100px"
+    finally:
+        context.close()
