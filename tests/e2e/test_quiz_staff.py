@@ -1,0 +1,125 @@
+"""The quiz staff in Who Lives Here? and Note Flash (specs/kit.md, quiz staff): noteheads that fill their line or space
+like real sheet music, a friend that takes the note's place when it lands, a hint that never covers the note, and the
+friends' world (sky, sea, sand) behind the lines."""
+import math
+
+import pytest
+
+from helpers import LETTER_OF, clean
+
+SIZES = {"ipad-portrait": (1024, 1366), "ipad-landscape": (1366, 1024), "phone": (390, 844)}
+
+
+def open_game(browser_setup, base_url, game, size="ipad-landscape", query="?seed=4"):
+    browser, _ = browser_setup
+    w, h = SIZES[size]
+    context = browser.new_context(viewport={"width": w, "height": h}, has_touch=True)
+    page = context.new_page()
+    page.problems = []
+    page.on("pageerror", lambda e: page.problems.append(f"page error: {e}"))
+    page.outside_requests = []
+    page.goto(base_url + game + "/" + query)
+    page.click("#playBtn")
+    page.wait_for_selector('#stage[data-phase="ask"], #stage[data-phase="id"]')
+    return context, page
+
+
+def box(page, sel):
+    return page.locator(sel).first.evaluate("e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom] }")
+
+
+def space_px(page):
+    """One staff space (line to line, 40 drawing units) in CSS px."""
+    return page.evaluate("document.querySelector('#staff').getScreenCTM().a") * 40
+
+
+@pytest.mark.parametrize("game", ["who-lives-here", "note-flash"])
+@pytest.mark.parametrize("size", SIZES)
+def test_the_notehead_fills_its_line_or_space(browser_setup, base_url, game, size):
+    # Counter-example: the old head (rx 14, ry 10.5) was about 60% of a space.
+    context, page = open_game(browser_setup, base_url, game, size)
+    try:
+        # The head's true height and width on screen: a tilted ellipse, measured exactly (a bounding box would overstate it).
+        rx, ry, tilt = page.locator("#noteG .note ellipse").first.evaluate("""e => [e.rx.baseVal.value, e.ry.baseVal.value,
+            e.transform.baseVal.getItem(0).angle * Math.PI / 180]""")
+        tall = 2 * math.hypot(rx * math.sin(tilt), ry * math.cos(tilt)) / 40
+        wide = 2 * math.hypot(rx * math.cos(tilt), ry * math.sin(tilt)) / 40
+        assert 0.85 <= tall <= 1.0, f"head is {tall:.0%} of a space tall"
+        assert wide >= 1.1, "a notehead is wider than it is tall"
+        assert space_px(page) * tall >= 18, "and big enough to see on this screen"
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("game", ["who-lives-here", "note-flash"])
+def test_the_friend_takes_the_notes_place_so_no_stem_dangles(browser_setup, base_url, game):
+    # Counter-example: the old faint note (opacity .15 to .18) left its stem poking out above or below the friend.
+    context, page = open_game(browser_setup, base_url, game)
+    try:
+        t = int(page.get_attribute("#stage", "data-target"))
+        if game == "note-flash":
+            page.keyboard.press(LETTER_OF[t].lower())
+        else:
+            page.click(f'.choice[data-i="{t}"]')
+        page.wait_for_selector("#revealG > *", state="attached")
+        opacity = page.evaluate("""(() => { let o = 1; for (let e = document.querySelector('#noteG .note'); e && e.id !== 'staff'; e = e.parentElement)
+            o *= Number(e.getAttribute('opacity') ?? 1); return o })()""")
+        assert opacity == 0, f"the answered note still shows (opacity {opacity})"
+        assert page.problems == []
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_the_hint_friend_sits_beside_the_note_not_on_it(browser_setup, base_url, size):
+    # Counter-example: the old hint sat right on the note, so Charlie got a black blob face and a stem through his head.
+    context, page = open_game(browser_setup, base_url, "note-flash", size)
+    try:
+        for _ in range(3):  # a few different notes, near the left and right ends of the staff too
+            t = int(page.get_attribute("#stage", "data-target"))
+            wrong = [l for l in "CDEFGAB" if l != LETTER_OF[t]][:2]
+            for letter in wrong:
+                page.click(f'.lk[data-l="{letter}"]')
+            assert float(page.get_attribute("#ghostG", "opacity")) > 0
+            note = page.locator("#noteG .note").first.evaluate("e => { const r = e.getBBox(); return [r.x, r.y, r.x + r.width, r.y + r.height] }")
+            hint = page.locator("#ghostG > g").first.evaluate("""e => { const r = e.getBBox(), m = e.transform.baseVal.consolidate().matrix;
+                return [m.e + r.x * m.a, m.f + r.y * m.d, m.e + (r.x + r.width) * m.a, m.f + (r.y + r.height) * m.d] }""")
+            head_y = page.locator("#noteG .note ellipse").first.evaluate("e => Number(e.getAttribute('cy'))")
+            overlap_x = min(note[2], hint[2]) - max(note[0], hint[0])
+            assert overlap_x <= 6, f"the hint covers the note ({overlap_x:.0f} units)"
+            assert abs((hint[1] + hint[3]) / 2 - head_y) < 12, "the hint sits on the note's own line or space"
+            assert hint[0] >= 24 - 30 and hint[2] <= 576 + 30, "the hint stays on the staff"
+            page.keyboard.press(LETTER_OF[t].lower())
+            page.wait_for_selector('#stage[data-phase="ask"]', timeout=4000)
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("game", ["who-lives-here", "note-flash"])
+@pytest.mark.parametrize("size", SIZES)
+def test_the_staff_sits_in_the_friends_world(browser_setup, base_url, game, size):
+    # Counter-example: the old staff was plain black lines in an empty cream box.
+    context, page = open_game(browser_setup, base_url, game, size)
+    try:
+        assert page.locator("#staff .world").count() == 1
+        ctm = page.evaluate("(() => { const m = document.querySelector('#staff').getScreenCTM(); return [m.d, m.f] })()")
+        y = lambda units: ctm[1] + units * ctm[0]
+        sheet = box(page, "#stage .sheet")
+        cx = (sheet[0] + sheet[2]) / 2
+        # The world's own shape under a point (skipping the staff lines and the faint light rays drawn over it)
+        colour = lambda py: page.evaluate("""([x, y]) => { const e = document.elementsFromPoint(x, y)
+            .find(e => e.closest('.world') && e.tagName !== 'g' && !e.closest('[opacity]')); return e ? e.getAttribute('fill') : 'none' }""", [cx + 140, py])
+        sky, sea, sand = colour(y(260)), colour(y(380)), colour(y(546))
+        assert "qSky" in sky, f"sky above middle C (got {sky})"
+        assert "qSea" in sea, f"the sea below it (got {sea})"
+        assert sand not in ("none", sky, sea), "a strip of sand under the bass staff"
+        # The water's edge lies between Charlie's middle-C line (320) and the top bass line (360), away from both.
+        edge = page.evaluate("""() => { const p = [...document.querySelectorAll('#staff .world path')].find(e => e.getAttribute('fill') === 'url(#qSea)');
+            const b = p.getBBox(); return b.y }""")
+        assert 328 <= edge <= 340, f"water's edge at {edge}"
+        # The strip above the staff (question and Hear button) is sky too, not the old cream card.
+        top = page.evaluate("getComputedStyle(document.querySelector('#stage .sheet')).backgroundColor")
+        assert top != "rgb(255, 253, 246)", "the question strip is sky, not cream"
+        assert page.problems == []
+    finally:
+        context.close()

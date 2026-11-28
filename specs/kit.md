@@ -79,3 +79,17 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 41. The friends sit in tidy rows, all on screen: 5 + 5, or one row of 10 when the card is very wide (Safari on its side).
     The title and friends grow with the card, so on an iPad they fill it, still with no scrolling.
 42. With "reduce motion" on, nothing moves: the celebration is simply there, settled.
+
+## The quiz staff (kit/staff.js) — tests/e2e/test_quiz_staff.py
+42. Noteheads fill their line or space like real sheet music (85 to 100% of a space tall, wider than tall).
+43. When a friend lands on a note, it takes the note's place: no faint note or stem shows around it.
+44. A hint friend sits beside the note on the same line or space, never on top of it.
+45. The staff sits in the friends' world, in Under the Sea's palette but pale: sky above middle C, the sea below it
+    (its edge a soft colour change between middle C and the top bass line, never a line), and sand under the bass staff.
+    Spare room on an upright iPad goes above the staff, as sky with a sun and clouds.
+
+## Home page (index.html, home.css) — tests/e2e/test_home.py
+46. On an iPad or laptop the three game tiles fill the screen: one per row when held upright, three side by side on its
+    side, with big friends. The sea and sand run along the bottom edge.
+47. On a phone each tile's three friends sit in one row, and its label is a snug pill, not a bar across the card.
+48. The very bottom of the page is left free for a small link.

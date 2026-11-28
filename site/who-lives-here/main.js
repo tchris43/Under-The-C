@@ -117,7 +117,7 @@ function markCurrent() {
   const n = NOTES[state.notes[state.idx]];
   const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   ring.setAttribute('class', 'cur-ring');
-  ring.setAttribute('cx', String(xsFor()[state.idx])); ring.setAttribute('cy', String(yOf(n.step))); ring.setAttribute('r', '26');
+  ring.setAttribute('cx', String(xsFor()[state.idx])); ring.setAttribute('cy', String(yOf(n.step))); ring.setAttribute('r', '34');
   $('#noteG').appendChild(ring);
 }
 
@@ -173,7 +173,7 @@ function chooseAnimal(i, el) {
     staff.querySelectorAll('.cur-ring').forEach(e => e.remove());
     const k = state.idx;
     fly(el, n, x, () => {
-      document.getElementById(`note${k}`)?.setAttribute('opacity', '.18');
+      document.getElementById(`note${k}`)?.setAttribute('opacity', '0'); // the friend takes the note's place
       $('#revealG').insertAdjacentHTML('beforeend', `<g transform="translate(${x} ${yOf(n.step)}) scale(${state.level === 1 ? .95 : .85})"><g class="pop">${charSVG(n.id)}</g></g>`);
       $('#homes').insertAdjacentHTML('beforeend', homeMarkup(n, x));
       burst(document.getElementById('fx'), x, yOf(n.step), n.color);

@@ -8,9 +8,47 @@ import { yOf, stemUp } from './notes.js';
 const LEFT = 24, RIGHT = 576;
 const LINES = [2, 4, 6, 8, 10, -2, -4, -6, -8, -10];
 
-/** The staff with empty layers the games draw into: #homes, #arcG, #noteG, #ghostG, #revealG, #fx. */
+/** Sea surface: just under Charlie Cat's middle-C line, as in Under the Sea. */
+const WATER = 336;
+/** Top of the sand: just under the bottom bass line. */
+const SAND = 532;
+/** Sky, sea and sand are painted this far past the drawing, so a staff scaled into a taller or wider box has no empty strip. */
+const BLEED = 1200;
+
+/**
+ * The friends' world behind the staff, in the Under the Sea style but pale, so the notes stay easy to read:
+ * sky above middle C (the land friends), the sea below it (the sea friends), and a strip of sand at the bottom.
+ * The water's edge is a soft colour change, never a line that could be mistaken for a staff or ledger line.
+ * The sun and clouds sit above the drawing (y < 80): they only show when the staff is scaled into a taller box
+ * (an iPad held upright), where the games put the spare room above the staff (preserveAspectRatio xMidYMax).
+ */
+function worldMarkup() {
+  const W = 600, x0 = -BLEED, x1 = W + BLEED;
+  const waves = Array.from({ length: Math.ceil((x1 - x0) / 30) }, (_, i) => `Q${x0 + i * 30 + 15} ${WATER - 4 + (i % 2) * 8} ${x0 + i * 30 + 30} ${WATER}`).join(' ');
+  const dunes = Array.from({ length: Math.ceil((x1 - x0) / 75) }, (_, i) => `Q${x0 + i * 75 + 37.5} ${SAND - 6 + (i % 2) * 8} ${x0 + i * 75 + 75} ${SAND}`).join(' ');
+  const pebbles = [[60, 542, 5], [118, 546, 3.5], [262, 543, 4], [420, 547, 3.5], [505, 541, 5], [560, 546, 3]];
+  return `<g class="world" aria-hidden="true">
+    <defs>
+      <linearGradient id="qSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--q-sky-top)"/><stop offset="1" style="stop-color:var(--q-sky-bot)"/></linearGradient>
+      <linearGradient id="qSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--q-sea-top)"/><stop offset="1" style="stop-color:var(--q-sea-bot)"/></linearGradient>
+    </defs>
+    <rect x="${x0}" y="${-BLEED}" width="${x1 - x0}" height="${BLEED + 80}" fill="var(--q-sky-top)"/>
+    <g class="sky-extra">
+      <circle cx="${W - 52}" cy="18" r="26" fill="var(--q-sun)"/>
+      ${[[140, 30, 1], [360, 4, .8]].map(([x, y, k]) => `<g transform="translate(${x} ${y}) scale(${k})" fill="var(--q-cloud)"><ellipse rx="42" ry="14"/><circle cx="-14" cy="-8" r="14"/><circle cx="10" cy="-12" r="17"/></g>`).join('')}
+    </g>
+    <rect x="${x0}" y="80" width="${x1 - x0}" height="${WATER - 72}" fill="url(#qSky)"/>
+    <path d="M${x0} ${WATER} ${waves} L${x1} ${SAND + 4} L${x0} ${SAND + 4}Z" fill="url(#qSea)"/>
+    <path d="M${x0} ${WATER} ${waves}" fill="none" stroke="var(--q-foam)" stroke-width="3" opacity=".9"/>
+    <g fill="var(--q-foam)" opacity=".18">${[0.22, 0.5, 0.78].map(f => `<path d="M${W * f - 14} ${WATER + 4} L${W * f + 22} ${WATER + 4} L${W * f + 60} ${SAND} L${W * f + 6} ${SAND}Z"/>`).join('')}</g>
+    <path d="M${x0} ${SAND} ${dunes} L${x1} ${SAND} L${x1} ${550 + BLEED} L${x0} ${550 + BLEED}Z" fill="var(--q-sand)"/>
+    <g fill="var(--q-pebble)">${pebbles.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.4}" ry="${r}"/>`).join('')}</g>
+  </g>`;
+}
+
+/** The staff, over the friends' world, with empty layers the games draw into: #homes, #arcG, #noteG, #ghostG, #revealG, #fx. */
 export function staffMarkup() {
-  return `
+  return `${worldMarkup()}
     <g id="homes"></g>
     <g stroke="var(--sheet-ink)" stroke-width="2.4" stroke-linecap="round">${LINES.map(s => `<line x1="${LEFT}" x2="${RIGHT}" y1="${yOf(s)}" y2="${yOf(s)}"/>`).join('')}
       <line x1="${LEFT}" x2="${LEFT}" y1="120" y2="520" stroke-width="3"/><line x1="${RIGHT}" x2="${RIGHT}" y1="120" y2="520" stroke-width="3"/></g>
@@ -28,18 +66,36 @@ export function staffMarkup() {
     <g id="fx"></g>`;
 }
 
+/** Notehead size: a real notehead fills one staff space (40 units here), tilted like engraved music. */
+const HEAD_RX = 23.5, HEAD_RY = 17, TILT = -22;
+/** Where the stem meets the head: on its right edge going up, its left edge going down. */
+const STEM_DX = 21.5;
+/** Stem length: close to three staff spaces. Printed music uses three and a half, but Daisy's stem (bass middle line,
+ *  stem down) would then run off the bottom of the drawing. */
+const STEM_LEN = 108;
+
 /**
  * A quarter note on the staff, with the right stem direction and a ledger line for middle C.
+ * The head fills its line's or space's height, like real sheet music.
  * @param {number} step  @param {number} x  @param {string} [id]
  */
 export function noteMarkup(step, x, id = '') {
   const y = yOf(step);
   const stem = stemUp(step)
-    ? `<line x1="${x + 12.5}" y1="${y - 3}" x2="${x + 12.5}" y2="${y - 72}"/>`
-    : `<line x1="${x - 12.5}" y1="${y + 3}" x2="${x - 12.5}" y2="${y + 72}"/>`;
-  const ledger = step === 0 ? `<line x1="${x - 26}" x2="${x + 26}" y1="${y}" y2="${y}" stroke-width="2.6"/>` : '';
-  return `<g class="note"${id ? ` id="${id}"` : ''} data-step="${step}" data-stem="${stemUp(step) ? 'up' : 'down'}"><g stroke="var(--sheet-ink)" stroke-width="3.2" stroke-linecap="round">${ledger}${stem}</g>
-    <ellipse cx="${x}" cy="${y}" rx="14" ry="10.5" fill="var(--sheet-ink)" transform="rotate(-22 ${x} ${y})"/></g>`;
+    ? `<line class="stem" x1="${x + STEM_DX}" y1="${y - 4}" x2="${x + STEM_DX}" y2="${y - STEM_LEN}"/>`
+    : `<line class="stem" x1="${x - STEM_DX}" y1="${y + 4}" x2="${x - STEM_DX}" y2="${y + STEM_LEN}"/>`;
+  const ledger = step === 0 ? `<line x1="${x - 36}" x2="${x + 36}" y1="${y}" y2="${y}" stroke-width="2.6"/>` : '';
+  return `<g class="note"${id ? ` id="${id}"` : ''} data-step="${step}" data-stem="${stemUp(step) ? 'up' : 'down'}"><g stroke="var(--sheet-ink)" stroke-width="3.6" stroke-linecap="round">${ledger}${stem}</g>
+    <ellipse class="head" cx="${x}" cy="${y}" rx="${HEAD_RX}" ry="${HEAD_RY}" fill="var(--sheet-ink)" transform="rotate(${TILT} ${x} ${y})"/></g>`;
+}
+
+/**
+ * Where a hint friend sits: on the same line or space as the note, just beside it, so the note itself stays clear.
+ * It goes to the right of the note unless that would run past the end of the staff.
+ * @param {number} x  the note's x
+ */
+export function besideX(x) {
+  return x + 86 <= RIGHT - 40 ? x + 86 : x - 86;
 }
 
 /**
