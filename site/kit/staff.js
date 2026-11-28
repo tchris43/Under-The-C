@@ -3,13 +3,15 @@
  * The grand staff used by the quiz games, drawn in a 600 x 470 frame (viewBox "0 80 600 470").
  * Markup is built only from numbers and constants in the kit, never from user input.
  */
-import { yOf, stemUp } from './notes.js';
+import { yOf, stemUp, spatialX } from './notes.js';
 
 const LEFT = 24, RIGHT = 576;
 const LINES = [2, 4, 6, 8, 10, -2, -4, -6, -8, -10];
 
 /** Sea surface: just under Charlie Cat's middle-C line, as in Under the Sea. */
 const WATER = 336;
+/** The land's flat top, as in Under the Sea: the rim of Donna's hole, just under the treble staff. */
+const LAND_TOP = 312;
 /** Top of the sand: just under the bottom bass line. */
 const SAND = 532;
 /** Sky, sea and sand are painted this far past the drawing, so a staff scaled into a taller or wider box has no empty strip. */
@@ -17,7 +19,7 @@ const BLEED = 1200;
 
 /**
  * The friends' world behind the staff, in the Under the Sea style but pale, so the notes stay easy to read:
- * sky above middle C (the land friends), the sea below it (the sea friends), and a strip of sand at the bottom.
+ * sky and land above middle C (the land friends), the sea below it (the sea friends), and a strip of sand at the bottom.
  * The water's edge is a soft colour change, never a line that could be mistaken for a staff or ledger line.
  * The sun and clouds sit above the drawing (y < 80): they only show when the staff is scaled into a taller box
  * (an iPad held upright), where the games put the spare room above the staff (preserveAspectRatio xMidYMax).
@@ -41,8 +43,27 @@ function worldMarkup() {
     <path d="M${x0} ${WATER} ${waves} L${x1} ${SAND + 4} L${x0} ${SAND + 4}Z" fill="url(#qSea)"/>
     <path d="M${x0} ${WATER} ${waves}" fill="none" stroke="var(--q-foam)" stroke-width="3" opacity=".9"/>
     <g fill="var(--q-foam)" opacity=".18">${[0.22, 0.5, 0.78].map(f => `<path d="M${W * f - 14} ${WATER + 4} L${W * f + 22} ${WATER + 4} L${W * f + 60} ${SAND} L${W * f + 6} ${SAND}Z"/>`).join('')}</g>
+    ${landMarkup(x1)}
     <path d="M${x0} ${SAND} ${dunes} L${x1} ${SAND} L${x1} ${550 + BLEED} L${x0} ${550 + BLEED}Z" fill="var(--q-sand)"/>
     <g fill="var(--q-pebble)">${pebbles.map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.4}" ry="${r}"/>`).join('')}</g>
+  </g>`;
+}
+
+/**
+ * The land, the same shapes as Under the Sea's (PR #20): a little sand beach under Charlie Cat, then flat grassy
+ * ground from just past him, where the land friends live. Pale here, like the rest of the quiz world.
+ * @param {number} x1  how far right to paint (past the drawing)
+ */
+function landMarkup(x1) {
+  const charlie = spatialX(0), donna = spatialX(1);
+  const beach = charlie - 56, shore = donna - 0.6 * (donna - charlie) / 2, top = LAND_TOP;
+  const friends = [2, 4, 6].map(spatialX); // tufts and flowers by every other land friend, so they never crowd
+  return `<g class="land">
+    <path d="M${beach - 16} ${WATER + 6} Q${beach - 6} ${WATER - 15} ${beach + 28} ${WATER - 15} L${x1} ${WATER - 15} L${x1} ${WATER + 6}Z" fill="var(--q-sand)"/>
+    <path d="M${shore - 14} ${WATER + 6} Q${shore - 12} ${top} ${shore + 8} ${top} L${x1} ${top} L${x1} ${WATER + 6}Z" fill="var(--q-grass)"/>
+    <path d="M${shore - 12} ${WATER - 4} Q${shore - 9} ${top} ${shore + 8} ${top} L${x1} ${top}" fill="none" stroke="var(--q-grass-edge)" stroke-width="4" stroke-linecap="round"/>
+    <g fill="var(--q-flower)">${friends.map(x => `<circle cx="${x + 14}" cy="${top + 13}" r="2.6"/>`).join('')}</g>
+    <g stroke="var(--q-grass-edge)" stroke-width="2.6" stroke-linecap="round" fill="none">${friends.map(x => `<path d="M${x - 12} ${top + 16} l-3 -7 M${x - 12} ${top + 16} l3 -8"/>`).join('')}</g>
   </g>`;
 }
 

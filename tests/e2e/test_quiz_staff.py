@@ -117,6 +117,13 @@ def test_the_staff_sits_in_the_friends_world(browser_setup, base_url, game, size
         edge = page.evaluate("""() => { const p = [...document.querySelectorAll('#staff .world path')].find(e => e.getAttribute('fill') === 'url(#qSea)');
             const b = p.getBBox(); return b.y }""")
         assert 328 <= edge <= 340, f"water's edge at {edge}"
+        # The land, as in Under the Sea: a sand beach under Charlie Cat (middle C, x 345), then flat grass from just past him.
+        land = page.evaluate("""() => [...document.querySelectorAll('#staff .world .land path[fill]')].map(p => {
+            const b = p.getBBox(); return [p.getAttribute('fill'), b.x, b.y] })""")
+        beach = [l for l in land if "sand" in l[0]]
+        grass = [l for l in land if "grass" in l[0]]
+        assert beach and beach[0][1] < 345 < grass[0][1] < 372, f"beach under Charlie, grass from before Donna: {land}"
+        assert grass[0][2] == pytest.approx(312, abs=1), "the grass is flat at the rim of Donna's hole"
         # The strip above the staff (question and Hear button) is sky too, not the old cream card.
         top = page.evaluate("getComputedStyle(document.querySelector('#stage .sheet')).backgroundColor")
         assert top != "rgb(255, 253, 246)", "the question strip is sky, not cream"
