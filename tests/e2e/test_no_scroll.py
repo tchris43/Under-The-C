@@ -6,6 +6,8 @@ Sizes are the visible area: Safari loses height to its address and tab bars; the
 """
 import pytest
 
+from helpers import answer_who, fast_timers, play
+
 SIZES = {
     "safari-landscape": {"width": 1080, "height": 740},
     "safari-portrait": {"width": 810, "height": 1000},
@@ -30,14 +32,14 @@ def note_flash(page, base_url, mode):
 
 
 def who_lives_here(page, base_url, level):
+    if level == "2":
+        fast_timers(page)  # skip the pauses between the two friends and the Step / Skip question
     page.goto(base_url + "who-lives-here/")
     page.click(f'#levelSeg button[data-v="{level}"]')
     page.click("#playBtn")
     page.wait_for_selector('#stage[data-phase="id"]')
     if level == "2":  # name both friends, then the Step / Skip cards are the answers
-        for _ in range(2):
-            page.wait_for_selector('#stage[data-phase="id"]')
-            page.click(f'.choice[data-i="{page.get_attribute("#stage", "data-target")}"]')
+        play(page, answer_who, rounds=2)
         page.wait_for_selector('#stage[data-phase="interval"]')
         return ".choice.int"
     return ".choice"

@@ -1,5 +1,5 @@
 """Note Flash (Level 3): set up practice first, then name the note with the Letter Pad or on the Piano Keys."""
-from helpers import LETTER_OF, LEFT, clean
+from helpers import LETTER_OF, LEFT, answer_flash, clean, fast_timers, play
 
 
 def target(page):
@@ -35,18 +35,14 @@ def test_play_starts_the_game_with_no_settings_buttons_on_screen(page, base_url)
 
 
 def test_only_the_chosen_friends_come_up(page, base_url):
+    fast_timers(page)
     page.goto(base_url + "note-flash/")
     page.click('#handSeg button[data-v="left"]')
     for i in (0, 3, 4, 5, 6):  # leave Daisy D, Eddie E and Charlie C
         page.click(f'.fr[data-i="{i}"]')
     page.click("#playBtn")
-    seen = set()
-    for _ in range(10):
-        page.wait_for_selector('#stage[data-phase="ask"]')
-        t = target(page)
-        seen.add(t)
-        page.keyboard.press(LETTER_OF[t].lower())
-    page.wait_for_selector("#finish:not([hidden])", timeout=5000)
+    seen = set(play(page, answer_flash))
+    page.wait_for_selector("#finish:not([hidden])")
     assert seen <= {1, 2, 7}
     clean(page)
 
@@ -88,13 +84,9 @@ def test_two_misses_bring_a_hint(page, base_url):
 
 
 def test_a_full_game_ends_with_a_celebration(page, base_url):
+    # One of the few tests that plays a whole game at real speed, waiting out every pause (about 20 seconds).
     start(page, base_url)
-    seen = []
-    for _ in range(10):
-        page.wait_for_selector('#stage[data-phase="ask"]')
-        t = target(page)
-        seen.append(t)
-        page.keyboard.press(LETTER_OF[t].lower())
+    seen = [answer_flash(page) for _ in range(10)]
     page.wait_for_selector("#finish:not([hidden])", timeout=5000)
     assert set(seen) <= LEFT
     assert page.locator(".slot.filled").count() == 10
