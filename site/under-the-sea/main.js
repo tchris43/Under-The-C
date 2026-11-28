@@ -15,6 +15,7 @@ const INK = '#2A2238';
 const BLEED = 2000; // sky, sea and sand are painted this far past the drawing so a stretched scene has no empty strip
 const WATER = 336; // sea surface: just under Charlie Cat's middle-C line
 const H = 570;
+const LAND_TOP = 312; // the flat ground's top: the rim of Donna's hole, just under the treble staff
 const GLOW = 40; // radius of the ring round a chosen friend, before scaling
 // Extra room past the glow for the right-most friend: Carl Chameleon's curly tail pokes out of it when he hops.
 // AUDIT: a new friend drawn wider than about 52 units from its centre would need this raised (the glow test catches it).
@@ -75,6 +76,19 @@ function currentLayout() {
 }
 
 /* ---------- The world ---------- */
+/**
+ * Where the land friends stand: the x of each one past the shore. GUESS (Taylor asked for flat ground): the land is
+ * one flat grassy shelf at the rim of Donna's hole, from the shore just past Charlie Cat to the right edge.
+ * @param {(id: string) => number} X  @param {(id: string) => boolean} has  @param {number} s
+ * @returns {{ beach: number, shore: number, xs: number[] }}
+ */
+function landSpots(X, has, s) {
+  if (!has('donna')) return { beach: 0, shore: 0, xs: [] };
+  const gap = has('charlie') ? (X('donna') - X('charlie')) / 2 : 40 * s;
+  // Charlie Cat sits on a little sand beach where the land meets the sea; the grass starts just before Donna.
+  const beach = has('charlie') ? X('charlie') - Math.min(gap * 1.3, 56 * s) : X('donna') - gap;
+  return { beach, shore: X('donna') - gap * .6, xs: ['donna', 'ellie', 'felix', 'gracie', 'archie', 'bella', 'carl'].filter(has).map(X) };
+}
 function buildScene() {
   const vis = visible();
   const L = currentLayout();
@@ -111,11 +125,22 @@ function buildScene() {
   }).join('')}</g>`;
 
   // Story homes, behind the staff lines
+  // The land: a little sand beach under Charlie Cat, then flat grassy ground from just past him, so the land friends have
+  // somewhere to live instead of only sky. Donna's hole is dug into it and the big tree stands on it.
+  const land = landSpots(X, has, s);
+  if (land.xs.length) {
+    const x0 = land.shore, top = LAND_TOP;
+    const b0 = land.beach;
+    h += `<g class="land"><path d="M${b0 - 16} ${WATER + 6} Q${b0 - 6} ${WATER - 15} ${b0 + 28} ${WATER - 15} L${W + BLEED} ${WATER - 15} L${W + BLEED} ${WATER + 6}Z" fill="var(--sand)"/>
+    <path d="M${x0 - 14} ${WATER + 6} Q${x0 - 12} ${top} ${x0 + 8} ${top} L${W + BLEED} ${top} L${W + BLEED} ${WATER + 6}Z" fill="var(--grass)"/>
+    <path d="M${x0 - 12} ${WATER - 4} Q${x0 - 9} ${top} ${x0 + 8} ${top} L${W + BLEED} ${top}" fill="none" stroke="var(--grass-edge)" stroke-width="5" stroke-linecap="round"/>
+    <g fill="var(--flower)">${land.xs.map((x, k) => k % 2 ? '' : `<circle cx="${x + 34 * s}" cy="${top + 12}" r="3.2"/>`).join('')}</g>
+    <g stroke="var(--grass-edge)" stroke-width="3" stroke-linecap="round" fill="none">${land.xs.map(x => `<path d="M${x - 30 * s} ${top + 14} l-3 -8 M${x - 30 * s} ${top + 14} l3 -9"/>`).join('')}</g></g>`;
+  }
   if (has('archie')) {
     // The big tree (same style as Gracie Gorilla's old tree): one trunk, leaves round Archie, Bella and Carl
     const xs = ['archie', 'bella', 'carl'].filter(has).map(X), x0 = Math.min(...xs), x1 = Math.max(...xs), cx = (x0 + x1) / 2;
-    h += `<ellipse cx="${cx}" cy="${WATER + 3}" rx="${60 * s}" ry="9" fill="var(--sand)"/>
-    <rect x="${cx - 10}" y="230" width="20" height="${WATER - 228}" rx="5" fill="var(--trunk)"/>
+    h += `<rect x="${cx - 10}" y="230" width="20" height="${LAND_TOP + 8 - 230}" rx="5" fill="var(--trunk)"/>
     <path d="M${cx} 262 L${x0 + 6} 238" stroke="var(--trunk)" stroke-width="9" stroke-linecap="round"/>
     <g fill="var(--leaf)"><circle cx="${cx}" cy="200" r="58"/><circle cx="${x0}" cy="222" r="40"/><circle cx="${x1}" cy="194" r="40"/>
       <circle cx="${cx - 58}" cy="168" r="36"/><circle cx="${cx + 56}" cy="162" r="34"/><circle cx="${cx}" cy="150" r="34"/></g>`;

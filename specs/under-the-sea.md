@@ -14,6 +14,8 @@ Meet the friends. Tests: `tests/e2e/test_under_the_sea.py`.
 5. Coco lives inside his circus tent in his space; Daisy has her hoop on the middle line; Finn lies between the bass clef dots.
    Donna Dog's dirt hole is in the space under the treble staff; Felix Fox naps on his log in the first space; one big tree
    holds Archie Ape, Bella Butterfly and Carl Chameleon. Every friend sits clearly on its own line or space.
+   The land starts with a little sand beach under Charlie Cat, then flat grassy ground for the land friends (Donna's hole is dug into it,
+   the big tree stands on it); the ground is only drawn when land friends are on screen.
 6. Parade plays every friend on screen from low to high, then cheers.
 7. Laptop: the piano rows play the keys (shown on the keys); Note letters mode types A–G; arrows walk up and down.
 8. No spoken voice. Only piano sounds.
