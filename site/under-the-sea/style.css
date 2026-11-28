@@ -4,6 +4,7 @@
   --sky-top:#A9DBF5; --sky-bot:#E3F4FB; --cloud:#FFFFFF; --sun:#FFD65C; --star:0;
   --sea-top:#8AD8EF; --sea-bot:#2F86B9; --foam:#FFFFFF; --sand:#F2DCA4;
   --weed:#3FA56B; --water:#6EC3EA; --leaf:#6DBB5A; --trunk:#8B5A34;
+  --grass:#B5DE8C; --grass-edge:#7FC160; --flower:#FFFFFF;
   --staff:#2B2542;
 }
 @media (prefers-color-scheme: dark) {
@@ -11,6 +12,7 @@
     --sky-top:#172448; --sky-bot:#34497A; --cloud:#50638F; --sun:#F4EFD2; --star:1;
     --sea-top:#1F5E86; --sea-bot:#0B2742; --foam:#9FD3F0; --sand:#8C7448;
     --weed:#2B7A4E; --water:#3F8FBF; --leaf:#3F8A4A; --trunk:#5B3B22;
+    --grass:#2F5A3A; --grass-edge:#4C8A52; --flower:#F4EFD2;
     --staff:#E9ECF8;
   }
 }
