@@ -4,14 +4,14 @@
   --sky-top:#A9DBF5; --sky-bot:#E3F4FB; --cloud:#FFFFFF; --sun:#FFD65C; --star:0;
   --sea-top:#8AD8EF; --sea-bot:#2F86B9; --foam:#FFFFFF; --sand:#F2DCA4;
   --weed:#3FA56B; --water:#6EC3EA; --leaf:#6DBB5A; --trunk:#8B5A34;
-  --raincloud:#B8C4D2; --rain:#4F9FD8; --staff:#2B2542;
+  --staff:#2B2542;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --sky-top:#172448; --sky-bot:#34497A; --cloud:#50638F; --sun:#F4EFD2; --star:1;
     --sea-top:#1F5E86; --sea-bot:#0B2742; --foam:#9FD3F0; --sand:#8C7448;
     --weed:#2B7A4E; --water:#3F8FBF; --leaf:#3F8A4A; --trunk:#5B3B22;
-    --raincloud:#6A7896; --rain:#7FB8E8; --staff:#E9ECF8;
+    --staff:#E9ECF8;
   }
 }
 /* Scene */
@@ -147,3 +147,5 @@ kbd { font:800 12px/1 var(--font-body); border:1.5px solid var(--ink-soft); bord
   .story { font-size: 15px; line-height: 1.35 }
   .card .replay { min-height: 40px }
 }
+/* On a phone Everyone is hidden (main.js also leaves it): fifteen keys and friends would be too small. */
+@media (max-width: 560px) { #sectionSeg [data-v="all"] { display: none } }

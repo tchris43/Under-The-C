@@ -20,7 +20,9 @@ SIZES = {
 
 def note_flash(page, base_url, mode):
     page.goto(base_url + "note-flash/")
-    page.click('#handSeg button[data-v="both"]')  # the widest piano: all twelve keys
+    both = page.locator('#handSeg button[data-v="both"]')
+    # The widest piano on offer: all fifteen keys, or the right hand's eight on a phone, where Both is hidden.
+    page.click('#handSeg button[data-v="both"]' if both.is_visible() else '#handSeg button[data-v="right"]')
     page.click(f'#modeSeg button[data-v="{mode}"]')
     page.click("#playBtn")
     page.wait_for_selector('#stage[data-phase="ask"]')
@@ -153,6 +155,8 @@ def test_the_home_page_shows_every_game_without_scrolling(browser_setup, base_ur
 @pytest.mark.parametrize("section", ["sea", "right", "all"])
 @pytest.mark.parametrize("size", SIZES)
 def test_under_the_sea_shows_every_friend_and_the_whole_piano(browser_setup, base_url, size, section):
+    if size == "phone" and section == "all":
+        pytest.skip("Everyone is hidden on a phone (test_under_the_sea.py)")
     browser, _ = browser_setup
     context = browser.new_context(viewport=SIZES[size], has_touch=True)
     page = context.new_page()

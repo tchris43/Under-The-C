@@ -99,7 +99,8 @@ def test_a_seed_deals_the_same_game_every_time(page, base_url):
 def test_setup_comes_first_and_the_friends_are_shared_with_note_flash(page, base_url):
     page.goto(base_url + "note-flash/")
     page.click('#handSeg button[data-v="right"]')
-    page.click('.fr[data-i="11"]')  # Note Flash: Charlie, Donna, Ellie, Flossy
+    for i in (11, 12, 13, 14):  # Note Flash: Charlie, Donna, Ellie, Felix
+        page.click(f'.fr[data-i="{i}"]')
     page.click("#playBtn")
     page.goto(base_url + "who-lives-here/")
     assert page.locator("#setup").is_visible() and page.locator("#game").is_hidden()

@@ -16,6 +16,9 @@ const BLEED = 2000; // sky, sea and sand are painted this far past the drawing s
 const WATER = 336; // sea surface: just under Charlie Cat's middle-C line
 const H = 570;
 const GLOW = 40; // radius of the ring round a chosen friend, before scaling
+// Extra room past the glow for the right-most friend: Carl Chameleon's curly tail pokes out of it when he hops.
+// AUDIT: a new friend drawn wider than about 52 units from its centre would need this raised (the glow test catches it).
+const REACH = GLOW + 12;
 
 /** Each section shows a set of friends and zooms the picture to its half of the world. */
 const SECTIONS = {
@@ -50,10 +53,11 @@ const visible = () => SECTIONS[state.section].notes;
 function layoutFor(width, height, count, viewHeight) {
   if (width < 700) {
     const W = count > 8 ? 820 : 640, s = count > 8 ? .74 : .9;
-    // The last friend sits a whole glow (radius 40, scaled) plus a margin in from the edge, so its glow is never cut off.
-    return { W, x0: 150, x1: W - Math.ceil(GLOW * s) - 8, s, clefX: 16, xs: {} };
+    // The last friend sits a whole glow (radius 40, scaled), room for a tail, and a margin in from the edge,
+    // so it is never cut off.
+    return { W, x0: 150, x1: W - Math.ceil(REACH * s) - 8, s, clefX: 16, xs: {} };
   }
-  const s = count > 8 ? .82 : 1, edge = Math.ceil(GLOW * s) + 8, x0 = 175;
+  const s = count > 8 ? .82 : 1, edge = Math.ceil(REACH * s) + 8, x0 = 175;
   // A tall scene (an iPad held upright) would leave empty sky above a 1000-wide drawing. Narrow the drawing until
   // it fills the scene's height, but never so far that neighbouring friends' glows overlap by more than a tenth.
   // AUDIT: height is the scene's own box, which the one-screen layout sets from what's left; it never depends on
@@ -61,7 +65,7 @@ function layoutFor(width, height, count, viewHeight) {
   const fill = height > 0 ? width / height * viewHeight : 1000;
   const narrowest = x0 + (count - 1) * 2 * GLOW * s * .9 + edge;
   const W = Math.round(Math.min(1000, Math.max(narrowest, fill)));
-  if (W >= 1000) return { W: 1000, x0: 205, x1: 950, s, clefX: 24, xs: {} };
+  if (W >= 1000) return { W: 1000, x0: 205, x1: 1000 - edge, s, clefX: 24, xs: {} };
   return { W, x0, x1: W - edge, s, clefX: 24, xs: {} };
 }
 /** The layout for the scene as it is now. */
@@ -107,15 +111,17 @@ function buildScene() {
   }).join('')}</g>`;
 
   // Story homes, behind the staff lines
-  if (has('gracie')) {
-    const gr = X('gracie');
-    h += `<ellipse cx="${gr}" cy="${WATER + 3}" rx="${52 * s}" ry="9" fill="var(--sand)"/>
-    <rect x="${gr - 8}" y="258" width="16" height="${WATER - 256}" rx="4" fill="var(--trunk)"/>
-    <g fill="var(--leaf)"><circle cx="${gr}" cy="238" r="38"/><circle cx="${gr - 30}" cy="252" r="22"/><circle cx="${gr + 28}" cy="250" r="22"/><circle cx="${gr}" cy="206" r="24"/></g>`;
+  if (has('archie')) {
+    // The big tree (same style as Gracie Gorilla's old tree): one trunk, leaves round Archie, Bella and Carl
+    const xs = ['archie', 'bella', 'carl'].filter(has).map(X), x0 = Math.min(...xs), x1 = Math.max(...xs), cx = (x0 + x1) / 2;
+    h += `<ellipse cx="${cx}" cy="${WATER + 3}" rx="${60 * s}" ry="9" fill="var(--sand)"/>
+    <rect x="${cx - 10}" y="230" width="20" height="${WATER - 228}" rx="5" fill="var(--trunk)"/>
+    <path d="M${cx} 262 L${x0 + 6} 238" stroke="var(--trunk)" stroke-width="9" stroke-linecap="round"/>
+    <g fill="var(--leaf)"><circle cx="${cx}" cy="200" r="58"/><circle cx="${x0}" cy="222" r="40"/><circle cx="${x1}" cy="194" r="40"/>
+      <circle cx="${cx - 58}" cy="168" r="36"/><circle cx="${cx + 56}" cy="162" r="34"/><circle cx="${cx}" cy="150" r="34"/></g>`;
   }
-  if (has('flossy')) h += `<ellipse cx="${X('flossy')}" cy="260" rx="${54 * s}" ry="17" fill="var(--water)"/>`;
-  if (has('donna')) h += `<g transform="translate(${X('donna')} 196)"><g fill="var(--raincloud)"><ellipse rx="38" ry="13"/><circle cx="-13" cy="-9" r="13"/><circle cx="10" cy="-13" r="16"/></g>
-    <path d="M-20 18 l-3 12 M-4 22 l-3 12 M12 18 l-3 12 M-12 44 l-3 12 M6 44 l-3 12 M22 40 l-3 12" stroke="var(--rain)" stroke-width="3" stroke-linecap="round"/></g>`;
+  if (has('felix')) h += `<g transform="translate(${X('felix')} ${272}) scale(${.55 * s / .9})"><rect x="-38" y="-12" width="76" height="24" rx="12" fill="#A0673A" stroke="${INK}" stroke-width="2.6"/><ellipse cx="34" cy="0" rx="7" ry="12" fill="#D9A06A" stroke="${INK}" stroke-width="2.6"/></g>`;
+  if (has('donna')) h += `<g transform="translate(${X('donna')} 314)"><ellipse rx="${40 * s}" ry="8" fill="#5B3A22"/><path d="M${-46 * s} 4 C${-42 * s} -8 ${-30 * s} -9 ${-26 * s} 2Z M${26 * s} 2 C${30 * s} -10 ${44 * s} -8 ${48 * s} 4Z" fill="#9C6B43"/></g>`;
   if (has('benny')) h += `<g fill="none" stroke="var(--foam)" stroke-width="2.4" opacity=".85"><ellipse cx="${X('benny')}" cy="${WATER + 6}" rx="${34 * s}" ry="5"/><ellipse cx="${X('benny')}" cy="${WATER + 8}" rx="${50 * s}" ry="8" opacity=".5"/></g>`;
   if (has('daisy')) {
     const dx = X('daisy') + 24 * s;
@@ -352,6 +358,14 @@ function setSection(v) {
 }
 const markSection = radioGroup($('#sectionSeg'), setSection, state.section);
 
+// On a phone Everyone is hidden (style.css), so a phone never sits on it: not from a saved choice, not after narrowing.
+// AUDIT: this width must match the max-width in style.css; if they drift, Everyone can show with no way out or vanish.
+const phoneWidth = matchMedia('(max-width: 560px)');
+function leaveEveryoneOnAPhone() {
+  if (phoneWidth.matches && state.section === 'all') { setSection('sea'); markSection('sea'); }
+}
+phoneWidth.addEventListener('change', leaveEveryoneOnAPhone);
+
 /* ---------- Buttons ---------- */
 $('#replayBtn').addEventListener('click', () => onNote(state.sel));
 let parading = false;
@@ -370,6 +384,7 @@ $('#paradeBtn').addEventListener('click', async () => {
 
 /* ---------- Start ---------- */
 $('#brandIcon').innerHTML = clownfish();
+if (phoneWidth.matches && state.section === 'all') state.section = 'sea'; // a phone opens on the sea friends
 markSection(state.section);
 setSection(state.section);
 new ResizeObserver(() => {

@@ -83,11 +83,12 @@ def test_settings_button_shares_the_header_row_on_a_phone(phone, base_url, path)
     assert gear["y"] < home["y"] + home["height"], "gear is beside the Games button, not below it"
 
 
-# 5. On an iPad the twelve friends sit in two even rows of six (not 11 + 1, which left G alone on a row).
+# 5. On an iPad the fifteen friends sit in two rows: the left hand's eight (low C to middle C), then the right hand's seven.
+#    (Before the new friends: 6 + 6, not 11 + 1, which left G alone on a row.)
 @pytest.mark.parametrize("size", [(1024, 1366), (810, 1000), (1366, 1024), (1080, 740)],
                          ids=["ipad-portrait", "safari-portrait", "ipad-landscape", "safari-landscape"])
 def test_the_friends_sit_in_two_even_rows_on_an_ipad(browser_setup, base_url, size):
-    # Counter-example: the old auto-fill grid, which wrapped 11 + 1 in iPad portrait and 12 in one row in landscape.
+    # Counter-example: the 6-column grid that gave 6 + 6 for twelve friends wraps fifteen as 6 + 6 + 3.
     browser, _ = browser_setup
     context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
     page = context.new_page()
@@ -97,6 +98,16 @@ def test_the_friends_sit_in_two_even_rows_on_an_ipad(browser_setup, base_url, si
         rows = {}
         for t in tops:
             rows[t] = rows.get(t, 0) + 1
-        assert list(rows.values()) == [6, 6], f"rows of 6 + 6, got {list(rows.values())}"
+        assert list(rows.values()) == [8, 7], f"rows of 8 + 7, got {list(rows.values())}"
     finally:
         context.close()
+
+
+# 6. On a phone the Both hands shortcut is hidden: fifteen piano keys would be about 22px wide. (Taylor 2026-11-28)
+@pytest.mark.parametrize("path", ["who-lives-here/", "note-flash/"])
+def test_a_phone_has_no_both_hands_shortcut(phone, base_url, path):
+    # Counter-example: without the phone rule the Both hands button shows at 390px wide.
+    phone.goto(base_url + path)
+    assert phone.locator('#handSeg button[data-v="both"]').is_hidden()
+    assert phone.locator('#handSeg button[data-v="left"]').is_visible()
+    assert phone.locator('#handSeg button[data-v="right"]').is_visible()
