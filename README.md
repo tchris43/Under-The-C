@@ -23,8 +23,8 @@ Every game offers Left hand, Right hand and Both hands practice.
 
 | Link | Branch | Who |
 | --- | --- | --- |
-| `https://tchris43.github.io/Under-The-C/` | `main` | Everyone |
-| `https://tchris43.github.io/Under-The-C/beta/` | `beta` | The teacher, with her students, first |
+| `https://notefriends.app/` | `main` | Everyone |
+| `https://notefriends.app/beta/` | `beta` | The teacher, with her students, first |
 
 Work on a branch, open a pull request into `beta`, try it in lessons, then open a pull request from `beta`
 into `main`. Either push redeploys both copies. They keep separate offline files and settings on a device.
@@ -57,7 +57,7 @@ Only a green `main` deploys.
 
 1. The repo must be public, or on GitHub Pro, for GitHub Pages.
 2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
-3. Merge to `main`. The site appears at `https://tchris43.github.io/Under-The-C/`.
+3. Merge to `main`. The site appears at `https://notefriends.app/`.
 
 ## Working on it with Claude Code
 

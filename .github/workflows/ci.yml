@@ -45,7 +45,7 @@ jobs:
         run: python -m pytest tests/e2e -q
 
   deploy:
-    # A green main reaches everyone at /Under-The-C/; a green beta reaches the teacher at /Under-The-C/beta/.
+    # A green main reaches everyone at notefriends.app/; a green beta reaches the teacher at /beta/.
     # Either push rebuilds both, from the latest main and beta.
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta')
     needs: test
