@@ -23,8 +23,8 @@ def test_games_work_offline_after_one_visit(page, base_url, browser_setup):
     try:
         for path in PAGES:
             page.goto(base_url + path)
-            assert page.locator("h1").inner_text() in ("Under the C", "Under the Sea", "Who Lives Here?", "Note Flash",
-                                                       "The way a real piano teacher teaches notes: one friend at a time.")
+            assert page.locator("h1").inner_text() in ("Note Friends", "Meet the Friends", "Who Lives Here?", "Note Flash",
+                                                       "Learn the notes one at a time.")
         # and a game still plays
         page.goto(base_url + "note-flash/")
         page.click("#playBtn")
@@ -40,7 +40,7 @@ def test_home_page_explains_how_to_install(page, base_url):
     page.goto(base_url)
     assert "Add to Home Screen" in page.locator("#install").inner_text()
     manifest = page.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
-    assert manifest["name"] == "Under the C"
+    assert manifest["name"] == "Note Friends"
 
 
 def test_an_update_shows_a_note_instead_of_reloading_mid_game(page, base_url):

@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Under the C",
-  "short_name": "Under the C",
+  "name": "Note Friends",
+  "short_name": "Note Friends",
   "description": "Piano note-reading games with the Note Friends.",
   "start_url": "./",
   "scope": "./",

@@ -1,6 +1,7 @@
-# Under the Sea (site/under-the-sea/)
+# Meet the Friends (site/under-the-sea/)
 
-Meet the friends. Tests: `tests/e2e/test_under_the_sea.py`.
+The first game: meet the friends. Its title is "Meet the Friends" (the folder keeps its old name so links keep working).
+Its sea view is still called Under the Sea. Tests: `tests/e2e/test_under_the_sea.py`.
 
 1. Opens on Under the Sea: the seven sea friends plus Charlie Cat, with matching piano keys.
 2. Tapping a friend plays its note, makes it hop, highlights its line or space, and shows its card: letter, name, where it lives, story.
