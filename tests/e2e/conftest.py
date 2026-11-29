@@ -22,6 +22,12 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def translate_path(self, path):
+        # /beta/... serves the same files, as the deployed site does with the beta copy, so tests can open either copy.
+        if path.startswith("/beta/"):
+            path = path[len("/beta"):]
+        return super().translate_path(path)
+
 
 class _Server(socketserver.ThreadingTCPServer):
     def handle_error(self, request, client_address):
@@ -38,6 +44,12 @@ def base_url():
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{httpd.server_address[1]}/"
     httpd.shutdown()
+
+
+@pytest.fixture(scope="session")
+def beta_url(base_url):
+    """The same site as the beta copy sees it (at /beta/): its home page shows every game."""
+    return base_url + "beta/"
 
 
 @pytest.fixture(scope="session")

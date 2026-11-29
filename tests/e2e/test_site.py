@@ -4,7 +4,7 @@ import pytest
 from helpers import PAGES, clean
 
 
-@pytest.mark.parametrize("path", PAGES)
+@pytest.mark.parametrize("path", PAGES + ["beta/"])
 def test_page_loads_without_errors_or_outside_requests(page, base_url, path):
     page.goto(base_url + path)
     page.wait_for_load_state("networkidle")
@@ -33,11 +33,11 @@ def test_page_is_called_note_friends(page, base_url, path):
     assert "Under the C" not in words
 
 
-def test_home_page_names_the_site_and_the_first_game(page, base_url):
-    page.goto(base_url)
+def test_home_page_names_the_site_and_the_first_game(page, base_url, beta_url):
+    page.goto(beta_url)
     assert page.locator("h1").inner_text() == "Note Friends"
     assert page.locator(".hero p").inner_text() == "Learn the notes one at a time"
-    first = page.locator("a.game").first
+    first = page.locator("a.game:visible").first
     assert first.locator(".name").inner_text() == "Meet the Friends"
     assert first.locator(".chip").text_content() == "Start here"
     manifest = page.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
@@ -73,12 +73,12 @@ def test_home_page_says_what_is_counted(page, base_url):
     assert "anonymously" in page.locator(".privacy").inner_text()
 
 
-def test_home_page_links_to_every_game(page, base_url):
-    page.goto(base_url)
-    names = page.locator("a.game .name").all_inner_texts()
+def test_beta_home_page_links_to_every_game(page, beta_url):
+    page.goto(beta_url)
+    names = page.locator("a.game:visible .name").all_inner_texts()
     assert names == ["Meet the Friends", "Who Lives Here?", "Note Flash"]
     for href, title in [("under-the-sea/", "Meet the Friends"), ("who-lives-here/", "Who Lives Here?"), ("note-flash/", "Note Flash")]:
-        page.goto(base_url)
+        page.goto(beta_url)
         page.click(f'a.game[href="{href}"]')
         assert page.locator("h1").inner_text() == title
         page.click("a.btn.home")

@@ -22,6 +22,7 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
+  'kit/channel-tag.js',
   'kit/channel.js',
   'kit/characters.js',
   'kit/kit.css',

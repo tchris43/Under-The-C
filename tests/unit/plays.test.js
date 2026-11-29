@@ -63,3 +63,12 @@ test('the public helper leaves beta pages to the beta helper', async () => {
   listeners.fetch({ request: { method: 'GET', url: 'https://tchris43.github.io/Under-The-C/note-flash/' }, respondWith: p => { handled = true; p.catch(() => {}); } });
   assert.equal(handled, true);
 });
+
+test('the early page tag names the same copy as channelOf, before the page is drawn', () => {
+  const src = readFileSync(new URL('../../site/kit/channel-tag.js', import.meta.url), 'utf8');
+  for (const pathname of ['/Under-The-C/', '/Under-The-C/beta/', '/Under-The-C/beta/who-lives-here/', '/', '/beta/']) {
+    const documentElement = { dataset: {} };
+    vm.runInNewContext(src, { document: { documentElement }, location: { pathname } });
+    assert.equal(documentElement.dataset.channel, channelOf(pathname), pathname);
+  }
+});
