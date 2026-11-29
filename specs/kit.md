@@ -88,11 +88,11 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 42. Noteheads fill their line or space like real sheet music (85 to 100% of a space tall, wider than tall).
 43. When a friend lands on a note, it takes the note's place: no faint note or stem shows around it.
 44. A hint friend sits beside the note on the same line or space, never on top of it.
-45. The staff sits in the friends' world, Meet the Friends' own scene (kit/world.js) in the same colours, so the three
-    games look like one world: sky above middle C, the sea below it (its edge between middle C and the top bass line),
-    sand under the bass staff, seaweed and bubbles. Above the water, the same land: a little sand beach under Charlie
-    Cat, then flat grass from just past him, with every friend's home (Donna's hole, Felix's log, the big tree, Benny's
-    ripples, Daisy's hoop, Coco's tent). Each note has a thin pale outline so its ink stays clear over the world.
+45. The staff sits in the friends' world, Meet the Friends' own background (kit/world.js) in the same colours, so the
+    three games look alike: sky above middle C, the sea below it (its edge between middle C and the top bass line),
+    sand under the bass staff, seaweed and bubbles, and the same land: a little sand beach under Charlie Cat, then
+    flat grass from just past him. No homes and no tree: the background is the look, never a clue to the answer.
+    Each note has a thin pale outline so its ink stays clear over the world.
     Held upright (iPad or phone), the staff fills its card as it does on an iPad on its side: the answers take the spare
     room and grow into bigger targets. Note Flash's letter keys stop at about a fifth of the screen (two rows of
     letters on a phone), so a little sky with a sun and clouds may stay above the staff.

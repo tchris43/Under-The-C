@@ -1,6 +1,6 @@
 """The quiz staff in Who Lives Here? and Note Flash (specs/kit.md, quiz staff): noteheads that fill their line or space
 like real sheet music, a friend that takes the note's place when it lands, a hint that never covers the note, and the
-friends' world behind the lines: Meet the Friends' own scene, homes and all."""
+friends' world behind the lines: Meet the Friends' own background, without the homes."""
 import math
 
 import pytest
@@ -155,7 +155,7 @@ def test_held_upright_the_staff_fills_its_card(browser_setup, base_url, game, sp
 @pytest.mark.parametrize("game", ["who-lives-here", "note-flash"])
 def test_the_world_is_meet_the_friends_scene(browser_setup, base_url, game):
     # Taylor (2026-11-29): Who Lives Here? and Note Flash should have the same background as Meet the Friends.
-    # Counter-example: PR #19's quiz world was a paler copy with no homes, tree, seaweed or bubbles.
+    # Counter-example: PR #19's quiz world was a paler copy with no seaweed or bubbles.
     context, page = open_game(browser_setup, base_url, game)
     try:
         fills = page.evaluate("""() => { const f = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).fill : null };
@@ -169,9 +169,10 @@ def test_the_world_is_meet_the_friends_scene(browser_setup, base_url, game):
                      grass: f('#world .land path[fill="var(--grass)"]'), sand: f('#world .sand') } }""")
         assert fills == want, "the same sea, grass and sand colours as Meet the Friends"
         world = page.locator("#staff .world")
-        assert world.locator(".tree").count() == 1, "the big tree"
         assert world.locator(".weed").count() >= 4 and world.locator(".bubble").count() >= 4, "seaweed and bubbles"
-        assert world.locator('path[fill="#E84B3C"]').count() >= 1, "Coco's circus tent"
+        # Taylor (2026-11-29): just the background, no homes: they would be a crutch for the answer.
+        assert world.locator(".tree").count() == 0, "no tree"
+        assert world.locator('path[fill="#E84B3C"], ellipse[fill="#5B3A22"], rect[fill="#A0673A"]').count() == 0, "no tent, hole or log"
         # Every note keeps a pale outline, so the ink stays clear over the deep sea, the tree and the homes.
         assert page.locator("#noteG .note .halo").count() >= 1
         assert page.problems == []

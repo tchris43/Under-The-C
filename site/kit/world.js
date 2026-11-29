@@ -2,7 +2,7 @@
 /**
  * The friends' world behind the grand staff, shared by every game so they all look like one place (Meet the Friends'
  * scene): sky and land above middle C, where the right-hand friends live, the sea below it for the left-hand friends,
- * sand at the bottom, and each friend's home (Donna's hole, Felix's log, the big tree, Benny's ripples, Daisy's hoop,
+ * sand at the bottom, and (in Meet the Friends) each friend's home (Donna's hole, Felix's log, the big tree, Benny's ripples, Daisy's hoop,
  * Coco's tent). Drawn in the staff's own units (yOf), behind the staff lines.
  *
  * Colours are the tokens in kit.css (--sky-top, --sea-bot, --grass, ...). Markup is built only from numbers and
@@ -38,8 +38,10 @@ function landSpots(X, has, s) {
  * @param {number} o.s  how big the friends are drawn; their homes match
  * @param {number} [o.bleed]  sky, sea and sand are painted this far past the drawing, so a stretched scene has no empty strip
  * @param {number} [o.skyY]  moves the sun and clouds up (negative) or down
+ * @param {boolean} [o.homes]  draw each friend's home (the tree, Donna's hole, ...). The quiz games leave them out:
+ *   there the world is only the look, never a clue to the answer.
  */
-export function worldMarkup({ W, H, X, s, bleed = 2000, skyY = 0 }) {
+export function worldMarkup({ W, H, X, s, bleed = 2000, skyY = 0, homes = true }) {
   const BLEED = bleed;
   const has = (/** @type {string} */ id) => X(id) !== undefined;
   const at = (/** @type {string} */ id) => /** @type {number} */ (X(id));
@@ -86,6 +88,7 @@ export function worldMarkup({ W, H, X, s, bleed = 2000, skyY = 0 }) {
     <g fill="var(--flower)">${land.xs.map((x, k) => k % 2 ? '' : `<circle cx="${x + 34 * s}" cy="${top + 12}" r="3.2"/>`).join('')}</g>
     <g stroke="var(--grass-edge)" stroke-width="3" stroke-linecap="round" fill="none">${land.xs.map(x => `<path d="M${x - 30 * s} ${top + 14} l-3 -8 M${x - 30 * s} ${top + 14} l3 -9"/>`).join('')}</g></g>`;
   }
+  if (!homes) return h;
   if (has('archie')) {
     // The big tree (same style as Gracie Gorilla's old tree): one trunk, leaves round Archie, Bella and Carl
     const xs = ['archie', 'bella', 'carl'].filter(has).map(at), x0 = Math.min(...xs), x1 = Math.max(...xs), cx = (x0 + x1) / 2;

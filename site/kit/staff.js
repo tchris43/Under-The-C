@@ -11,20 +11,20 @@ const LINES = [2, 4, 6, 8, 10, -2, -4, -6, -8, -10];
 
 /** The friends drawn in the quiz world: all of them, at their places on the staff (left to right by pitch). */
 const PLACES = Object.fromEntries(NOTES.map(n => [n.id, spatialX(n.step)]));
-/** How big the homes are drawn. The quiz places neighbours 27 units apart (Meet the Friends: about 57), so GUESS:
- *  homes a little smaller than the friends (drawn at .95 on a note), so neighbours' homes don't pile up. */
-const HOME_SIZE = .8;
+/** How far apart the flowers and grass tufts sit (they go by every other land friend). */
+const TUFT_SIZE = .8;
 /** The drawing's floor: the sand starts just under the bottom bass line (520), as in Meet the Friends. */
 const FLOOR = 556;
 
 /**
  * The friends' world behind the staff: Meet the Friends' own scene (kit/world.js), so every game is one world.
- * Sky and land above middle C, the sea below it, sand at the bottom, and every friend's home.
+ * Sky and land above middle C, the sea below it, sand at the bottom. Taylor (2026-11-29): no homes or tree here;
+ * the background keeps the look consistent and is never a crutch for the answer.
  * The sun and clouds sit above the drawing (y < 80): they only show when the staff is scaled into a taller box
  * (an iPad held upright), where the games put the spare room above the staff (preserveAspectRatio xMidYMax).
  */
 function worldLayer() {
-  return `<g class="world" aria-hidden="true">${worldMarkup({ W: 600, H: FLOOR, X: id => PLACES[id], s: HOME_SIZE, bleed: 1200, skyY: -30 })}</g>`;
+  return `<g class="world" aria-hidden="true">${worldMarkup({ W: 600, H: FLOOR, X: id => PLACES[id], s: TUFT_SIZE, bleed: 1200, skyY: -30, homes: false })}</g>`;
 }
 
 /** The staff, over the friends' world, with empty layers the games draw into: #homes, #arcG, #noteG, #ghostG, #revealG, #fx. */
@@ -68,7 +68,7 @@ export function noteMarkup(step, x, id = '') {
     ? `<line class="stem" x1="${x + STEM_DX}" y1="${y - 4}" x2="${x + STEM_DX}" y2="${y - STEM_LEN}"/>`
     : `<line class="stem" x1="${x - STEM_DX}" y1="${y + 4}" x2="${x - STEM_DX}" y2="${y + STEM_LEN}"/>`;
   const ledger = step === 0 ? `<line x1="${x - 36}" x2="${x + 36}" y1="${y}" y2="${y}" stroke-width="2.6"/>` : '';
-  // A thin pale outline under the ink (the halo) keeps the note clear over the deep sea, the tree and the homes.
+  // A thin pale outline under the ink (the halo) keeps the note clear over the deep sea.
   const halo = `<g class="halo" stroke="var(--note-halo)" stroke-width="${3.6 + 2 * HALO}" stroke-linecap="round" opacity=".85">${ledger.replace('stroke-width="2.6"', `stroke-width="${2.6 + 2 * HALO}"`)}${stem.replace(' class="stem"', '')}</g>`;
   return `<g class="note"${id ? ` id="${id}"` : ''} data-step="${step}" data-stem="${stemUp(step) ? 'up' : 'down'}">${halo}<g stroke="var(--sheet-ink)" stroke-width="3.6" stroke-linecap="round">${ledger}${stem}</g>
     <ellipse class="head" cx="${x}" cy="${y}" rx="${HEAD_RX}" ry="${HEAD_RY}" fill="var(--sheet-ink)" stroke="var(--note-halo)" stroke-width="${2 * HALO}" stroke-opacity=".85" paint-order="stroke" transform="rotate(${TILT} ${x} ${y})"/></g>`;
