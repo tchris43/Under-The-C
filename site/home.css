@@ -29,11 +29,13 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 
 .privacy { max-width: 46rem; margin: 0 auto; padding: 0 16px; font-size: 13px; line-height: 1.45; opacity: .7; text-align: center; }
 
-.shore { flex: none; height: 44px; padding-bottom: env(safe-area-inset-bottom, 0px); margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) }
+.shore { flex: none; height: 36px; padding-bottom: env(safe-area-inset-bottom, 0px); margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) }
 .shore svg { display: block; width: 100%; height: 100% }
 
 /* iPad and laptop: the tiles grow to fill the screen, with big friends and big words */
 @media (min-width: 700px) {
+  body.home .app { gap: 12px }
+  .games { gap: 14px }
   .games { flex: 1; min-height: 0 }
   .game { justify-content: center }
 }
@@ -85,5 +87,5 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .privacy { padding: 0 4px; font-size: 12px }
   .shore { height: 30px }
 }
-.for-parents { margin: 0 auto 8px; text-align: center; font-size: 13px }
-.for-parents a { display: inline-block; padding: 8px 12px; color: var(--ink-soft); font-weight: 700 }
+.for-parents { margin: -6px auto 0; text-align: center; font-size: 13px }
+.for-parents a { display: inline-block; padding: 6px 12px; color: var(--ink-soft); font-weight: 700 }

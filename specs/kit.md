@@ -88,7 +88,9 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     (its edge a soft colour change between middle C and the top bass line, never a line), and sand under the bass staff.
     Above the water, the same land as Under the Sea: a little sand beach under Charlie Cat, then flat grass from just
     past him (where the land friends live).
-    Spare room on an upright iPad goes above the staff, as sky with a sun and clouds.
+    Held upright (iPad or phone), the staff fills its card as it does on an iPad on its side: the answers take the spare
+    room and grow into bigger targets. Note Flash's letter keys stop at about a fifth of the screen (two rows of
+    letters on a phone), so a little sky with a sun and clouds may stay above the staff.
 
 ## Home page (index.html, home.css) — tests/e2e/test_home.py
 46. On an iPad or laptop the three game tiles fill the screen: one per row when held upright, three side by side on its

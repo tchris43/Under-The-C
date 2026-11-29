@@ -5,7 +5,7 @@ Name the note with no animal on it. Tests: `tests/e2e/test_note_flash.py`.
 0. The shared setup screen comes first (see kit.md): friends, answer mode, and letters on the keys (shown only for Piano Keys).
    During play there are no settings buttons on screen, only the settings icon, which brings the setup screen back.
 1. A game is ten notes from the chosen friends, placed left to right by pitch.
-2. Answer mode: Letter Pad (tap C D E F G A B) or Piano Keys (tap the exact key). The piano shows the whole hand's keys,
+2. Answer mode: Letter Pad (tap C D E F G A B; two rows on a phone held upright) or Piano Keys (tap the exact key). The piano shows the whole hand's keys,
    or both hands when the friends cross middle C.
 3. Right answer: the friend who lives there pops onto the note and takes its place, its home lights up, the button or key turns the friend's colour.
 4. Wrong answer: a soft sound and a shake. After two misses, the friend appears faintly beside the note, on its own line

@@ -220,3 +220,13 @@ body[data-screen="play"] .stage .staff { margin-top: 0 }
 @media (max-width: 560px) { .update-note.in-header span { display: none } }
 /* On a phone the Both hands shortcut is hidden: fifteen piano keys would be too narrow for small fingers. */
 @media (max-width: 560px) { #handSeg [data-v="both"] { display: none } }
+
+/* Upright iPad and phone: the staff fills its card (as on an iPad on its side) instead of floating in spare sky.
+   The card grows only up to the staff's own height (600 x 470 drawing + the question strip); the answers take the
+   rest of the room and grow into bigger targets (each game caps how big). The card grows three times as fast as the
+   answers, so it reaches the staff's height first. */
+@media (orientation: portrait) {
+  body[data-screen="play"] .game { container-type: inline-size }
+  body[data-screen="play"] .stage { flex: 3 1 0; max-height: calc((100cqw - 6px) * 470 / 600 + 60px) }
+  body[data-screen="play"] :is(.answer-area, .choices) { flex: 1 1 0 }
+}

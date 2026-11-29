@@ -130,3 +130,23 @@ def test_the_staff_sits_in_the_friends_world(browser_setup, base_url, game, size
         assert page.problems == []
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("game,spare", [("who-lives-here", 0.08), ("note-flash", 0.2)])
+@pytest.mark.parametrize("size", ["ipad-portrait", "phone"])
+def test_held_upright_the_staff_fills_its_card(browser_setup, base_url, game, spare, size):
+    # Taylor (2026-11-28): make the upright views look like the iPad on its side, where the staff fills the card.
+    # Counter-example: before, an upright iPad showed about a quarter of the card as empty sky above the staff.
+    # The answers take the room instead. Note Flash's letter keys stop at 190px tall (a fifth of the screen on a big iPad), so a little sky may stay.
+    context, page = open_game(browser_setup, base_url, game, size)
+    try:
+        sheet = box(page, "#stage .sheet")
+        a, d = page.evaluate("(() => { const m = document.querySelector('#staff').getScreenCTM(); return [m.a, m.d] })()")
+        width, height = sheet[2] - sheet[0] - 6, sheet[3] - sheet[1] - 6
+        assert 600 * a >= 0.97 * width, "the staff spans the card's width"
+        empty = (height - 54 - 470 * d) / height
+        assert empty <= spare, f"{empty:.0%} of the card is spare sky"
+        buttons = page.locator(".choice, .lk").evaluate_all("els => els.map(e => e.getBoundingClientRect().height)")
+        assert min(buttons) >= 66, "and the answers are big targets"
+    finally:
+        context.close()

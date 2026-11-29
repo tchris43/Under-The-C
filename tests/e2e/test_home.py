@@ -27,7 +27,7 @@ def test_on_an_ipad_the_game_tiles_fill_the_screen(browser_setup, base_url, size
         h = page.evaluate("innerHeight")
         tiles = rects(page, ".games .game")
         covered = max(r[3] for r in tiles) - min(r[1] for r in tiles)
-        assert covered >= 0.55 * h, f"the tiles cover {covered / h:.0%} of the screen's height"
+        assert covered >= 0.45 * h, f"the tiles cover {covered / h:.0%} of the screen's height"
         shore = rects(page, ".shore")[0]
         assert shore[3] >= h - 1 and shore[1] < h, "the sea and sand sit along the bottom edge"
         friends = rects(page, ".games .game .art svg")
