@@ -22,6 +22,7 @@ const FILES = [
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/icon-maskable-512.png',
+  'kit/channel-tag.js',
   'kit/channel.js',
   'kit/characters.js',
   'kit/kit.css',
@@ -29,8 +30,11 @@ const FILES = [
   'kit/notes.js',
   'kit/offline.js',
   'kit/plays.js',
+  'kit/settings.js',
+  'kit/setup.js',
   'kit/sound.js',
   'kit/staff.js',
+  'kit/world.js',
   'kit/ui.js',
   'under-the-sea/',
   'under-the-sea/index.html',
@@ -44,6 +48,11 @@ const FILES = [
   'note-flash/index.html',
   'note-flash/main.js',
   'note-flash/style.css',
+  'parents/',
+  'parents/index.html',
+  'parents/main.js',
+  'parents/style.css',
+  'parents/shot.png',
 ];
 
 self.addEventListener('install', event => {

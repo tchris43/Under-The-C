@@ -3,14 +3,33 @@
  * The grand staff used by the quiz games, drawn in a 600 x 470 frame (viewBox "0 80 600 470").
  * Markup is built only from numbers and constants in the kit, never from user input.
  */
-import { yOf, stemUp } from './notes.js';
+import { NOTES, yOf, stemUp, spatialX } from './notes.js';
+import { worldMarkup } from './world.js';
 
 const LEFT = 24, RIGHT = 576;
 const LINES = [2, 4, 6, 8, 10, -2, -4, -6, -8, -10];
 
-/** The staff with empty layers the games draw into: #homes, #arcG, #noteG, #ghostG, #revealG, #fx. */
+/** The friends drawn in the quiz world: all of them, at their places on the staff (left to right by pitch). */
+const PLACES = Object.fromEntries(NOTES.map(n => [n.id, spatialX(n.step)]));
+/** How far apart the flowers and grass tufts sit (they go by every other land friend). */
+const TUFT_SIZE = .8;
+/** The drawing's floor: the sand starts just under the bottom bass line (520), as in Meet the Friends. */
+const FLOOR = 556;
+
+/**
+ * The friends' world behind the staff: Meet the Friends' own scene (kit/world.js), so every game is one world.
+ * Sky and land above middle C, the sea below it, sand at the bottom. Taylor (2026-11-29): no homes or tree here;
+ * the background keeps the look consistent and is never a crutch for the answer.
+ * The sun and clouds sit above the drawing (y < 80): they only show when the staff is scaled into a taller box
+ * (an iPad held upright), where the games put the spare room above the staff (preserveAspectRatio xMidYMax).
+ */
+function worldLayer() {
+  return `<g class="world" aria-hidden="true">${worldMarkup({ W: 600, H: FLOOR, X: id => PLACES[id], s: TUFT_SIZE, bleed: 1200, skyY: -30, homes: false })}</g>`;
+}
+
+/** The staff, over the friends' world, with empty layers the games draw into: #homes, #arcG, #noteG, #ghostG, #revealG, #fx. */
 export function staffMarkup() {
-  return `
+  return `${worldLayer()}
     <g id="homes"></g>
     <g stroke="var(--sheet-ink)" stroke-width="2.4" stroke-linecap="round">${LINES.map(s => `<line x1="${LEFT}" x2="${RIGHT}" y1="${yOf(s)}" y2="${yOf(s)}"/>`).join('')}
       <line x1="${LEFT}" x2="${LEFT}" y1="120" y2="520" stroke-width="3"/><line x1="${RIGHT}" x2="${RIGHT}" y1="120" y2="520" stroke-width="3"/></g>
@@ -28,18 +47,40 @@ export function staffMarkup() {
     <g id="fx"></g>`;
 }
 
+/** Notehead size: a real notehead fills one staff space (40 units here), tilted like engraved music. */
+const HEAD_RX = 23.5, HEAD_RY = 17, TILT = -22;
+/** Where the stem meets the head: on its right edge going up, its left edge going down. */
+const STEM_DX = 21.5;
+/** Stem length: close to three staff spaces. Printed music uses three and a half, but Daisy's stem (bass middle line,
+ *  stem down) would then run off the bottom of the drawing. */
+const STEM_LEN = 108;
+/** How far the pale outline round a note reaches past its ink. */
+const HALO = 2;
+
 /**
  * A quarter note on the staff, with the right stem direction and a ledger line for middle C.
+ * The head fills its line's or space's height, like real sheet music.
  * @param {number} step  @param {number} x  @param {string} [id]
  */
 export function noteMarkup(step, x, id = '') {
   const y = yOf(step);
   const stem = stemUp(step)
-    ? `<line x1="${x + 12.5}" y1="${y - 3}" x2="${x + 12.5}" y2="${y - 72}"/>`
-    : `<line x1="${x - 12.5}" y1="${y + 3}" x2="${x - 12.5}" y2="${y + 72}"/>`;
-  const ledger = step === 0 ? `<line x1="${x - 26}" x2="${x + 26}" y1="${y}" y2="${y}" stroke-width="2.6"/>` : '';
-  return `<g class="note"${id ? ` id="${id}"` : ''} data-step="${step}" data-stem="${stemUp(step) ? 'up' : 'down'}"><g stroke="var(--sheet-ink)" stroke-width="3.2" stroke-linecap="round">${ledger}${stem}</g>
-    <ellipse cx="${x}" cy="${y}" rx="14" ry="10.5" fill="var(--sheet-ink)" transform="rotate(-22 ${x} ${y})"/></g>`;
+    ? `<line class="stem" x1="${x + STEM_DX}" y1="${y - 4}" x2="${x + STEM_DX}" y2="${y - STEM_LEN}"/>`
+    : `<line class="stem" x1="${x - STEM_DX}" y1="${y + 4}" x2="${x - STEM_DX}" y2="${y + STEM_LEN}"/>`;
+  const ledger = step === 0 ? `<line x1="${x - 36}" x2="${x + 36}" y1="${y}" y2="${y}" stroke-width="2.6"/>` : '';
+  // A thin pale outline under the ink (the halo) keeps the note clear over the deep sea.
+  const halo = `<g class="halo" stroke="var(--note-halo)" stroke-width="${3.6 + 2 * HALO}" stroke-linecap="round" opacity=".85">${ledger.replace('stroke-width="2.6"', `stroke-width="${2.6 + 2 * HALO}"`)}${stem.replace(' class="stem"', '')}</g>`;
+  return `<g class="note"${id ? ` id="${id}"` : ''} data-step="${step}" data-stem="${stemUp(step) ? 'up' : 'down'}">${halo}<g stroke="var(--sheet-ink)" stroke-width="3.6" stroke-linecap="round">${ledger}${stem}</g>
+    <ellipse class="head" cx="${x}" cy="${y}" rx="${HEAD_RX}" ry="${HEAD_RY}" fill="var(--sheet-ink)" stroke="var(--note-halo)" stroke-width="${2 * HALO}" stroke-opacity=".85" paint-order="stroke" transform="rotate(${TILT} ${x} ${y})"/></g>`;
+}
+
+/**
+ * Where a hint friend sits: on the same line or space as the note, just beside it, so the note itself stays clear.
+ * It goes to the right of the note unless that would run past the end of the staff.
+ * @param {number} x  the note's x
+ */
+export function besideX(x) {
+  return x + 86 <= RIGHT - 40 ? x + 86 : x - 86;
 }
 
 /**

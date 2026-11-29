@@ -4,7 +4,7 @@ import pytest
 from helpers import PAGES, clean
 
 
-@pytest.mark.parametrize("path", PAGES)
+@pytest.mark.parametrize("path", PAGES + ["beta/"])
 def test_page_loads_without_errors_or_outside_requests(page, base_url, path):
     page.goto(base_url + path)
     page.wait_for_load_state("networkidle")
@@ -19,6 +19,35 @@ def test_page_locks_down_what_it_can_load(page, base_url, path):
     assert "script-src 'self'" in csp
     assert "object-src 'none'" in csp
     assert page.get_attribute('meta[name="referrer"]', "content") == "no-referrer"
+
+
+@pytest.mark.parametrize("path", PAGES)
+def test_page_is_called_note_friends(page, base_url, path):
+    # Counter-example: a tab or home-screen title still saying the old name, "Under the C".
+    page.goto(base_url + path)
+    assert page.title() == "Note Friends" or page.title().endswith(" · Note Friends")
+    words = page.locator("body").inner_text() + page.title()
+    for meta in page.locator('meta[name="apple-mobile-web-app-title"]').all():
+        words += meta.get_attribute("content")
+        assert meta.get_attribute("content") == "Note Friends"
+    assert "Under the C" not in words
+
+
+def test_home_page_names_the_site_and_the_first_game(page, base_url, beta_url):
+    page.goto(beta_url)
+    assert page.locator("h1").inner_text() == "Note Friends"
+    assert page.locator(".hero p").inner_text() == "Learn the notes one at a time"
+    first = page.locator("a.game:visible").first
+    assert first.locator(".name").inner_text() == "Meet the Friends"
+    assert first.locator(".chip").inner_text().lower() == "start here"
+    manifest = page.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
+    assert manifest["name"] == manifest["short_name"] == "Note Friends"
+
+
+@pytest.mark.parametrize("path", ["", "parents/"])
+def test_home_and_parents_pages_carry_a_quiet_copyright(page, base_url, path):
+    page.goto(base_url + path)
+    assert page.locator(".copyright").text_content() == "© 2026 Note Friends"
 
 
 @pytest.mark.parametrize("path", PAGES)
@@ -44,14 +73,14 @@ def test_home_page_says_what_is_counted(page, base_url):
     assert "anonymously" in page.locator(".privacy").inner_text()
 
 
-def test_home_page_links_to_every_game(page, base_url):
-    page.goto(base_url)
-    names = page.locator("a.game .name").all_inner_texts()
-    assert names == ["Under the Sea", "Who Lives Here?", "Note Flash"]
-    for href, title in [("under-the-sea/", "Under the Sea"), ("who-lives-here/", "Who Lives Here?"), ("note-flash/", "Note Flash")]:
-        page.goto(base_url)
+def test_beta_home_page_links_to_every_game(page, beta_url):
+    page.goto(beta_url)
+    names = page.locator("a.game:visible .name").all_inner_texts()
+    assert names == ["Meet the Friends", "Who Lives Here?", "Note Flash"]
+    for href, title in [("under-the-sea/", "Meet the Friends"), ("who-lives-here/", "Who Lives Here?"), ("note-flash/", "Note Flash")]:
+        page.goto(beta_url)
         page.click(f'a.game[href="{href}"]')
         assert page.locator("h1").inner_text() == title
         page.click("a.btn.home")
-        assert page.locator("h1").inner_text() == "Under the C"
+        assert page.locator("h1").inner_text() == "Note Friends"
     clean(page)

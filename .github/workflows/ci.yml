@@ -15,6 +15,12 @@ concurrency:
 
 jobs:
   test:
+    # One job per browser engine, side by side, so each stays well under the time limit.
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    name: test (${{ matrix.browser }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,16 +36,16 @@ jobs:
       - name: Install test tools
         run: |
           python -m pip install -r requirements-dev.txt
-          python -m playwright install --with-deps chromium webkit
+          python -m playwright install --with-deps ${{ matrix.browser }}
       - name: Unit tests (music rules and game logic)
         run: node --test tests/unit/*.test.js
-      - name: Browser tests (Chrome and iPad Safari engines)
+      - name: Browser tests (${{ matrix.browser }}; webkit is the iPad Safari engine)
         env:
-          BROWSERS: chromium,webkit
+          BROWSERS: ${{ matrix.browser }}
         run: python -m pytest tests/e2e -q
 
   deploy:
-    # A green main reaches everyone at /Under-The-C/; a green beta reaches the teacher at /Under-The-C/beta/.
+    # A green main reaches everyone at notefriends.app/; a green beta reaches the teacher at /beta/.
     # Either push rebuilds both, from the latest main and beta.
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/beta')
     needs: test
@@ -65,7 +71,7 @@ jobs:
             git -C stable fetch --depth 1 origin beta
             git -C stable worktree add ../beta FETCH_HEAD
             sed -i "s/__VERSION__/$(git -C beta rev-parse HEAD)/" beta/site/sw.js
-            sed -i 's/"name": "Under the C"/"name": "Under the C Beta"/; s/"short_name": "Under the C"/"short_name": "UTC Beta"/' beta/site/manifest.webmanifest
+            sed -i 's/"name": "Note Friends"/"name": "Note Friends Beta"/; s/"short_name": "Note Friends"/"short_name": "NF Beta"/; s/"name": "Under the C"/"name": "Under the C Beta"/; s/"short_name": "Under the C"/"short_name": "UTC Beta"/' beta/site/manifest.webmanifest
             rm -rf stable/site/beta
             cp -r beta/site stable/site/beta
           fi

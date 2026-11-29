@@ -9,14 +9,20 @@ import { charSVG, clownfish } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
 import { $, radioGroup, memory, hasKeyboard, reducedMotion, replay } from '../kit/ui.js';
 import { enableOffline } from '../kit/offline.js';
+import { worldMarkup } from '../kit/world.js';
 
 const INK = '#2A2238';
-const WATER = 336; // sea surface: just under Charlie Cat's middle-C line
+// AUDIT: BLEED must exceed the widest letterbox gap; 2000 drawing units covers any screen we target.
+const BLEED = 2000; // sky, sea and sand are painted this far past the drawing so a stretched scene has no empty strip
 const H = 570;
+const GLOW = 40; // radius of the ring round a chosen friend, before scaling
+// Extra room past the glow for the right-most friend: Carl Chameleon's curly tail pokes out of it when he hops.
+// AUDIT: a new friend drawn wider than about 52 units from its centre would need this raised (the glow test catches it).
+const REACH = GLOW + 12;
 
 /** Each section shows a set of friends and zooms the picture to its half of the world. */
 const SECTIONS = {
-  right: { notes: HANDS.right, tag: 'The right-hand friends live on land', view: [16, 356] },
+  right: { notes: HANDS.right, tag: 'The right-hand friends live on land', view: [16, 366] }, // down to Charlie Cat's glow
   all: { notes: HANDS.both, tag: 'Land friends up top, sea friends down below', view: [0, H] },
   sea: { notes: HANDS.left, tag: 'The left-hand friends live under middle C', view: [266, H] },
 };
@@ -38,75 +44,47 @@ if (!(state.section in SECTIONS)) state.section = 'sea';
 const world = $('#world');
 const visible = () => SECTIONS[state.section].notes;
 
-/** @param {number} width  @param {number} count */
-function layoutFor(width, count) {
+/**
+ * How wide the drawing is (in drawing units) and how big the friends are. The drawing is scaled to the scene's width,
+ * so a narrower drawing shows everything bigger.
+ * @param {number} width  @param {number} height  the scene box, in CSS px
+ * @param {number} count  @param {number} viewHeight  the section's slice of the drawing, in drawing units
+ */
+function layoutFor(width, height, count, viewHeight) {
   if (width < 700) {
-    const W = count > 8 ? 820 : 640;
-    return { W, x0: 150, x1: W - 34, s: count > 8 ? .74 : .9, clefX: 16, xs: {} };
+    const W = count > 8 ? 820 : 640, s = count > 8 ? .74 : .9;
+    // The last friend sits a whole glow (radius 40, scaled), room for a tail, and a margin in from the edge,
+    // so it is never cut off.
+    return { W, x0: 150, x1: W - Math.ceil(REACH * s) - 8, s, clefX: 16, xs: {} };
   }
-  return { W: 1000, x0: 205, x1: 950, s: count > 8 ? .82 : 1, clefX: 24, xs: {} };
+  const s = count > 8 ? .82 : 1, edge = Math.ceil(REACH * s) + 8, x0 = 175;
+  // A tall scene (an iPad held upright) would leave empty sky above a 1000-wide drawing. Narrow the drawing until
+  // it fills the scene's height, but never so far that neighbouring friends' glows overlap by more than a tenth.
+  // AUDIT: height is the scene's own box, which the one-screen layout sets from what's left; it never depends on
+  // the drawing, so this can't feed back into itself. If .scene ever sizes from its content, this loops.
+  const fill = height > 0 ? width / height * viewHeight : 1000;
+  const narrowest = x0 + (count - 1) * 2 * GLOW * s * .9 + edge;
+  const W = Math.round(Math.min(1000, Math.max(narrowest, fill)));
+  if (W >= 1000) return { W: 1000, x0: 205, x1: 1000 - edge, s, clefX: 24, xs: {} };
+  return { W, x0, x1: W - edge, s, clefX: 24, xs: {} };
+}
+/** The layout for the scene as it is now. */
+function currentLayout() {
+  const scene = $('#scene'), [vy0, vy1] = SECTIONS[state.section].view;
+  return layoutFor(scene.clientWidth || 1000, scene.clientHeight, visible().length, vy1 - vy0);
 }
 
-/* ---------- The world ---------- */
+/* ---------- The scene ---------- */
 function buildScene() {
   const vis = visible();
-  const L = layoutFor($('#scene').clientWidth || 1000, vis.length);
+  const L = currentLayout();
   state.layout = L;
   const { W, s } = L, left = L.clefX, right = W - 20;
   vis.forEach((i, k) => { L.xs[i] = L.x0 + (L.x1 - L.x0) * k / Math.max(1, vis.length - 1); });
   const X = (/** @type {string} */ id) => L.xs[NOTES.findIndex(n => n.id === id)];
   const has = (/** @type {string} */ id) => X(id) !== undefined;
-  const waves = Array.from({ length: Math.ceil(W / 24) + 1 }, (_, i) => `Q${i * 24 + 12} ${WATER - 5 + (i % 2) * 10} ${i * 24 + 24} ${WATER}`).join(' ');
-
-  let h = `<defs>
-    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient>
-    <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea-top)"/><stop offset="1" style="stop-color:var(--sea-bot)"/></linearGradient>
-  </defs>
-  <rect width="${W}" height="${WATER + 8}" fill="url(#skyG)"/>
-  <g class="stars" fill="#FFF7D6">${[[90, 40], [210, 70], [330, 28], [470, 58], [590, 24], [700, 80], [820, 36], [530, 100], [150, 104]].map(([x, y]) => `<circle cx="${x * W / 1000}" cy="${y}" r="1.8"/>`).join('')}</g>
-  <circle cx="${W - 70}" cy="62" r="30" fill="var(--sun)"/>
-  <g fill="var(--cloud)" opacity=".9">
-    <g transform="translate(${W * 0.3} 62)"><ellipse rx="42" ry="14"/><circle cx="-14" cy="-8" r="14"/><circle cx="10" cy="-12" r="17"/></g>
-    <g transform="translate(${W * 0.62} 44) scale(.8)"><ellipse rx="42" ry="14"/><circle cx="-14" cy="-8" r="14"/><circle cx="10" cy="-12" r="17"/></g>
-  </g>
-  <path d="M0 ${WATER} ${waves} L${W} ${H} L0 ${H}Z" fill="url(#seaG)"/>
-  <path d="M0 ${WATER} ${waves}" fill="none" stroke="var(--foam)" stroke-width="3" opacity=".8"/>
-  <g fill="#FFFFFF" opacity=".07">${[0.2, 0.45, 0.72].map(f => `<path d="M${W * f - 20} ${WATER} L${W * f + 30} ${WATER} L${W * f + 90} ${H} L${W * f + 10} ${H}Z"/>`).join('')}</g>
-  <g>${[0.14, 0.31, 0.5, 0.69, 0.86, 0.97].map((f, k) => {
-    const x = W * f, ht = 60 + (k % 3) * 18;
-    return `<path class="weed" style="--dl:${(-k * .7).toFixed(1)}s" d="M${x} ${H - 18} q-10 ${-ht * .25} 0 ${-ht * .5} t0 ${-ht * .5}" fill="none" stroke="var(--weed)" stroke-width="7" stroke-linecap="round"/>`;
-  }).join('')}</g>
-  <path d="M0 ${H - 22} ${Array.from({ length: Math.ceil(W / 60) + 1 }, (_, i) => `Q${i * 60 + 30} ${H - 30 + (i % 2) * 10} ${i * 60 + 60} ${H - 22}`).join(' ')} L${W} ${H} L0 ${H}Z" fill="var(--sand)"/>
-  <g>${Array.from({ length: 14 }, (_, k) => {
-    const x = (k * 73 + 40) % (W - 40) + 20, r = 3 + (k % 3) * 1.6;
-    return `<circle class="bubble" cx="${x}" cy="${H - 30}" r="${r}" style="--t:${(6 + (k % 4)).toFixed(1)}s;--dl:${(-k * .9).toFixed(1)}s"/>`;
-  }).join('')}</g>`;
-
-  // Story homes, behind the staff lines
-  if (has('gracie')) {
-    const gr = X('gracie');
-    h += `<ellipse cx="${gr}" cy="${WATER + 3}" rx="${52 * s}" ry="9" fill="var(--sand)"/>
-    <rect x="${gr - 8}" y="258" width="16" height="${WATER - 256}" rx="4" fill="var(--trunk)"/>
-    <g fill="var(--leaf)"><circle cx="${gr}" cy="238" r="38"/><circle cx="${gr - 30}" cy="252" r="22"/><circle cx="${gr + 28}" cy="250" r="22"/><circle cx="${gr}" cy="206" r="24"/></g>`;
-  }
-  if (has('flossy')) h += `<ellipse cx="${X('flossy')}" cy="260" rx="${54 * s}" ry="17" fill="var(--water)"/>`;
-  if (has('donna')) h += `<g transform="translate(${X('donna')} 196)"><g fill="var(--raincloud)"><ellipse rx="38" ry="13"/><circle cx="-13" cy="-9" r="13"/><circle cx="10" cy="-13" r="16"/></g>
-    <path d="M-20 18 l-3 12 M-4 22 l-3 12 M12 18 l-3 12 M-12 44 l-3 12 M6 44 l-3 12 M22 40 l-3 12" stroke="var(--rain)" stroke-width="3" stroke-linecap="round"/></g>`;
-  if (has('benny')) h += `<g fill="none" stroke="var(--foam)" stroke-width="2.4" opacity=".85"><ellipse cx="${X('benny')}" cy="${WATER + 6}" rx="${34 * s}" ry="5"/><ellipse cx="${X('benny')}" cy="${WATER + 8}" rx="${50 * s}" ry="8" opacity=".5"/></g>`;
-  if (has('daisy')) {
-    const dx = X('daisy') + 24 * s;
-    h += `<ellipse cx="${dx}" cy="440" rx="${11 * s}" ry="${34 * s}" fill="none" stroke="#FFC94D" stroke-width="6"/>
-    <ellipse cx="${dx}" cy="440" rx="${11 * s}" ry="${34 * s}" fill="none" stroke="#E84B3C" stroke-width="6" stroke-dasharray="9 9"/>`;
-  }
-  if (has('coco')) {
-    // Coco's circus tent fills just his space, between the 3rd and 4th bass lines
-    const cx = X('coco'), w = 50 * s, peak = 426, base = 480, seg = 8;
-    h += `<g>${Array.from({ length: seg }, (_, k) => `<path d="M${cx} ${peak} L${cx - w + k * 2 * w / seg} ${base} L${cx - w + (k + 1) * 2 * w / seg} ${base}Z" fill="${k % 2 ? '#FFFFFF' : '#E84B3C'}"/>`).join('')}
-      <path d="M${cx} ${peak} L${cx - w} ${base} L${cx + w} ${base}Z" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M${cx - 24 * s} ${base} C${cx - 24 * s} 458 ${cx - 12 * s} 446 ${cx} 446 C${cx + 12 * s} 446 ${cx + 24 * s} 458 ${cx + 24 * s} ${base}Z" fill="#3A2550" stroke="${INK}" stroke-width="2.4"/>
-      <line x1="${cx}" y1="${peak}" x2="${cx}" y2="${peak - 12}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M${cx} ${peak - 12} L${cx + 13} ${peak - 8} L${cx} ${peak - 4}Z" fill="#FFD65C" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></g>`;
-  }
+  // The world behind the staff (kit/world.js): sky, land, sea, sand and each friend's home
+  let h = worldMarkup({ W, H, X, s, bleed: BLEED });
 
   // Highlight band showing where the chosen friend lives
   h += `<rect id="home" class="home" x="${left + 96}" width="${right - left - 96}" y="0" height="0" rx="6" opacity="0"/>`;
@@ -129,7 +107,7 @@ function buildScene() {
   h += vis.map((i, k) => {
     const n = NOTES[i];
     return `<g class="char" data-i="${i}" tabindex="0" role="button" aria-label="${n.name}, note ${n.letter}" transform="translate(${L.xs[i]} ${yOf(n.step)}) scale(${s})">
-      <circle class="ring" r="40" fill="${n.color}"/>
+      <circle class="ring" r="${GLOW}" fill="${n.color}"/>
       <circle class="focus-ring" r="44"/>
       <g class="bob" style="--d:${(k * -0.37).toFixed(2)}s"><g class="hop">${charSVG(n.id)}</g></g>
       <circle r="44" fill="transparent"/>
@@ -138,6 +116,9 @@ function buildScene() {
   h += `<g id="fx"></g>`;
   const [vy0, vy1] = SECTIONS[state.section].view;
   world.setAttribute('viewBox', `0 ${vy0} ${W} ${vy1 - vy0}`);
+  // The scene box can be taller or wider than the drawing (one-screen layout). Sit the drawing on the sand
+  // and let the sky, sea and sand painted past its edges (BLEED) fill the rest, never an empty strip.
+  world.setAttribute('preserveAspectRatio', 'xMidYMax meet');
   world.innerHTML = h;
   $('#seaTag').hidden = state.section === 'right';
   applySel(false);
@@ -174,7 +155,6 @@ function onNote(i, { sound = true } = {}) {
   state.sel = i;
   if (sound) Sound.play(NOTES[i].midi);
   applySel(true);
-  flashKey(i);
   if (!state.touched) { state.touched = true; $('#hint').classList.add('gone'); }
 }
 
@@ -183,6 +163,8 @@ function applySel(animate) {
   const i = state.sel, n = NOTES[i], L = state.layout;
   if (L.xs[i] === undefined) return;
   world.querySelectorAll('.char').forEach(c => c.classList.toggle('sel', Number(/** @type {HTMLElement} */ (c).dataset.i) === i));
+  // The chosen friend's piano key stays softly lit until another friend or key is chosen.
+  document.querySelectorAll('#piano .wkey').forEach(k => k.classList.toggle('chosen', Number(/** @type {HTMLElement} */ (k).dataset.i) === i));
   const home = world.querySelector('#home');
   if (home) {
     const y = yOf(n.step), isLine = n.step % 2 === 0, hgt = isLine ? 10 : 34;
@@ -221,12 +203,6 @@ function sparkle(i) {
   }).join('');
   fx.appendChild(g);
   setTimeout(() => g.remove(), 750);
-}
-/** @param {number} i */
-function flashKey(i) {
-  const k = /** @type {HTMLElement & { _t?: number } | null} */ (document.querySelector(`#piano .wkey[data-i="${i}"]`));
-  if (!k) return;
-  k.classList.add('lit'); clearTimeout(k._t); k._t = window.setTimeout(() => k.classList.remove('lit'), 220);
 }
 
 /* ---------- Touch and mouse ---------- */
@@ -330,6 +306,14 @@ function setSection(v) {
 }
 const markSection = radioGroup($('#sectionSeg'), setSection, state.section);
 
+// On a phone Everyone is hidden (style.css), so a phone never sits on it: not from a saved choice, not after narrowing.
+// AUDIT: this width must match the max-width in style.css; if they drift, Everyone can show with no way out or vanish.
+const phoneWidth = matchMedia('(max-width: 560px)');
+function leaveEveryoneOnAPhone() {
+  if (phoneWidth.matches && state.section === 'all') { setSection('sea'); markSection('sea'); }
+}
+phoneWidth.addEventListener('change', leaveEveryoneOnAPhone);
+
 /* ---------- Buttons ---------- */
 $('#replayBtn').addEventListener('click', () => onNote(state.sel));
 let parading = false;
@@ -348,9 +332,10 @@ $('#paradeBtn').addEventListener('click', async () => {
 
 /* ---------- Start ---------- */
 $('#brandIcon').innerHTML = clownfish();
+if (phoneWidth.matches && state.section === 'all') state.section = 'sea'; // a phone opens on the sea friends
 markSection(state.section);
 setSection(state.section);
 new ResizeObserver(() => {
-  if (layoutFor($('#scene').clientWidth, visible().length).W !== state.layout.W) buildScene();
+  if (currentLayout().W !== state.layout.W) buildScene();
 }).observe($('#scene'));
 enableOffline();

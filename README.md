@@ -1,10 +1,10 @@
-# Under the C
+# Note Friends (repo: Under the C)
 
 Piano note-reading games with the Note Friends, a set of animals who each live on one line or space of the staff.
 
 | Game | What kids do |
 | --- | --- |
-| **Under the Sea** | Meet the friends. Tap one to hear its note and see where it lives. Left-hand sea friends live under middle C; right-hand land friends live above it. |
+| **Meet the Friends** | Meet the friends. Tap one to hear its note and see where it lives. Left-hand sea friends live under middle C; right-hand land friends live above it. |
 | **Who Lives Here?** | Level 1: tap the friend who lives on the note. Level 2: name two friends, then say whether they're a step or a skip. |
 | **Note Flash** | Level 3: name the note with no friend on it, using the Letter Pad or the exact Piano Key. The friend appears as the reward. |
 
@@ -23,8 +23,8 @@ Every game offers Left hand, Right hand and Both hands practice.
 
 | Link | Branch | Who |
 | --- | --- | --- |
-| `https://tchris43.github.io/Under-The-C/` | `main` | Everyone |
-| `https://tchris43.github.io/Under-The-C/beta/` | `beta` | The teacher, with her students, first |
+| `https://notefriends.app/` | `main` | Everyone |
+| `https://notefriends.app/beta/` | `beta` | The teacher, with her students, first |
 
 Work on a branch, open a pull request into `beta`, try it in lessons, then open a pull request from `beta`
 into `main`. Either push redeploys both copies. They keep separate offline files and settings on a device.
@@ -57,7 +57,7 @@ Only a green `main` deploys.
 
 1. The repo must be public, or on GitHub Pro, for GitHub Pages.
 2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
-3. Merge to `main`. The site appears at `https://tchris43.github.io/Under-The-C/`.
+3. Merge to `main`. The site appears at `https://notefriends.app/`.
 
 ## Working on it with Claude Code
 

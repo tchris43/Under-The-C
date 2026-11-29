@@ -6,49 +6,63 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://under-the-c.goatcounter.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Piano note-reading games with the Note Friends.">
-<title>Under the C</title>
+<title>Note Friends</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="theme-color" content="#2F86B9">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Under the C">
+<meta name="apple-mobile-web-app-title" content="Note Friends">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="kit/channel-tag.js"></script>
 <link rel="stylesheet" href="kit/kit.css">
 <link rel="stylesheet" href="home.css">
 <script type="module" src="home.js"></script>
 </head>
-<body>
+<body class="home">
 <main class="app">
   <header class="hero">
     <svg class="hero-art" viewBox="-44 -44 88 88" aria-hidden="true" data-char="coco"></svg>
     <div>
-      <h1>Under the C</h1>
-      <p>Piano note games with the Note Friends</p>
+      <h1>Note Friends</h1>
+      <p>Learn the notes one at a time</p>
     </div>
   </header>
 
   <nav class="games" aria-label="Games">
-    <a class="game" href="under-the-sea/" style="--c:#5FB8C9">
+    <a class="game step1" href="under-the-sea/" style="--c:#5FB8C9">
       <span class="art" aria-hidden="true"><svg viewBox="-44 -44 88 88" data-char="daisy"></svg><svg viewBox="-44 -44 88 88" data-char="charlie"></svg><svg viewBox="-44 -44 88 88" data-char="gracie"></svg></span>
-      <span class="chip">Meet the friends</span>
-      <span class="name">Under the Sea</span>
+      <span class="chip"><span data-only="stable">Step 1 · </span>Start here</span>
+      <span class="name">Meet the Friends</span>
       <span class="line">Tap each friend to hear its note and see where it lives.</span>
+      <span class="btn soft play-now" data-only="stable">Meet them<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
     </a>
-    <a class="game" href="who-lives-here/" style="--c:#F5A31A">
+    <a class="game hero-game" href="who-lives-here/" style="--c:#F5A31A">
       <span class="art" aria-hidden="true"><svg viewBox="-44 -44 88 88" data-char="goldie"></svg><svg viewBox="-44 -44 88 88" data-char="annie"></svg><svg viewBox="-44 -44 88 88" data-char="ellie"></svg></span>
-      <span class="chip">Levels 1 and 2</span>
+      <span class="chip"><span data-only="beta">Levels 1 and 2</span><span data-only="stable">Step 2 · Free to play</span></span>
       <span class="name">Who Lives Here?</span>
-      <span class="line">Find the friend on the note, then spot steps and skips.</span>
+      <span class="line" data-only="beta">Find the friend on the note, then spot steps and skips.</span>
+      <span class="line" data-only="stable">Every line and space has a friend. Kids remember a friend more easily than a letter, and then the letters follow.</span>
+      <span class="btn play-now" data-only="stable">Play<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></span>
     </a>
-    <a class="game" href="note-flash/" style="--c:#9B6BE0">
-      <span class="art" aria-hidden="true"><svg viewBox="-44 -44 88 88" data-char="benny"></svg><svg viewBox="-44 -44 88 88" data-char="eddie"></svg><svg viewBox="-44 -44 88 88" data-char="flossy"></svg></span>
+    <a class="game" data-only="beta" href="note-flash/" style="--c:#9B6BE0">
+      <span class="art" aria-hidden="true"><svg viewBox="-44 -44 88 88" data-char="benny"></svg><svg viewBox="-44 -44 88 88" data-char="eddie"></svg><svg viewBox="-44 -44 88 88" data-char="felix"></svg></span>
       <span class="chip">Level 3</span>
       <span class="name">Note Flash</span>
       <span class="line">Name the note with letters or on the piano keys.</span>
     </a>
   </nav>
+
+  <!-- The public site is a landing for two steps (meet the friends, then play Who Lives Here?); the other games and Story Mode are teased here until they're ready -->
+  <aside class="soon" data-only="stable">
+    <span class="cast" aria-hidden="true"><svg viewBox="-44 -44 88 88" data-char="daisy"></svg><svg viewBox="-44 -44 88 88" data-char="charlie"></svg><svg viewBox="-44 -44 88 88" data-char="gracie"></svg></span>
+    <div>
+      <p class="chip">More games coming</p>
+      <p class="say">Story Mode is next: your child unlocks a new Note Friend for every note they learn.</p>
+    </div>
+    <a class="btn soft" href="https://forms.gle/3yCHtEfHkL5ee5Nr6" target="_blank" rel="noopener noreferrer">Get the early link</a>
+  </aside>
 
   <aside class="install" id="install">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
@@ -56,6 +70,16 @@
   </aside>
 
   <p class="privacy">We count finished games anonymously (like “a device finished its 4th game”) so we know whether the games help. No names, accounts, cookies or ads, and nothing that identifies your child or device.</p>
+  <p class="for-parents"><a href="parents/">For parents</a><span class="copyright">© 2026 Note Friends</span></p>
 </main>
+<!-- The friends' world along the bottom of the screen, as in Under the Sea: the sea, a sand beach, then the land friends' grass -->
+<div class="shore" aria-hidden="true">
+  <svg viewBox="0 0 1200 60" preserveAspectRatio="none"><path d="M0 14 Q25 8 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 T450 14 T500 14 T550 14 T600 14 T650 14 T700 14 T750 14 T800 14 T850 14 T900 14 T950 14 T1000 14 T1050 14 T1100 14 T1150 14 T1200 14 L1200 60 L0 60Z" fill="var(--shore-sea)"/>
+    <path d="M0 14 Q25 8 50 14 T100 14 T150 14 T200 14 T250 14 T300 14 T350 14 T400 14 T450 14 T500 14 T550 14 T600 14 T650 14 T700 14 T750 14 T800 14 T850 14 T900 14 T950 14 T1000 14 T1050 14 T1100 14 T1150 14 T1200 14" fill="none" stroke="var(--q-foam)" stroke-width="3"/>
+    <path d="M0 44 Q75 38 150 44 T300 44 T450 44 T600 44 T750 44 T900 44 T1050 44 T1200 44 L1200 60 L0 60Z" fill="var(--q-sand)"/>
+    <path d="M640 60 Q650 9 700 9 L1200 9 L1200 60Z" fill="var(--q-sand)"/>
+    <path d="M736 60 Q740 3 772 3 L1200 3 L1200 60Z" fill="var(--q-grass)"/>
+    <path d="M738 16 Q742 3 772 3 L1200 3" fill="none" stroke="var(--q-grass-edge)" stroke-width="4"/></svg>
+</div>
 </body>
 </html>

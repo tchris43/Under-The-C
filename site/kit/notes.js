@@ -29,13 +29,19 @@ export const NOTES = Object.freeze([
   { id:'charlie', name:'Charlie Cat',     letter:'C', midi:60, step:0,  color:'#4C8FE0', on:'#0F1E33', where:'Middle C · its own line',
     story:"I'm Charlie Cat! I sit on my own little line in the middle. It looks just like my long whiskers! The sea friends live below me." },
   { id:'donna',   name:'Donna Dog',       letter:'D', midi:62, step:1,  color:'#C8834A', on:'#2A1606', where:'Space below the treble staff',
-    story:"I'm Donna Dog! I don't like getting wet, so I stay in the space under the treble staff where the rain can't reach me." },
+    story:"I'm Donna Dog! I love to dig holes, so I live in the space just underneath the treble staff, in my hole." },
   { id:'ellie',   name:'Ellie Elephant',  letter:'E', midi:64, step:2,  color:'#A3ACB9', on:'#1E2230', where:'Treble staff · 1st line',
     story:"I'm Ellie Elephant! I play on the first line of the treble staff all day. Line number one is mine!" },
-  { id:'flossy',  name:'Flossy Fish',     letter:'F', midi:65, step:3,  color:'#F6C443', on:'#2A1E05', where:'Treble staff · 1st space',
-    story:"I'm Flossy Fish! I swim in my little lake in the first space. I wave at Ellie Elephant and Gracie Gorilla!" },
-  { id:'gracie',  name:'Gracie Gorilla',  letter:'G', midi:67, step:4,  color:'#E8618C', on:'#2A0C16', where:'Treble staff · 2nd line',
-    story:"I'm Gracie Gorilla! I live in my tree on the second line. I look down and watch Flossy Fish swim in her lake." },
+  { id:'felix',   name:'Felix Fox',       letter:'F', midi:65, step:3,  color:'#E8813A', on:'#2A1204', where:'Treble staff · 1st space',
+    story:"I'm Felix Fox! I nap on my log in the first space, right between Ellie and Gracie." },
+  { id:'gracie',  name:'Gracie Giraffe',  letter:'G', midi:67, step:4,  color:'#E9B53A', on:'#2A1E05', where:'Treble staff · 2nd line',
+    story:"I'm Gracie Giraffe! I'm so tall that my head reaches all the way up to the second line." },
+  { id:'archie',  name:'Archie Ape',      letter:'A', midi:69, step:5,  color:'#8B5A3C', on:'#FFFFFF', where:'Treble staff · 2nd space',
+    story:"I'm Archie Ape! I hang out in the low branches of the big tree, in the second space." },
+  { id:'bella',   name:'Bella Butterfly', letter:'B', midi:71, step:6,  color:'#B48BE0', on:'#1E0F33', where:'Treble staff · middle line',
+    story:"I'm Bella Butterfly! I flutter in the middle of the tree, right on the middle line." },
+  { id:'carl',    name:'Carl Chameleon',  letter:'C', midi:72, step:7,  color:'#6DBE4B', on:'#0F2A08', where:'Treble staff · 3rd space',
+    story:"I'm Carl Chameleon! I sit at the very top of the tree, in the third space." },
 ]);
 
 /** Note letters in the order kids learn them on the keyboard. */
@@ -44,8 +50,8 @@ export const LETTERS = Object.freeze(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
 /** Which friends each hand practises. Middle C (Charlie, index 7) belongs to both hands. */
 export const HANDS = Object.freeze({
   left: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7]),
-  right: Object.freeze([7, 8, 9, 10, 11]),
-  both: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+  right: Object.freeze([7, 8, 9, 10, 11, 12, 13, 14]),
+  both: Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]),
 });
 
 /** Index of middle C (Charlie Cat). */
@@ -60,8 +66,11 @@ export const yOf = (/** @type {number} */ step) => 320 - step * 20;
  */
 export const stemUp = (/** @type {number} */ step) => (step >= 0 ? step < 6 : step < -6);
 
-/** Notes sit left to right by pitch: low C toward the left, middle C in the middle. */
-export const spatialX = (/** @type {number} */ step) => 370 + step * 30;
+/**
+ * Notes sit left to right by pitch: low C toward the left, middle C in the middle.
+ * Low C lands at 156 (clear of the bass clef), high C at 534, so a friend drawn on it stays inside the barline at 576.
+ */
+export const spatialX = (/** @type {number} */ step) => 345 + step * 27;
 
 /**
  * Step = next-door neighbours (line to space). Skip = jump over one (line to line, space to space).

@@ -3,17 +3,18 @@
 What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.test.js`.
 
 ## The Note Friends (notes.js)
-1. Twelve friends, low C (C3) to treble G (G4), ordered low to high.
+1. Fifteen friends, low C (C3) to the C above middle C (C5), ordered low to high.
 2. Left hand: Coco Clownfish C, Daisy Dolphin D, Eddie Eel E, Finn Flounder F, Goldie Goldfish G, Annie Anemone A, Benny Blobfish B, plus Charlie Cat (middle C).
-3. Right hand: Charlie Cat C, Donna Dog D, Ellie Elephant E, Flossy Fish F, Gracie Gorilla G.
+3. Right hand: Charlie Cat C, Donna Dog D, Ellie Elephant E, Felix Fox F, Gracie Giraffe G, Archie Ape A, Bella Butterfly B,
+   Carl Chameleon C (the C above middle C).
 4. Each friend's name starts with its letter and it lives where the story says (see notes.js `where` and `story`).
 5. Stems point up below the middle line of each staff and down on or above it.
-6. Notes sit left to right by pitch: low C toward the left, middle C in the middle.
+6. Notes sit left to right by pitch: low C toward the left, middle C in the middle, and high C (with its friend) inside the staff.
 7. A step is next-door neighbours (line to space); a skip jumps over one (line to line, space to space).
 
 ## Choosing questions (logic.js)
 8. A note never comes up twice in a row.
-9. Questions only use the notes of the chosen hand.
+9. Questions only use the chosen friends.
 10. Level 2 pairs are always a step or a skip, about half each.
 11. Animal choices are three different friends, always including the right one and, when possible, a next-door neighbour.
 
@@ -22,7 +23,11 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
 13. Every page carries the content security rules and sends no referrer.
 14. Every page fits a phone without sideways scrolling.
 15. Buttons are at least 36px tall.
-16. The home page links to every game, and every game links back home.
+16. The beta home page links to every game, and every game links back home.
+    The site is called "Note Friends" wherever a user sees it: the home heading, every page's tab title and the
+    home-screen name (the repo, web address and counter keep the name Under the C). Under the home heading, the
+    line "Learn the notes one at a time". The first game is "Meet the Friends", labelled "Start here".
+    A quiet "© 2026 Note Friends" sits beside the For parents link on the home page and at the foot of the parents page.
 
 ## Offline app (sw.js, kit/offline.js, manifest.webmanifest)
 17. After one visit, every page opens and plays with no internet (tests/e2e/test_offline.py).
@@ -43,3 +48,73 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
 27. Only the public site sends, and only milestones 1 to 10 ("home-play-3", "tab-play-10plus"): no id, cookie or referrer.
 28. The beta copy and local testing never send anything.
 29. The home page says plainly what is counted.
+
+## Shared setup screen (settings.js rules, setup.js screen)
+Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_screen.py` and each quiz game's browser tests. Under the Sea keeps its own view buttons.
+30. A quiz game opens on the setup screen with this device's last choices; Play starts it; the settings icon brings it back.
+31. Friends: hand shortcuts (Left, Right, Both) or tap friends one by one, low to high. A shortcut lights up only for an exact hand.
+    On a phone the Both shortcut is hidden, since fifteen piano keys would be too narrow for small fingers.
+    On an iPad (either way up) the fifteen friends sit in two rows: the left hand's eight (low C to middle C), then the
+    right hand's seven above middle C.
+32. At least 2 friends. Level 2 needs two friends a step or skip apart; the screen says why when Play is off.
+33. The chosen friends are shared by every game; answer mode, letters on keys and level are saved per game.
+34. Broken saved choices fall back to the defaults. A device with no saved friends keeps its old hand choice.
+35. The settings icon never throws away a game in progress: "Back to game", or Play with nothing changed, returns to it.
+    Only a real change starts a new game. A friend still flying lands on its own note first, never on the next game.
+36. On a phone the settings icon stays in the header row, and the Level choices stay one row of two buttons.
+
+## One screen, no scrolling (kit.css one-screen layout; tests/e2e/test_no_scroll.py)
+37. During play a kid never scrolls, on an iPad in Safari or from the home screen, held either way: the whole page
+    fits and every answer button is on screen. The staff takes the height that's left and scales to fit; answer
+    buttons stay at least 44px tall. The setup screen is for the teacher and may scroll.
+    Sizes (visible area, CSS px): Safari landscape 1080x740, Safari portrait 810x1000, home-screen landscape
+    1080x810, home-screen portrait 810x1080, the big iPad both ways 1024x1366 and 1366x1024, and a phone 390x844.
+    Turning the iPad mid-round keeps the round and still fits.
+    The home page also fits at every one of those sizes: all three games and the note about what is counted.
+    Under the Sea shows every friend and every piano key fully on screen, in each of its views; when its scene
+    has spare room, the sky, sea and sand fill it (never an empty strip).
+    Shared layout: `body[data-screen="play"]` in kit.css; the part that should take the leftover height is `.stage`
+    (quiz games) or has class `grow`.
+38. In a game, the "New games are ready!" note sits in the header row, so it never covers an answer.
+
+## The "You did it!" celebration (kit.css finish panel) — tests/e2e/test_celebration.py
+39. At the end of a quiz game the celebration covers the finished game completely: no question, Hear button or staff shows through.
+40. The title pops in, then the friends from the game hop in one after another, left to right.
+41. The friends sit in tidy rows, all on screen: 5 + 5, or one row of 10 when the card is very wide (Safari on its side).
+    The title and friends grow with the card, so on an iPad they fill it, still with no scrolling.
+42. With "reduce motion" on, nothing moves: the celebration is simply there, settled.
+
+## The quiz staff (kit/staff.js) — tests/e2e/test_quiz_staff.py
+42. Noteheads fill their line or space like real sheet music (85 to 100% of a space tall, wider than tall).
+43. When a friend lands on a note, it takes the note's place: no faint note or stem shows around it.
+44. A hint friend sits beside the note on the same line or space, never on top of it.
+45. The staff sits in the friends' world, Meet the Friends' own background (kit/world.js) in the same colours, so the
+    three games look alike: sky above middle C, the sea below it (its edge between middle C and the top bass line),
+    sand under the bass staff, seaweed and bubbles, and the same land: a little sand beach under Charlie Cat, then
+    flat grass from just past him. No homes and no tree: the background is the look, never a clue to the answer.
+    Each note has a thin pale outline so its ink stays clear over the world.
+    Held upright (iPad or phone), the staff fills its card as it does on an iPad on its side: the answers take the spare
+    room and grow into bigger targets. Note Flash's letter keys stop at about a fifth of the screen (two rows of
+    letters on a phone), so a little sky with a sun and clouds may stay above the staff.
+
+## Home page (index.html, home.css) — tests/e2e/test_home.py
+46. On an iPad or laptop the three game tiles fill the screen: one per row when held upright, three side by side on its
+    side, with big friends. The sea, a sand beach and the land's grass run along the bottom edge.
+47. On a phone each tile's three friends sit in one row, and its label is a snug pill, not a bar across the card.
+48. The very bottom of the page is left free for a small link.
+    (46 to 48 describe the beta home, which shows every game. The public home is below.)
+
+## Public home: a landing with two steps (index.html, home.css, kit/channel-tag.js) — tests/e2e/test_home.py
+49. The public site's home shows two steps: "Step 1 · Start here" Meet the Friends (so a child meets the friends
+    first), then "Step 2 · Free to play" Who Lives Here?, the bigger tile (the game in the promo video), with the line
+    "Every line and space has a friend. Kids remember a friend more easily than a letter, and then the letters
+    follow." and a Play button. Side by side on an iPad on its side, stacked when upright or on a phone. Everything
+    is on the first screen with no scrolling, at every size in 37. Note Flash is not shown.
+50. Under them, a "More games coming" card: "Story Mode is next: your child unlocks a new Note Friend for every note
+    they learn." with a "Get the early link" button that opens the sign-up form on Google Forms in a new tab and
+    passes nothing to it (no referrer). Nothing from Google is on our page.
+51. The heading, tagline, privacy note, For parents link and copyright stay as on the beta home. The iPad offline
+    tip shows on an iPad or laptop, not on a phone.
+52. The beta copy (/beta/) shows every game and no teaser. The two looks come from one page: a tiny plain script tags
+    the page with its copy before it is drawn, so neither copy flickers. Note Flash, kept off the public home, still opens
+    from its own link (old bookmarks and home-screen icons keep working).

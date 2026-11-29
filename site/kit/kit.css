@@ -6,6 +6,16 @@
   --accent:#FFB934; --on-accent:#2A1E05; --focus:#2F6FD6; --good:#4FB06A; --slot:#D9E3EC;
   --sheet:#FFFDF6; --sheet-ink:#27213D; --sheet-soft:#5E5876;
   --key-white:#FFFFFF; --key-edge:#C5CFDA; --key-black:#27213D;
+  /* The home page's little sea strip (index.html): pale sky, sea, sand and grass */
+  --q-sky-top:#D6EEFA; --q-sky-bot:#F1F9FD; --q-sea-top:#C9EDF7; --q-sea-bot:#9ED7EC; --q-foam:#FFFFFF; --q-sand:#F2DCA4; --q-pebble:#DDBF7E; --q-sun:#FFD65C; --q-cloud:#FFFFFF;
+  --q-grass:#CFEAB2; --q-grass-edge:#9FD27E; --q-flower:#FFFFFF;
+  /* The friends' world (kit/world.js), Meet the Friends' scene, behind every game's staff. The quiz staff keeps these
+     day colours in dark mode too (its notes are ink); Meet the Friends darkens them to night in its own style.css. */
+  --sky-top:#A9DBF5; --sky-bot:#E3F4FB; --cloud:#FFFFFF; --sun:#FFD65C; --star:0;
+  --sea-top:#8AD8EF; --sea-bot:#2F86B9; --foam:#FFFFFF; --sand:#F2DCA4;
+  --weed:#3FA56B; --water:#6EC3EA; --leaf:#6DBB5A; --trunk:#8B5A34;
+  --grass:#B5DE8C; --grass-edge:#7FC160; --flower:#FFFFFF;
+  --note-halo:#F4FBFF;  /* the pale outline round a quiz note, so ink stays clear over the world */
   --font-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -16,6 +26,9 @@
     --accent:#FFC24D; --on-accent:#2A1E05; --focus:#8DB6FF; --good:#5CC27A; --slot:#2C365A;
     --sheet:#EFEADF; --sheet-ink:#27213D; --sheet-soft:#5E5876;
     --key-white:#ECEEF5; --key-edge:#8C93AE; --key-black:#0B0E18;
+    /* The sheet stays light in dark mode (ink notes), so the world only dims a little */
+    --q-sky-top:#C4DEEC; --q-sky-bot:#E2EEF2; --q-sea-top:#B5DCE8; --q-sea-bot:#8CC4DA; --q-foam:#EEF6FA; --q-sand:#DCC68F; --q-pebble:#C4A86C; --q-sun:#F2D27A; --q-cloud:#F4F8FA;
+    --q-grass:#BCD9A0; --q-grass-edge:#8EBF70; --q-flower:#F4F8FA;
   }
 }
 
@@ -69,6 +82,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .stage { position: relative }
 .sheet { position: relative; background: var(--sheet); border: 3px solid var(--line); border-radius: 24px; box-shadow: 0 6px 0 var(--line); overflow: hidden }
 .staff { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none }
+/* The quiz staff sits in the friends' world: the strip above it (the question and Hear button) is sky */
+.stage > .sheet:has(> .staff) { background: var(--sky-top) }
 .ask { position: absolute; left: 16px; top: 14px; right: 150px; font: 800 clamp(18px, 2.6vw, 24px)/1.1 var(--font-display); color: var(--sheet-ink) }
 .hear.btn { position: absolute; right: 14px; top: 12px; min-height: 44px; padding: 0 14px; background: #FFFFFF; color: #27213D; border-color: #27213D; box-shadow: 0 4px 0 #27213D }
 .note-g, .ghost { transition: opacity .3s }
@@ -78,13 +93,29 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .arc { stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw .6s ease-out forwards }
 
 /* Finish panel */
-.finish { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-  background: color-mix(in srgb, var(--sheet) 96%, transparent); border-radius: 21px; text-align: center; padding: 16px; color: var(--sheet-ink) }
+.finish { position: absolute; inset: 3px; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: var(--sheet); border-radius: 21px; text-align: center; padding: 16px; color: var(--sheet-ink) }
+/* The celebration covers the finished game completely (opaque), the title pops in, then the friends hop in one
+   after another (each game sets their delays) and sit in tidy rows: 10 across in a very wide card (Safari on its side),
+   otherwise 5 + 5. The title and friends grow with the card (cq units), so on an iPad they fill it. */
+.finish { container-type: size }
 .finish[hidden] { display: none }
-.finish h2 { margin: 0; font: 800 clamp(30px, 5vw, 48px)/1 var(--font-display) }
-.finish p { margin: 0; font-weight: 800; font-size: 18px; color: var(--sheet-soft) }
-.finish .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 600px }
-.finish .row svg { width: clamp(36px, 6vw, 54px); height: clamp(36px, 6vw, 54px); overflow: visible; animation: stick .4s cubic-bezier(.3,1.6,.5,1) both }
+/* The answers under the card belong to the finished game too: hide them, keeping their space so nothing jumps */
+.game:has(.finish:not([hidden])) :is(.answer-area, .choices) { visibility: hidden }
+.finish h2 { margin: 0; font: 800 clamp(30px, min(11cqw, 12cqh), 104px)/1 var(--font-display); animation: cheer .6s cubic-bezier(.3,1.6,.5,1) both }
+.finish p { margin: 0; font-weight: 800; font-size: clamp(18px, min(3cqw, 3cqh), 28px); color: var(--sheet-soft) }
+/* --f: one friend's size. Wide card: a tenth of the width (less the gaps), at most a quarter of the height. */
+.finish .row { --f: clamp(36px, min((100cqw - 32px) / 10 - 6px, 24cqh), 150px);
+  display: grid; grid-template-columns: repeat(10, auto); justify-content: center; gap: 6px 4px }
+@container (aspect-ratio < 1.7) {
+  /* Any card but a very wide one: two rows of five, each friend at most a fifth of the width and a sixth of the
+     height. (Below 1.7 wide-to-tall, 5 + 5 gives bigger friends than one row of 10.) */
+  .finish .row { --f: clamp(36px, min((100cqw - 32px) / 5 - 12px, 17cqh), 150px); grid-template-columns: repeat(5, auto); gap: 8px 10px }
+}
+.finish .row svg { width: var(--f); height: var(--f); overflow: visible;
+  animation: arrive .55s cubic-bezier(.3,1.6,.5,1) both; animation-delay: calc(var(--k, 0) * 90ms + 250ms) }
+@keyframes cheer { 0% { transform: scale(.4) rotate(-6deg); opacity: 0 } 70% { transform: scale(1.08) rotate(2deg); opacity: 1 } 100% { transform: none } }
+@keyframes arrive { 0% { transform: translateY(46px) scale(.3); opacity: 0 } 60% { transform: translateY(-10px) scale(1.08); opacity: 1 } 100% { transform: none } }
 
 .kbtip { margin: 0; text-align: center; color: var(--ink-soft); font-weight: 700; font-size: 14px }
 .kbtip kbd { font: 800 12px/1 var(--font-body); border: 1.5px solid var(--ink-soft); border-bottom-width: 3px; border-radius: 6px; padding: 2px 5px; color: var(--ink) }
@@ -121,3 +152,96 @@ body:not(.kb) .kbtip { display: none }
   font: 800 17px/1.2 var(--font-body); animation: popin .35s cubic-bezier(.3,1.6,.5,1) }
 .update-note span { white-space: nowrap }
 .update-note .btn { min-height: 44px }
+
+/* Shared setup screen (kit/setup.js): comes before a quiz game; the settings button brings it back */
+.gear.btn { min-height: 48px; width: 52px; padding: 0 }
+.gear.btn svg { width: 26px; height: 26px }
+.setup { background: var(--surface); border: 3px solid var(--line); border-radius: 24px; box-shadow: 0 6px 0 var(--line);
+  padding: clamp(16px, 3vw, 26px); display: flex; flex-direction: column; gap: 20px }
+.setup h2 { margin: 0; font: 800 clamp(24px, 3.6vw, 32px)/1.1 var(--font-display) }
+.setup .field { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: 100% }
+.setup .field .seg { max-width: 100% }
+.setup h3 { margin: 0; font: 800 17px/1.2 var(--font-body); color: var(--ink-soft) }
+.friends { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 720px }  /* 8 + 7: left hand, then the right hand above middle C */
+.fr { --c: #ccc; display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 84px; padding: 6px 2px;
+  border: 3px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink-soft); cursor: pointer;
+  font: 800 18px/1 var(--font-display); touch-action: manipulation; box-shadow: 0 4px 0 var(--line); opacity: .45; filter: grayscale(.9);
+  transition: opacity .12s, filter .12s, transform .06s }
+.fr svg { width: 50px; height: 50px; overflow: visible }
+.fr[aria-pressed="true"] { background: color-mix(in srgb, var(--c) 35%, var(--surface)); color: var(--ink); opacity: 1; filter: none }
+.fr:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line) }
+.fr.midc { box-shadow: 0 4px 0 var(--line), inset 0 -5px 0 #4C8FE0 }
+.play-bar { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 14px;
+  background: var(--surface); padding-top: 6px }
+.play-bar .hint { flex: 1; margin: 0; font-weight: 700; font-size: 15px; color: var(--ink-soft) }
+.play-bar .hint.warn { color: #C2412D }
+.play.btn { min-height: 60px; font-size: 22px; padding: 0 28px }
+.play.btn svg { width: 26px; height: 26px }
+.game { display: flex; flex-direction: column; gap: 16px }
+.finish-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
+/* The settings button shares the header row with the Games button and title, also on a phone */
+.top:has(.gear) { flex-wrap: nowrap }
+.top:has(.gear) .brand > div { min-width: 0 }
+.top .gear { flex: none }
+@media (max-width: 560px) {
+  .top:has(.gear) .brand h1 { font-size: 24px }
+  .top:has(.gear) .btn.home { padding: 0 10px; font-size: 0; gap: 0 }  /* arrow only; its label stays for screen readers */
+  .top:has(.gear) .btn.home svg { width: 22px; height: 22px }
+  .gear.btn { width: 46px; min-height: 44px }
+  .friends { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); max-width: none }
+  .fr svg { width: 42px; height: 42px }
+  .setup .seg { flex-wrap: wrap }
+}
+
+/* One-screen game layout: during play a kid never scrolls (specs/kit.md 30, tests/e2e/test_no_scroll.py).
+   The page is exactly the visible height (dvh leaves out Safari's bars; from the home screen it is the whole
+   screen). Header, stickers and answers keep their size; the staff gets whatever height is left and scales
+   to fit. Answer buttons never shrink below 44px: small fingers come before a big staff.
+   On a screen smaller than any we target, the staff stops at 200px and the page may scroll instead. */
+body[data-screen="play"] .app {
+  height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  padding-bottom: 14px;
+}
+body[data-screen="play"] .game { flex: 1; min-height: 0 }
+body[data-screen="play"] .stage { flex: 1; min-height: 200px; display: flex }
+body[data-screen="play"] .stage > .sheet { flex: 1; min-height: 0; display: flex; flex-direction: column }
+body[data-screen="play"] .stage .staff { flex: 1; min-height: 0; width: 100%; height: 100% }
+body[data-screen="play"] .grow { flex: 1; min-height: 200px }
+
+/* Short landscape screens (an iPad on its side): tighter spacing, nothing smaller than a finger */
+@media (orientation: landscape) and (max-height: 900px) {
+  body[data-screen="play"] .app { padding-top: 10px; padding-bottom: 10px; gap: 10px }
+  body[data-screen="play"] .game { gap: 10px }
+  body[data-screen="play"] .slot { max-width: 40px }
+}
+/* The question and the Hear button get their own strip above the staff, so a narrower staff never sits under them */
+body[data-screen="play"] .stage > .sheet { padding-top: 54px }
+body[data-screen="play"] .stage .staff { margin-top: 0 }
+
+/* In a game the update note sits in the header row, so it never covers an answer (specs/kit.md 31) */
+.update-note.in-header { position: static; transform: none; width: auto; max-width: none; flex: none; margin-left: auto;
+  padding: 4px 4px 4px 12px; gap: 8px; font-size: 15px; box-shadow: 0 4px 0 var(--line); border-radius: 16px }
+.update-note.in-header .btn { min-height: 40px; padding: 0 12px; box-shadow: 0 3px 0 var(--line) }
+.top:has(.update-note.in-header) { gap: 10px }
+@media (max-width: 560px) { .update-note.in-header span { display: none } }
+/* On a phone the Both hands shortcut is hidden: fifteen piano keys would be too narrow for small fingers. */
+@media (max-width: 560px) { #handSeg [data-v="both"] { display: none } }
+
+/* Upright iPad and phone: the staff fills its card (as on an iPad on its side) instead of floating in spare sky.
+   The card grows only up to the staff's own height (600 x 470 drawing + the question strip); the answers take the
+   rest of the room and grow into bigger targets (each game caps how big). The card grows three times as fast as the
+   answers, so it reaches the staff's height first. */
+@media (orientation: portrait) {
+  body[data-screen="play"] .game { container-type: inline-size }
+  body[data-screen="play"] .stage { flex: 3 1 0; max-height: calc((100cqw - 6px) * 470 / 600 + 60px) }
+  body[data-screen="play"] :is(.answer-area, .choices) { flex: 1 1 0 }
+}
+
+/* The friends' world (kit/world.js): night stars, bubbles rising, seaweed swaying */
+.stars { opacity: var(--star) }
+.bubble { fill: none; stroke: var(--foam); stroke-width: 2; opacity: 0; animation: rise var(--t) linear infinite; animation-delay: var(--dl) }
+.weed { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.6s ease-in-out infinite alternate; animation-delay: var(--dl) }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0 } 12% { opacity: .75 } 85% { opacity: .55 } 100% { transform: translateY(-190px); opacity: 0 } }
+@keyframes sway { from { transform: rotate(-6deg) } to { transform: rotate(6deg) } }
+@media (prefers-reduced-motion: reduce) { .bubble, .weed { animation: none !important } .bubble { display: none } }

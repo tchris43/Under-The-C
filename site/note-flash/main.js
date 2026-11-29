@@ -4,32 +4,37 @@
  * Letter Pad: tap the letter. Piano Keys: find the exact key (the right C, not just any C).
  * When the answer is right, the friend who lives there pops onto the note as the reward.
  * After two misses, a faint friend appears on the note as a hint.
+ * The shared setup screen (kit/setup.js) comes first: friends, how to answer, letters on keys.
  */
-import { NOTES, HANDS, LETTERS, yOf, spatialX } from '../kit/notes.js';
+import { NOTES, LETTERS, yOf, spatialX } from '../kit/notes.js';
 import { charSVG } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
-import { staffMarkup, noteMarkup, homeMarkup, burst } from '../kit/staff.js';
+import { staffMarkup, noteMarkup, homeMarkup, burst, besideX } from '../kit/staff.js';
 import { nextNote } from '../kit/logic.js';
-import { $, radioGroup, memory, hasKeyboard, stickers, replay, randomFromLink } from '../kit/ui.js';
+import { $, hasKeyboard, stickers, replay, randomFromLink } from '../kit/ui.js';
+import { setup } from '../kit/setup.js';
+import { pianoKeys } from '../kit/settings.js';
 import { enableOffline } from '../kit/offline.js';
 import { countFinishedGame } from '../kit/plays.js';
 
 const ROUNDS = 10;
 const rand = randomFromLink();
 
-/** @typedef {'left' | 'right' | 'both'} Hand */
-/** @typedef {'pad' | 'piano'} Mode */
 const state = {
-  mode: /** @type {Mode} */ (memory.get('flash-mode', 'pad') === 'piano' ? 'piano' : 'pad'),
-  hand: /** @type {Hand} */ (memory.get('flash-hand', 'left')),
-  letters: memory.get('flash-letters', 'on') !== 'off',
-  round: 0, target: -1, last: -1, misses: 0, locked: false,
+  round: 0, target: -1, last: -1, misses: 0, locked: true,
   /** @type {{ i: number, first: boolean }[]} */ results: [],
 };
-if (!(state.hand in HANDS)) state.hand = 'left';
 
 const stage = $('#stage');
-const pool = () => HANDS[state.hand];
+const screen = setup({
+  game: 'flash',
+  options: ['mode', 'letters'],
+  onPlay: () => { showMode(); newGame(); },
+  onOpen: () => { $('#tagline').textContent = 'Level 3 · Set up practice'; },
+  onResume: showMode,
+});
+const settings = screen.settings;
+const pool = () => settings.pool;
 /** @type {number[]} */
 let timers = [];
 const later = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { timers.push(window.setTimeout(fn, ms)); };
@@ -40,7 +45,7 @@ const say = (/** @type {string} */ text) => { $('#ask').textContent = text; };
 $('#pad').innerHTML = LETTERS.map(l => `<button type="button" class="lk" data-l="${l}" aria-label="${l}">${l}</button>`).join('');
 
 function buildPiano() {
-  const vis = pool(), n = vis.length;
+  const vis = pianoKeys(pool()), n = vis.length;
   let blacks = '';
   for (let k = 0; k < n - 1; k++) {
     const m = NOTES[vis[k]].midi;
@@ -53,14 +58,14 @@ function buildPiano() {
     const nt = NOTES[i];
     return `<button type="button" class="pk${nt.step === 0 ? ' midc' : ''}" data-i="${i}" style="--c:${nt.color}" aria-label="${nt.letter} key${nt.step === 0 ? ', middle C' : ''}"><span class="nl">${nt.letter}</span></button>`;
   }).join('') + blacks;
-  piano.classList.toggle('hide-letters', !state.letters);
+  piano.classList.toggle('hide-letters', !settings.letters);
 }
 
 function showMode() {
-  $('#pad').hidden = state.mode !== 'pad';
-  $('#pianoWrap').hidden = state.mode !== 'piano';
-  $('#tagline').textContent = state.mode === 'pad' ? 'Level 3 · Tap the letter of the note' : 'Level 3 · Find the note on the piano';
-  $('#kbtip').innerHTML = state.mode === 'pad'
+  $('#pad').hidden = settings.mode !== 'pad';
+  $('#pianoWrap').hidden = settings.mode !== 'piano';
+  $('#tagline').textContent = settings.mode === 'pad' ? 'Level 3 · Tap the letter of the note' : 'Level 3 · Find the note on the piano';
+  $('#kbtip').innerHTML = settings.mode === 'pad'
     ? 'Laptop: type the letter <kbd>A</kbd>–<kbd>G</kbd>.'
     : 'Laptop: type the letter <kbd>A</kbd>–<kbd>G</kbd>. Tap the piano to practise finding the exact key.';
 }
@@ -110,8 +115,8 @@ function win(n) {
   state.locked = true;
   Sound.play(n.midi);
   const x = spatialX(n.step), y = yOf(n.step);
-  // The friend who lives here pops onto the note
-  $('#noteG').setAttribute('opacity', '.15');
+  // The friend who lives here pops onto the note and takes its place (no stem poking out from behind)
+  $('#noteG').setAttribute('opacity', '0');
   $('#ghostG').setAttribute('opacity', '0');
   $('#revealG').innerHTML = `<g transform="translate(${x} ${y}) scale(.95)"><g class="pop">${charSVG(n.id)}</g></g>`;
   $('#homes').innerHTML = homeMarkup(n, x);
@@ -143,18 +148,19 @@ function miss(el, why) {
     if (!el.classList.contains('lk')) later(() => el.classList.remove('no'), 400);
   }
   const n = NOTES[state.target];
-  if (why === 'octave') say(`Right letter! Find the other ${n.letter}.`);
+  if (why === 'octave') say(`Right letter! Find the right ${n.letter}.`);
   else if (state.misses >= 2) {
     const g = $('#ghostG');
-    g.innerHTML = `<g transform="translate(${spatialX(n.step)} ${yOf(n.step)}) scale(.95)">${charSVG(n.id)}</g>`;
-    g.setAttribute('opacity', '.3');
+    // The hint friend sits beside the note on its own line or space, so the note stays clear to read
+    g.innerHTML = `<g transform="translate(${besideX(spatialX(n.step))} ${yOf(n.step)}) scale(.8)">${charSVG(n.id)}</g>`;
+    g.setAttribute('opacity', '.55');
     say('Here’s a hint! Who lives here?');
   } else say('Try again!');
 }
 
 function finish() {
   const firsts = state.results.filter(r => r.first).length;
-  $('#finishRow').innerHTML = state.results.map((r, k) => `<svg viewBox="-44 -44 88 88" aria-hidden="true" style="animation-delay:${k * 70}ms">${charSVG(NOTES[r.i].id)}</svg>`).join('');
+  $('#finishRow').innerHTML = state.results.map((r, k) => `<svg viewBox="-44 -44 88 88" aria-hidden="true" style="--k:${k}">${charSVG(NOTES[r.i].id)}</svg>`).join('');
   $('#finishMsg').textContent = firsts === ROUNDS ? 'Every note right on the first try!' : `${firsts} of ${ROUNDS} right on the first try`;
   $('#finish').hidden = false;
   stickers.markCurrent($('#slots'), -1);
@@ -198,11 +204,12 @@ if (hasKeyboard()) document.body.classList.add('kb');
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
   const k = e.key.toUpperCase();
+  if (!$('#setup').hidden) return; // typing on the setup screen never answers
   if (LETTERS.includes(k)) {
     document.body.classList.add('kb');
     e.preventDefault();
     if (!$('#finish').hidden) return;
-    const el = state.mode === 'pad' ? document.querySelector(`.lk[data-l="${k}"]`) : null;
+    const el = settings.mode === 'pad' ? document.querySelector(`.lk[data-l="${k}"]`) : null;
     answer(k, el); // a typed letter can't pick an octave, so any key with that letter counts
   } else if ((k === ' ' || k === 'ENTER') && !$('#finish').hidden && !/** @type {Element} */ (e.target).closest('button, a')) {
     e.preventDefault(); newGame();
@@ -212,15 +219,9 @@ document.addEventListener('keydown', e => {
 $('#hearBtn').addEventListener('click', () => { if (state.target >= 0) Sound.play(NOTES[state.target].midi); });
 $('#againBtn').addEventListener('click', newGame);
 
-radioGroup($('#modeSeg'), v => { state.mode = v === 'piano' ? 'piano' : 'pad'; memory.set('flash-mode', state.mode); showMode(); newGame(); }, state.mode);
-radioGroup($('#handSeg'), v => { state.hand = /** @type {Hand} */ (v); memory.set('flash-hand', v); newGame(); }, state.hand);
-radioGroup($('#lettersSeg'), v => {
-  state.letters = v === 'on'; memory.set('flash-letters', v);
-  piano.classList.toggle('hide-letters', !state.letters);
-}, state.letters ? 'on' : 'off');
+$('#changeBtn').addEventListener('click', screen.open);
 
-/* ---------- Start ---------- */
+/* ---------- Start: the shared setup screen comes first, with this device's last choices ---------- */
 $('#staff').innerHTML = staffMarkup();
-showMode();
-newGame();
+screen.open();
 enableOffline();

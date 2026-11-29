@@ -7,6 +7,7 @@ import functools
 import http.server
 import os
 import socketserver
+import sys
 import threading
 from pathlib import Path
 
@@ -21,15 +22,34 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def translate_path(self, path):
+        # /beta/... serves the same files, as the deployed site does with the beta copy, so tests can open either copy.
+        if path.startswith("/beta/"):
+            path = path[len("/beta"):]
+        return super().translate_path(path)
+
+
+class _Server(socketserver.ThreadingTCPServer):
+    def handle_error(self, request, client_address):
+        # A test that closes its page mid-download drops the connection; that is not a failure worth printing.
+        if not isinstance(sys.exc_info()[1], (ConnectionResetError, BrokenPipeError)):
+            super().handle_error(request, client_address)
+
 
 @pytest.fixture(scope="session")
 def base_url():
     handler = functools.partial(_QuietHandler, directory=str(SITE))
-    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    httpd = _Server(("127.0.0.1", 0), handler)
     httpd.daemon_threads = True
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     yield f"http://127.0.0.1:{httpd.server_address[1]}/"
     httpd.shutdown()
+
+
+@pytest.fixture(scope="session")
+def beta_url(base_url):
+    """The same site as the beta copy sees it (at /beta/): its home page shows every game."""
+    return base_url + "beta/"
 
 
 @pytest.fixture(scope="session")

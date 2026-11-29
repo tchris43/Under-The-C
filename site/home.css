@@ -1,3 +1,11 @@
+/* Home: a launcher that fills the screen like an app. The three games are big tiles; the friends' world (sea and sand)
+   runs along the bottom. The very bottom stays free for a small link (the "For parents" link is planned there). */
+:root { --shore-sea: #9ED7EC }
+@media (prefers-color-scheme: dark) { :root { --shore-sea: #1F5E86 } }
+
+body.home { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column }
+body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
+
 .hero { display: flex; align-items: center; gap: 16px; padding: 12px 0 4px }
 .hero-art { width: 76px; height: 76px; flex: none; overflow: visible }
 .hero h1 { margin: 0; font: 800 clamp(34px, 6vw, 52px)/1 var(--font-display) }
@@ -9,8 +17,8 @@
   box-shadow: 0 6px 0 var(--line); transition: transform .06s, box-shadow .06s; touch-action: manipulation; min-width: 0 }
 .game:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line) }
 .game .art { display: flex; justify-content: center; gap: 2px; height: 96px; align-items: center }
-.game .art svg { width: 84px; height: 84px; overflow: visible }
-.game .chip { align-self: flex-start; font: 800 13px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+.game .art svg { width: 84px; height: 84px; overflow: visible; flex: none }
+.game .chip { align-self: flex-start; justify-self: start; font: 800 13px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
   padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line) }
 .game .name { font: 800 28px/1.05 var(--font-display) }
 .game .line { font-weight: 700; font-size: 16px; line-height: 1.4; color: var(--ink-soft) }
@@ -19,4 +27,169 @@
 .install svg { width: 30px; height: 30px; flex: none }
 .install p { margin: 0; font-weight: 600; font-size: 16px; line-height: 1.45 }
 
-.privacy { max-width: 46rem; margin: 18px auto 8px; padding: 0 16px; font-size: 13px; line-height: 1.45; opacity: .7; text-align: center; }
+.privacy { max-width: 46rem; margin: 0 auto; padding: 0 16px; font-size: 13px; line-height: 1.45; opacity: .7; text-align: center; }
+
+.shore { flex: none; height: 36px; padding-bottom: env(safe-area-inset-bottom, 0px); margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px)) }
+.shore svg { display: block; width: 100%; height: 100% }
+
+/* iPad and laptop: the tiles grow to fill the screen, with big friends and big words */
+@media (min-width: 700px) {
+  body.home .app { gap: 12px }
+  .games { gap: 14px }
+  .games { flex: 1; min-height: 0 }
+  .game { justify-content: center }
+}
+/* Held upright: one tile per row, friends on the left, words on the right */
+@media (min-width: 700px) and (orientation: portrait) {
+  .games { grid-template-columns: 1fr; grid-auto-rows: 1fr }
+  .game { display: grid; grid-template-columns: minmax(0, 44%) 1fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 24px; row-gap: 10px; padding: 20px 28px }
+  .game .art { grid-row: 1 / -1; grid-column: 1; height: auto; align-self: center }
+  .game .art svg { width: clamp(84px, 12vw, 124px); height: clamp(84px, 12vw, 124px) }
+  .game .chip { grid-row: 2; font-size: 15px; padding: 7px 12px }
+  .game .name { grid-row: 3; font-size: clamp(32px, 4.6vw, 44px) }
+  .game .line { grid-row: 4; font-size: clamp(17px, 2.2vw, 21px) }
+}
+/* On its side: three tall tiles side by side */
+@media (min-width: 900px) and (orientation: landscape) {
+  body.home .app { max-width: 1160px }
+  .games { grid-template-columns: repeat(3, 1fr) }
+  .game { gap: 12px; padding: 24px }
+  .game .art { height: auto; margin-bottom: 18px }
+  .game .art svg { width: clamp(76px, 8.2vw, 112px); height: clamp(76px, 8.2vw, 112px) }
+  .game .art svg + svg { margin-left: -18px }
+  .game .art svg:nth-child(2) { transform: translateY(-22px) }
+  .game .chip { font-size: 14px }
+  .game .name { font-size: clamp(28px, 3vw, 38px) }
+  .game .line { font-size: clamp(16px, 1.6vw, 19px) }
+}
+
+/* Phone: all three games, the offline tip and the privacy note on one screen (no scrolling).
+   Each card lies on its side: the three friends in a row on the left (overlapping a little), the words on the right. */
+@media (max-width: 560px) {
+  .app { padding-top: 10px; gap: 12px }
+  .hero { gap: 12px; padding: 4px 0 0 }
+  .hero-art { width: 56px; height: 56px }
+  .hero h1 { font-size: 32px }
+  .hero p { font-size: 15px; margin-top: 4px }
+  .games { gap: 12px }
+  .game { display: grid; grid-template-columns: 104px 1fr; grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 4px;
+    padding: 12px 14px 12px 8px; border-radius: 20px; box-shadow: 0 5px 0 var(--line) }
+  .game .art { grid-row: 1 / -1; align-self: center; height: auto; gap: 0 }
+  .game .art svg { width: 46px; height: 46px }
+  .game .art svg + svg { margin-left: -16px }
+  .game .art svg:nth-child(2) { transform: translateY(-12px) }
+  .game .chip { font-size: 11px; padding: 4px 8px }
+  .game .name { font-size: 22px }
+  .game .line { font-size: 14px; line-height: 1.35 }
+  .install { padding: 10px 14px; gap: 12px; border-radius: 16px }
+  .install svg { width: 24px; height: 24px }
+  .install p { font-size: 14px; line-height: 1.4 }
+  .privacy { padding: 0 4px; font-size: 12px }
+  .shore { height: 30px }
+}
+.for-parents { margin: -6px auto 0; text-align: center; font-size: 13px }
+.for-parents a { display: inline-block; padding: 6px 12px; color: var(--ink-soft); font-weight: 700 }
+/* A quiet copyright beside the parents link, styled like the privacy note */
+.for-parents .copyright { margin-left: 4px; opacity: .7 }
+
+/* ---------- Public site: a landing with two steps ----------
+   The public copy (tagged by kit/channel-tag.js) shows Step 1, Meet the Friends, and Step 2, Who Lives Here?, the
+   bigger tile (the game in the promo video), each with its own button; then a "More games coming" card with the
+   early-link sign-up. The beta copy shows every game, as above. One page, two looks: [data-only="beta"] and
+   [data-only="stable"] parts are hidden on the other copy. With no tag at all (scripts off) it's the public landing. */
+[data-channel="beta"] [data-only="stable"], :root:not([data-channel="beta"]) [data-only="beta"] { display: none !important }
+
+.game .play-now { display: none }
+:root:not([data-channel="beta"]) .game .play-now { display: inline-flex; align-self: flex-start; min-height: 52px; padding: 0 24px; font-size: 20px; margin-top: 4px }
+:root:not([data-channel="beta"]) .game .play-now svg { width: 22px; height: 22px }
+:root:not([data-channel="beta"]) .hero-game .play-now { min-height: 56px; padding: 0 28px; font-size: 22px }
+
+.soon { display: flex; align-items: center; gap: 18px; padding: 14px 20px; border: 3px dashed var(--ink-soft); border-radius: 22px }
+.soon .cast { display: flex; flex: none }
+.soon .cast svg { width: 56px; height: 56px; overflow: visible }
+.soon .cast svg + svg { margin-left: -12px }
+.soon > div { flex: 1; min-width: 0 }
+.soon .chip { display: inline-block; margin: 0; font: 800 13px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+  padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line) }
+.soon .say { margin: 8px 0 0; font-weight: 700; font-size: 17px; line-height: 1.4 }
+.soon .btn { flex: none }
+
+/* iPad on its side and laptops: the two steps side by side, Who Lives Here? wider */
+@media (min-width: 700px) {
+  :root:not([data-channel="beta"]) .games { grid-template-columns: 2fr 3fr; grid-auto-rows: 1fr }
+  :root:not([data-channel="beta"]) .game { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 22px 28px }
+  :root:not([data-channel="beta"]) .game .art { height: auto; margin: 0 0 14px; justify-content: center }
+  :root:not([data-channel="beta"]) .game .art svg { width: clamp(70px, 8vw, 120px); height: clamp(70px, 8vw, 120px) }
+  :root:not([data-channel="beta"]) .game .art svg + svg { margin-left: -16px }
+  :root:not([data-channel="beta"]) .game .art svg:nth-child(2) { transform: translateY(-18px) }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: clamp(90px, 11vw, 160px); height: clamp(90px, 11vw, 160px) }
+  :root:not([data-channel="beta"]) .game .chip { font-size: 14px; padding: 7px 12px }
+  :root:not([data-channel="beta"]) .game .name { font-size: clamp(28px, 3vw, 38px) }
+  :root:not([data-channel="beta"]) .hero-game .name { font-size: clamp(34px, 4vw, 52px) }
+  :root:not([data-channel="beta"]) .game .line { font-size: clamp(16px, 1.6vw, 19px) }
+  :root:not([data-channel="beta"]) .hero-game .line { font-size: clamp(17px, 1.9vw, 22px); max-width: 32ch }
+}
+/* Held upright: the two steps stacked, Who Lives Here? taller; friends on the left, words on the right */
+@media (min-width: 700px) and (orientation: portrait) {
+  :root:not([data-channel="beta"]) .games { grid-template-columns: 1fr; grid-auto-rows: auto; grid-template-rows: 2fr 3fr }
+  :root:not([data-channel="beta"]) .game { display: grid; grid-template-columns: minmax(0, 40%) 1fr; grid-template-rows: 1fr auto auto auto auto 1fr;
+    column-gap: 28px; row-gap: 10px; padding: 18px 32px }
+  :root:not([data-channel="beta"]) .game .art { grid-row: 1 / -1; grid-column: 1; align-self: center; margin: 0 }
+  :root:not([data-channel="beta"]) .game .art svg { width: clamp(64px, 9vw, 104px); height: clamp(64px, 9vw, 104px) }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: clamp(80px, 11.5vw, 136px); height: clamp(80px, 11.5vw, 136px) }
+  :root:not([data-channel="beta"]) .game .chip { grid-row: 2; justify-self: start }
+  :root:not([data-channel="beta"]) .game .name { grid-row: 3 }
+  :root:not([data-channel="beta"]) .game .line { grid-row: 4 }
+  :root:not([data-channel="beta"]) .game .play-now { grid-row: 5; justify-self: start }
+}
+/* Safari either way up (a shorter screen): slimmer tiles and cards, so the whole landing fits without scrolling */
+@media (min-width: 700px) and (max-height: 1100px) {
+  :root:not([data-channel="beta"]) .hero { padding-top: 4px }
+  :root:not([data-channel="beta"]) .hero-art { width: 60px; height: 60px }
+  :root:not([data-channel="beta"]) .app { gap: 10px }
+  :root:not([data-channel="beta"]) .game { padding-top: 14px; padding-bottom: 14px; gap: 6px; row-gap: 6px }
+  :root:not([data-channel="beta"]) .game .art { margin-bottom: 8px }
+  :root:not([data-channel="beta"]) .game .art svg { width: clamp(60px, 9vh, 96px); height: clamp(60px, 9vh, 96px) }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: clamp(70px, 12vh, 130px); height: clamp(70px, 12vh, 130px) }
+  :root:not([data-channel="beta"]) .game .line, :root:not([data-channel="beta"]) .hero-game .line { font-size: 16px; line-height: 1.35 }
+  :root:not([data-channel="beta"]) .game .play-now { min-height: 46px; font-size: 18px; margin-top: 2px }
+  :root:not([data-channel="beta"]) .hero-game .play-now { min-height: 48px; font-size: 20px }
+  .soon { padding: 8px 18px }
+  .soon .cast svg { width: 44px; height: 44px }
+  .soon .say { font-size: 15px; margin-top: 6px }
+  :root:not([data-channel="beta"]) .install { padding: 8px 16px }
+  :root:not([data-channel="beta"]) .install p { font-size: 15px; line-height: 1.35 }
+}
+/* Phone: Step 1 as a slim card (friends left, words right, the whole card is the button), then Step 2 in full.
+   The iPad add-to-home-screen tip is left off here. */
+@media (max-width: 560px) {
+  :root:not([data-channel="beta"]) .app { gap: 10px }
+  :root:not([data-channel="beta"]) .step1 { padding-top: 10px; padding-bottom: 10px }
+  :root:not([data-channel="beta"]) .step1 .line { font-size: 13px }
+  :root:not([data-channel="beta"]) .step1 .play-now { display: none }
+  :root:not([data-channel="beta"]) .hero-game { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 16px 14px }
+  :root:not([data-channel="beta"]) .hero-game .art { align-self: center; padding-top: 8px; gap: 0 }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: 46px; height: 46px }
+  :root:not([data-channel="beta"]) .hero-game .art svg + svg { margin-left: -14px }
+  :root:not([data-channel="beta"]) .hero-game .art svg:nth-child(2) { transform: translateY(-12px) }
+  :root:not([data-channel="beta"]) .hero-game .name { font-size: 26px }
+  :root:not([data-channel="beta"]) .hero-game .line { font-size: 14px; line-height: 1.3 }
+  :root:not([data-channel="beta"]) .hero-game .play-now { align-self: stretch; min-height: 46px; font-size: 20px }
+  .soon { flex-wrap: wrap; gap: 6px 12px; padding: 10px 14px; border-radius: 16px }
+  .soon .cast svg { width: 36px; height: 36px }
+  .soon .cast svg + svg { margin-left: -10px }
+  .soon .say { font-size: 13.5px; margin-top: 4px; line-height: 1.3 }
+  .soon .btn { flex: 1 1 100%; min-height: 42px }
+  /* The add-to-home-screen tip is about iPads; on the public phone landing it would push the page into a scroll */
+  :root:not([data-channel="beta"]) .install { display: none }
+  :root:not([data-channel="beta"]) .privacy { font-size: 11.5px }
+}
+/* Safari on its side: shorter still, so the friends shrink a little more */
+@media (min-width: 700px) and (max-height: 800px) {
+  :root:not([data-channel="beta"]) .game .art { margin-bottom: 4px }
+  :root:not([data-channel="beta"]) .game .art svg { width: 64px; height: 64px }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: 76px; height: 76px }
+  :root:not([data-channel="beta"]) .game .art svg:nth-child(2) { transform: translateY(-12px) }
+  :root:not([data-channel="beta"]) .game { padding-top: 10px; padding-bottom: 12px }
+  :root:not([data-channel="beta"]) .hero h1 { font-size: 44px }
+}

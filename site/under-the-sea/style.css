@@ -1,17 +1,14 @@
 /* Under the Sea: the grand staff as a cross-section of a little world. Land and sky above middle C
    (right-hand friends), the sea below it (left-hand friends). */
-:root {
-  --sky-top:#A9DBF5; --sky-bot:#E3F4FB; --cloud:#FFFFFF; --sun:#FFD65C; --star:0;
-  --sea-top:#8AD8EF; --sea-bot:#2F86B9; --foam:#FFFFFF; --sand:#F2DCA4;
-  --weed:#3FA56B; --water:#6EC3EA; --leaf:#6DBB5A; --trunk:#8B5A34;
-  --raincloud:#B8C4D2; --rain:#4F9FD8; --staff:#2B2542;
-}
+/* The world's day colours are kit tokens (kit.css), shared with the quiz games; at night this scene darkens. */
+:root { --staff:#2B2542 }
 @media (prefers-color-scheme: dark) {
   :root {
     --sky-top:#172448; --sky-bot:#34497A; --cloud:#50638F; --sun:#F4EFD2; --star:1;
     --sea-top:#1F5E86; --sea-bot:#0B2742; --foam:#9FD3F0; --sand:#8C7448;
     --weed:#2B7A4E; --water:#3F8FBF; --leaf:#3F8A4A; --trunk:#5B3B22;
-    --raincloud:#6A7896; --rain:#7FB8E8; --staff:#E9ECF8;
+    --grass:#2F5A3A; --grass-edge:#4C8A52; --flower:#F4EFD2;
+    --staff:#E9ECF8;
   }
 }
 /* Scene */
@@ -34,14 +31,9 @@
 .char .focus-ring { opacity:0; fill:none; stroke:var(--focus); stroke-width:4; stroke-dasharray:6 5 }
 .home { transition:opacity .25s }
 .spark { animation:spark .7s ease-out forwards; transform-box:fill-box; transform-origin:50% 50% }
-.stars { opacity:var(--star) }
-.bubble { fill:none; stroke:var(--foam); stroke-width:2; opacity:0; animation:rise var(--t) linear infinite; animation-delay:var(--dl) }
-.weed { transform-box:fill-box; transform-origin:50% 100%; animation:sway 3.6s ease-in-out infinite alternate; animation-delay:var(--dl) }
 @keyframes bob { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-3px) } }
 @keyframes hop { 0% { transform:none } 18% { transform:scale(1.16,.84) } 50% { transform:translateY(-18px) scale(.92,1.1) } 80% { transform:scale(1.07,.94) } 100% { transform:none } }
 @keyframes spark { 0% { transform:translate(0,0) scale(.3); opacity:1 } 100% { transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(60deg); opacity:0 } }
-@keyframes rise { 0% { transform:translateY(0); opacity:0 } 12% { opacity:.75 } 85% { opacity:.55 } 100% { transform:translateY(-190px); opacity:0 } }
-@keyframes sway { from { transform:rotate(-6deg) } to { transform:rotate(6deg) } }
 
 /* Story card */
 .card { --c:#4C8FE0; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:18px;
@@ -69,7 +61,8 @@
   display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; padding-bottom:10px;
   box-shadow:inset 0 -8px 0 var(--key-edge); transition:background .05s }
 .wkey:last-child { margin-right:0 }
-.wkey.down, .wkey.lit { background:color-mix(in srgb, var(--c) 45%, var(--key-white)); box-shadow:inset 0 -3px 0 var(--key-edge) }
+.wkey.chosen { background:color-mix(in srgb, var(--c) 22%, var(--key-white)) }  /* the chosen friend's key, softly lit */
+.wkey.down { background:color-mix(in srgb, var(--c) 45%, var(--key-white)); box-shadow:inset 0 -3px 0 var(--key-edge) }
 .wkey.midc { box-shadow:inset 0 -8px 0 var(--key-edge), inset 0 4px 0 #4C8FE0 }
 .wkey .dot { width:clamp(12px,2.2vw,22px); aspect-ratio:1; border-radius:50%; background:var(--c); border:2px solid #27213D }
 .wkey .nl { font:800 clamp(15px,2.3vw,22px)/1 var(--font-display) }
@@ -103,3 +96,48 @@ kbd { font:800 12px/1 var(--font-body); border:1.5px solid var(--ink-soft); bord
   .char .bob, .char .hop.go, .spark, .card.pop, .bubble, .weed { animation:none !important }
   .spark, .bubble { display:none }
 }
+
+/* One screen, no scrolling: the scene takes the height that's left (kit.css), the drawing scales to fit it */
+.scene { display: flex }
+.scene svg { flex: 1; min-height: 0; height: 100% }
+@media (orientation: landscape) and (max-height: 900px) {
+  /* Scene on the left, the friend's card on the right, the piano across the bottom */
+  body[data-screen="play"] .app.wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 32%);
+    grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "scene card" "piano piano" }
+  .app.wide > .top { grid-area: top } .app.wide > .scene { grid-area: scene; min-height: 0 }
+  .app.wide > .card { grid-area: card; min-height: 0; overflow: auto; grid-template-columns: auto 1fr; align-content: start; gap: 10px; padding: 12px 14px }
+  .app.wide > .piano-wrap { grid-area: piano }
+  .card .card-avatar { width: 64px; height: 64px } .card .card-avatar svg { width: 56px; height: 56px }
+  .card .card-body { grid-column: 1 / -1; grid-row: 2 }
+  .card .card-head { grid-column: 2; grid-row: 1 }
+  .card .replay { grid-column: 1 / -1; justify-self: start }
+  .letter { width: 40px; height: 40px; font-size: 22px }
+  .story { font-size: 16px }
+  .piano { height: clamp(110px, 20dvh, 170px) }
+}
+
+/* Phone: everything on one screen (specs/kit.md 37). The header packs into two rows (title, then the friend
+   choice with an icon-only Parade button), the card tightens, and the scene takes what's left. */
+@media (max-width: 560px) {
+  body[data-screen="play"] .app.wide { padding-top: 10px; gap: 10px }
+  .top { gap: 8px }
+  .top .btn.home { padding: 0 10px; font-size: 0; gap: 0 }   /* arrow only; its label stays for screen readers */
+  .top .btn.home svg { width: 22px; height: 22px }
+  .brand { gap: 10px }
+  .brand h1 { font-size: 24px }
+  .brand p { font-size: 13px; margin-top: 2px }
+  .controls { width: 100%; flex-wrap: nowrap; gap: 8px }
+  #sectionSeg { flex: 1; min-width: 0 }
+  #sectionSeg button { flex: 1 1 auto; padding: 0 6px; font-size: 13px; white-space: nowrap; letter-spacing: -.01em }
+  #paradeBtn { flex: none; padding: 0 12px }
+  #paradeBtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+  body[data-screen="play"] .scene.grow { min-height: 150px }
+  .card { padding: 10px 12px; gap: 10px }
+  .card-avatar { width: 56px; height: 56px } .card-avatar svg { width: 48px; height: 48px }
+  .letter { width: 36px; height: 36px; font-size: 20px }
+  .card h2 { font-size: 22px }
+  .story { font-size: 15px; line-height: 1.35 }
+  .card .replay { min-height: 40px }
+}
+/* On a phone Everyone is hidden (main.js also leaves it): fifteen keys and friends would be too small. */
+@media (max-width: 560px) { #sectionSeg [data-v="all"] { display: none } }
