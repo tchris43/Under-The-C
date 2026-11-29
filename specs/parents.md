@@ -13,4 +13,6 @@ works offline).
    passes nothing to it: no referrer, no link back to our page.
 6. The same note about what is counted as the home page, word for word.
 7. No forms or text boxes on our site: a parent never types anything here.
-8. Not linked from the home page, on purpose: it is the landing page for Facebook posts.
+8. A small "For parents" text link at the very bottom of the home page, under the privacy note, opens it. It is
+   quiet and out of the way of the game cards so children don't tap it by accident. The page is still the landing
+   page for Facebook posts.

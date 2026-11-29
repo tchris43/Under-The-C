@@ -85,3 +85,5 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .privacy { padding: 0 4px; font-size: 12px }
   .shore { height: 30px }
 }
+.for-parents { margin: 0 auto 8px; text-align: center; font-size: 13px }
+.for-parents a { display: inline-block; padding: 8px 12px; color: var(--ink-soft); font-weight: 700 }

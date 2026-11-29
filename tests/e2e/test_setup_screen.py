@@ -1,18 +1,13 @@
 """The shared setup screen inside the games: fixes from the kid-QA review (spec kit.md 30-35)."""
 import pytest
 
-from helpers import LETTER_OF, clean
+from helpers import answer_flash, answer_who, clean, fast_timers, skip
 
 
 def play_who(page, base_url):
     page.goto(base_url + "who-lives-here/")
     page.click("#playBtn")
     page.wait_for_selector('#stage[data-phase="id"]')
-
-
-def answer_who(page):
-    page.wait_for_selector('#stage[data-phase="id"]')
-    page.click(f'.choice[data-i="{page.get_attribute("#stage", "data-target")}"]')
 
 
 # 1. A friend still flying when setup opens never lands on the next game.
@@ -33,18 +28,18 @@ def test_a_flying_friend_never_lands_on_the_next_game(page, base_url):
 # 2. The settings button never throws away a game in progress by accident.
 @pytest.mark.parametrize("game", ["who", "flash"])
 def test_back_to_game_keeps_the_progress(page, base_url, game):
+    fast_timers(page)
     if game == "who":
         play_who(page, base_url)
         for _ in range(2):
             answer_who(page)
-            page.wait_for_timeout(2500)
+            skip(page)
     else:
         page.goto(base_url + "note-flash/")
         page.click("#playBtn")
         for _ in range(2):
-            page.wait_for_selector('#stage[data-phase="ask"]')
-            page.keyboard.press(LETTER_OF[int(page.get_attribute("#stage", "data-target"))].lower())
-            page.wait_for_timeout(1900)
+            answer_flash(page)
+            skip(page)
     page.wait_for_selector(".slot.filled >> nth=1")
     page.click("#settingsBtn")
     page.click("#backBtn")

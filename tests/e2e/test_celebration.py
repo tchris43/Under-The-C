@@ -3,27 +3,31 @@ the friends arrive one after another, and they sit in tidy rows (5 + 5, or one r
 in Safari on its side), sized to fill the card."""
 import pytest
 
-from helpers import LETTER_OF
+from helpers import answer_flash, answer_who, fast_timers, play
 
 SIZES = {"ipad-portrait": (1024, 1366), "ipad-landscape": (1366, 1024), "safari-landscape": (1080, 740), "phone": (390, 844)}
 
 
 def finish_who(page, base_url):
+    fast_timers(page)  # skips the pause after each round; a real-speed game is in test_who_lives_here.py
     page.goto(base_url + "who-lives-here/")
     page.click("#playBtn")
-    for _ in range(10):
-        page.wait_for_selector('#stage[data-phase="id"]')
-        page.click(f'.choice[data-i="{page.get_attribute("#stage", "data-target")}"]')
-    page.wait_for_selector("#finish:not([hidden])", timeout=8000)
+    play(page, answer_who)
+    page.wait_for_selector("#finish:not([hidden])")
 
 
 def finish_flash(page, base_url):
+    fast_timers(page)  # a real-speed game is in test_note_flash.py
     page.goto(base_url + "note-flash/")
     page.click("#playBtn")
-    for _ in range(10):
-        page.wait_for_selector('#stage[data-phase="ask"]')
-        page.keyboard.press(LETTER_OF[int(page.get_attribute("#stage", "data-target"))].lower())
-    page.wait_for_selector("#finish:not([hidden])", timeout=8000)
+    play(page, answer_flash)
+    page.wait_for_selector("#finish:not([hidden])")
+
+
+def end_entrance(page):
+    """Jump to the end of the friends' entrance, instead of waiting for it."""
+    page.evaluate("""document.querySelector('#finish').getAnimations({ subtree: true })
+        .forEach(a => { try { a.finish() } catch { /* an endless animation keeps going */ } })""")
 
 
 GAMES = {"who-lives-here": finish_who, "note-flash": finish_flash}
@@ -89,7 +93,7 @@ def test_the_friends_sit_in_tidy_rows(browser_setup, base_url, size, per_row, ga
     # or one row of 10 in an iPad card, where 5 + 5 lets the friends be about twice as big.
     context, page = open_finish(browser_setup, base_url, size, game)
     try:
-        page.wait_for_timeout(1600)  # after the entrance
+        end_entrance(page)
         tops = page.locator("#finishRow > *").evaluate_all("els => els.map(e => Math.round(e.getBoundingClientRect().top))")
         rows = {}
         for t in tops:
@@ -125,7 +129,7 @@ def test_on_an_ipad_the_celebration_fills_the_card(browser_setup, base_url, size
     # middle of a big empty card; or sizes so big the buttons fall out of the card and the page scrolls.
     context, page = open_finish(browser_setup, base_url, size, game)
     try:
-        page.wait_for_timeout(1600)  # after the entrance
+        end_entrance(page)
         friend = page.locator("#finishRow > * >> nth=0").bounding_box()
         assert friend["height"] >= 100, f"friends are {friend['height']:.0f}px tall; on an iPad they fill the card"
         title = page.evaluate("parseFloat(getComputedStyle(document.querySelector('#finish h2')).fontSize)")
