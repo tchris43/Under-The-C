@@ -9,7 +9,7 @@
 import { NOTES, LETTERS, yOf, spatialX } from '../kit/notes.js';
 import { charSVG } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
-import { staffMarkup, noteMarkup, homeMarkup, burst } from '../kit/staff.js';
+import { staffMarkup, noteMarkup, homeMarkup, burst, besideX } from '../kit/staff.js';
 import { nextNote } from '../kit/logic.js';
 import { $, hasKeyboard, stickers, replay, randomFromLink } from '../kit/ui.js';
 import { setup } from '../kit/setup.js';
@@ -115,8 +115,8 @@ function win(n) {
   state.locked = true;
   Sound.play(n.midi);
   const x = spatialX(n.step), y = yOf(n.step);
-  // The friend who lives here pops onto the note
-  $('#noteG').setAttribute('opacity', '.15');
+  // The friend who lives here pops onto the note and takes its place (no stem poking out from behind)
+  $('#noteG').setAttribute('opacity', '0');
   $('#ghostG').setAttribute('opacity', '0');
   $('#revealG').innerHTML = `<g transform="translate(${x} ${y}) scale(.95)"><g class="pop">${charSVG(n.id)}</g></g>`;
   $('#homes').innerHTML = homeMarkup(n, x);
@@ -151,8 +151,9 @@ function miss(el, why) {
   if (why === 'octave') say(`Right letter! Find the right ${n.letter}.`);
   else if (state.misses >= 2) {
     const g = $('#ghostG');
-    g.innerHTML = `<g transform="translate(${spatialX(n.step)} ${yOf(n.step)}) scale(.95)">${charSVG(n.id)}</g>`;
-    g.setAttribute('opacity', '.3');
+    // The hint friend sits beside the note on its own line or space, so the note stays clear to read
+    g.innerHTML = `<g transform="translate(${besideX(spatialX(n.step))} ${yOf(n.step)}) scale(.8)">${charSVG(n.id)}</g>`;
+    g.setAttribute('opacity', '.55');
     say('Here’s a hint! Who lives here?');
   } else say('Try again!');
 }

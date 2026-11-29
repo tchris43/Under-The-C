@@ -33,3 +33,9 @@ body.kb .choice .kcap { display: block }
   .choice svg { width: clamp(64px, 11dvh, 100px); height: clamp(64px, 11dvh, 100px) }
   .choice.int svg { height: clamp(56px, 10dvh, 96px) }
 }
+
+/* Upright screens: the cards fill the room under the staff (kit.css), with bigger friends */
+@media (orientation: portrait) {
+  body[data-screen="play"] .choices { min-height: clamp(140px, 22vw, 190px); max-height: 360px }
+  body[data-screen="play"] .choice.animal svg { width: clamp(78px, 17vw, 150px); height: clamp(78px, 17vw, 150px) }
+}

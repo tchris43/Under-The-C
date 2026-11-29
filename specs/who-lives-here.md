@@ -9,7 +9,7 @@ Levels 1 and 2. Tests: `tests/e2e/test_who_lives_here.py`.
 ## Level 1
 3. One plain note on the grand staff, placed left to right by pitch.
 4. Three friend cards to pick from, all different, one right.
-5. Right pick: the friend flies onto the note, its home lights up, sparkles, its note plays.
+5. Right pick: the friend flies onto the note and takes its place, its home lights up, sparkles, its note plays.
 6. Wrong pick: that card greys out, that friend's own note plays, and it appears faintly where it really lives. "Try again!"
 
 ## Level 2

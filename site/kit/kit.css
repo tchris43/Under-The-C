@@ -6,6 +6,9 @@
   --accent:#FFB934; --on-accent:#2A1E05; --focus:#2F6FD6; --good:#4FB06A; --slot:#D9E3EC;
   --sheet:#FFFDF6; --sheet-ink:#27213D; --sheet-soft:#5E5876;
   --key-white:#FFFFFF; --key-edge:#C5CFDA; --key-black:#27213D;
+  /* The friends' world behind the quiz staff (kit/staff.js): Under the Sea's sky, sea and sand, pale enough for ink notes */
+  --q-sky-top:#D6EEFA; --q-sky-bot:#F1F9FD; --q-sea-top:#C9EDF7; --q-sea-bot:#9ED7EC; --q-foam:#FFFFFF; --q-sand:#F2DCA4; --q-pebble:#DDBF7E; --q-sun:#FFD65C; --q-cloud:#FFFFFF;
+  --q-grass:#CFEAB2; --q-grass-edge:#9FD27E; --q-flower:#FFFFFF;
   --font-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -16,6 +19,9 @@
     --accent:#FFC24D; --on-accent:#2A1E05; --focus:#8DB6FF; --good:#5CC27A; --slot:#2C365A;
     --sheet:#EFEADF; --sheet-ink:#27213D; --sheet-soft:#5E5876;
     --key-white:#ECEEF5; --key-edge:#8C93AE; --key-black:#0B0E18;
+    /* The sheet stays light in dark mode (ink notes), so the world only dims a little */
+    --q-sky-top:#C4DEEC; --q-sky-bot:#E2EEF2; --q-sea-top:#B5DCE8; --q-sea-bot:#8CC4DA; --q-foam:#EEF6FA; --q-sand:#DCC68F; --q-pebble:#C4A86C; --q-sun:#F2D27A; --q-cloud:#F4F8FA;
+    --q-grass:#BCD9A0; --q-grass-edge:#8EBF70; --q-flower:#F4F8FA;
   }
 }
 
@@ -69,6 +75,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .stage { position: relative }
 .sheet { position: relative; background: var(--sheet); border: 3px solid var(--line); border-radius: 24px; box-shadow: 0 6px 0 var(--line); overflow: hidden }
 .staff { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none }
+/* The quiz staff sits in the friends' world: the strip above it (the question and Hear button) is sky */
+.stage > .sheet:has(> .staff) { background: var(--q-sky-top) }
 .ask { position: absolute; left: 16px; top: 14px; right: 150px; font: 800 clamp(18px, 2.6vw, 24px)/1.1 var(--font-display); color: var(--sheet-ink) }
 .hear.btn { position: absolute; right: 14px; top: 12px; min-height: 44px; padding: 0 14px; background: #FFFFFF; color: #27213D; border-color: #27213D; box-shadow: 0 4px 0 #27213D }
 .note-g, .ghost { transition: opacity .3s }
@@ -212,3 +220,13 @@ body[data-screen="play"] .stage .staff { margin-top: 0 }
 @media (max-width: 560px) { .update-note.in-header span { display: none } }
 /* On a phone the Both hands shortcut is hidden: fifteen piano keys would be too narrow for small fingers. */
 @media (max-width: 560px) { #handSeg [data-v="both"] { display: none } }
+
+/* Upright iPad and phone: the staff fills its card (as on an iPad on its side) instead of floating in spare sky.
+   The card grows only up to the staff's own height (600 x 470 drawing + the question strip); the answers take the
+   rest of the room and grow into bigger targets (each game caps how big). The card grows three times as fast as the
+   answers, so it reaches the staff's height first. */
+@media (orientation: portrait) {
+  body[data-screen="play"] .game { container-type: inline-size }
+  body[data-screen="play"] .stage { flex: 3 1 0; max-height: calc((100cqw - 6px) * 470 / 600 + 60px) }
+  body[data-screen="play"] :is(.answer-area, .choices) { flex: 1 1 0 }
+}

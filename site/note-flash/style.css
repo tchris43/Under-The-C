@@ -31,3 +31,20 @@
   .piano { height: clamp(120px, 22dvh, 190px) }
   .lk { min-height: clamp(56px, 10dvh, 80px) }
 }
+
+/* Upright screens: the letters and piano fill the room under the staff (kit.css) */
+@media (orientation: portrait) {
+  body[data-screen="play"] .answer-area { display: flex; flex-direction: column; min-height: clamp(72px, 12vw, 100px); max-height: 380px }
+  body[data-screen="play"] .pad { flex: 1; grid-auto-rows: minmax(0, 1fr); min-height: 0 }
+  /* Letter keys much taller than 190px (a fifth of a big iPad) look like piano keys, so with the Letter Pad the card keeps the little room left */
+  body[data-screen="play"] .game:has(#pad:not([hidden])) .stage { max-height: none }
+  body[data-screen="play"] .game:has(#pad:not([hidden])) .answer-area { flex: 3 1 0; max-height: max(190px, 20dvh) }
+  body[data-screen="play"] .piano-wrap { flex: 1; min-height: 0 }
+  body[data-screen="play"] .piano { flex: 1; height: auto; min-height: 120px }
+}
+/* Phone held upright: the letters in two rows (C D E F, then G A B), wider keys for small fingers, filling the room */
+@media (orientation: portrait) and (max-width: 560px) {
+  body[data-screen="play"] .pad { grid-template-columns: repeat(4, 1fr) }
+  body[data-screen="play"] .game:has(#pad:not([hidden])) .answer-area { max-height: 280px }
+}
+
