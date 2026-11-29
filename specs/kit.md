@@ -103,14 +103,17 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 48. The very bottom of the page is left free for a small link.
     (46 to 48 describe the beta home, which shows every game. The public home is below.)
 
-## Public home: a landing for one game (index.html, home.css, kit/channel-tag.js) — tests/e2e/test_home.py
-49. The public site's home shows only Who Lives Here?, as one big tile labelled "Free to play", with the line "Every
-    line and space has a friend. Kids remember a friend more easily than a letter, and then the letters follow." and
-    a Play button, all on the first screen and with no scrolling, at every size in 37.
-50. Under it, a "More games coming" card: "Story Mode is next: your child unlocks a new Note Friend for every note
+## Public home: a landing with two steps (index.html, home.css, kit/channel-tag.js) — tests/e2e/test_home.py
+49. The public site's home shows two steps: "Step 1 · Start here" Meet the Friends (so a child meets the friends
+    first), then "Step 2 · Free to play" Who Lives Here?, the bigger tile (the game in the promo video), with the line
+    "Every line and space has a friend. Kids remember a friend more easily than a letter, and then the letters
+    follow." and a Play button. Side by side on an iPad on its side, stacked when upright or on a phone. Everything
+    is on the first screen with no scrolling, at every size in 37. Note Flash is not shown.
+50. Under them, a "More games coming" card: "Story Mode is next: your child unlocks a new Note Friend for every note
     they learn." with a "Get the early link" button that opens the sign-up form on Google Forms in a new tab and
     passes nothing to it (no referrer). Nothing from Google is on our page.
-51. The heading, tagline, offline tip, privacy note, For parents link and copyright stay as on the beta home.
+51. The heading, tagline, privacy note, For parents link and copyright stay as on the beta home. The iPad offline
+    tip shows on an iPad or laptop, not on a phone.
 52. The beta copy (/beta/) shows every game and no teaser. The two looks come from one page: a tiny plain script tags
-    the page with its copy before it is drawn, so neither copy flickers. Games kept off the public home still open
-    from their own links (old bookmarks and home-screen icons keep working).
+    the page with its copy before it is drawn, so neither copy flickers. Note Flash, kept off the public home, still opens
+    from its own link (old bookmarks and home-screen icons keep working).

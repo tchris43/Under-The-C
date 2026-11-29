@@ -141,7 +141,7 @@ def fits(page):
 @pytest.mark.parametrize("size", SIZES)
 @pytest.mark.parametrize("copy", ["", "beta/"], ids=["public", "beta"])
 def test_the_home_page_shows_every_game_without_scrolling(browser_setup, base_url, size, copy):
-    # The public home shows one game (Who Lives Here?) and the beta home all three; neither scrolls.
+    # The public home shows two steps (Meet the Friends, Who Lives Here?) and the beta home all three; neither scrolls.
     browser, _ = browser_setup
     context = browser.new_context(viewport=SIZES[size], has_touch=True)
     page = context.new_page()
@@ -149,7 +149,7 @@ def test_the_home_page_shows_every_game_without_scrolling(browser_setup, base_ur
         page.goto(base_url + copy)
         window = page.evaluate("innerHeight")
         bottoms = page.locator(".games .game:visible").evaluate_all("els => els.map(e => e.getBoundingClientRect().bottom)")
-        assert len(bottoms) == (3 if copy else 1) and max(bottoms) <= window, f"a game card ends at {max(bottoms):.0f}px, below {window}px"
+        assert len(bottoms) == (3 if copy else 2) and max(bottoms) <= window, f"a game card ends at {max(bottoms):.0f}px, below {window}px"
         assert page.locator(".privacy").is_visible(), "the note about what is counted stays on the page"
         assert fits(page), "the home page scrolls"
     finally:

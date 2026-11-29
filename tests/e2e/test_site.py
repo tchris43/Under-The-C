@@ -39,7 +39,7 @@ def test_home_page_names_the_site_and_the_first_game(page, base_url, beta_url):
     assert page.locator(".hero p").inner_text() == "Learn the notes one at a time"
     first = page.locator("a.game:visible").first
     assert first.locator(".name").inner_text() == "Meet the Friends"
-    assert first.locator(".chip").text_content() == "Start here"
+    assert first.locator(".chip").inner_text().lower() == "start here"
     manifest = page.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
     assert manifest["name"] == manifest["short_name"] == "Note Friends"
 

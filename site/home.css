@@ -92,16 +92,17 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 /* A quiet copyright beside the parents link, styled like the privacy note */
 .for-parents .copyright { margin-left: 4px; opacity: .7 }
 
-/* ---------- Public site: a landing for one game ----------
-   The public copy (tagged by kit/channel-tag.js) shows only Who Lives Here?, big, with a Play button, then a
-   "More games coming" card with the early-link sign-up. The beta copy shows every game, as above. One page,
-   two looks: [data-only="beta"] and [data-only="stable"] parts are hidden on the other copy. With no tag at all
-   (scripts off) the page is the public landing. */
+/* ---------- Public site: a landing with two steps ----------
+   The public copy (tagged by kit/channel-tag.js) shows Step 1, Meet the Friends, and Step 2, Who Lives Here?, the
+   bigger tile (the game in the promo video), each with its own button; then a "More games coming" card with the
+   early-link sign-up. The beta copy shows every game, as above. One page, two looks: [data-only="beta"] and
+   [data-only="stable"] parts are hidden on the other copy. With no tag at all (scripts off) it's the public landing. */
 [data-channel="beta"] [data-only="stable"], :root:not([data-channel="beta"]) [data-only="beta"] { display: none !important }
 
 .game .play-now { display: none }
-:root:not([data-channel="beta"]) .game .play-now { display: inline-flex; align-self: flex-start; min-height: 56px; padding: 0 26px; font-size: 22px; margin-top: 6px }
-:root:not([data-channel="beta"]) .game .play-now svg { width: 24px; height: 24px }
+:root:not([data-channel="beta"]) .game .play-now { display: inline-flex; align-self: flex-start; min-height: 52px; padding: 0 24px; font-size: 20px; margin-top: 4px }
+:root:not([data-channel="beta"]) .game .play-now svg { width: 22px; height: 22px }
+:root:not([data-channel="beta"]) .hero-game .play-now { min-height: 56px; padding: 0 28px; font-size: 22px }
 
 .soon { display: flex; align-items: center; gap: 18px; padding: 14px 20px; border: 3px dashed var(--ink-soft); border-radius: 22px }
 .soon .cast { display: flex; flex: none }
@@ -113,66 +114,82 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 .soon .say { margin: 8px 0 0; font-weight: 700; font-size: 17px; line-height: 1.4 }
 .soon .btn { flex: none }
 
-/* iPad and laptop: one wide tile fills the screen, the friends on the left, the words and Play on the right */
+/* iPad on its side and laptops: the two steps side by side, Who Lives Here? wider */
 @media (min-width: 700px) {
-  :root:not([data-channel="beta"]) .games { grid-template-columns: 1fr; grid-auto-rows: 1fr }
+  :root:not([data-channel="beta"]) .games { grid-template-columns: 2fr 3fr; grid-auto-rows: 1fr }
+  :root:not([data-channel="beta"]) .game { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 22px 28px }
+  :root:not([data-channel="beta"]) .game .art { height: auto; margin: 0 0 14px; justify-content: center }
+  :root:not([data-channel="beta"]) .game .art svg { width: clamp(70px, 8vw, 120px); height: clamp(70px, 8vw, 120px) }
+  :root:not([data-channel="beta"]) .game .art svg + svg { margin-left: -16px }
+  :root:not([data-channel="beta"]) .game .art svg:nth-child(2) { transform: translateY(-18px) }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: clamp(90px, 11vw, 160px); height: clamp(90px, 11vw, 160px) }
+  :root:not([data-channel="beta"]) .game .chip { font-size: 14px; padding: 7px 12px }
+  :root:not([data-channel="beta"]) .game .name { font-size: clamp(28px, 3vw, 38px) }
+  :root:not([data-channel="beta"]) .hero-game .name { font-size: clamp(34px, 4vw, 52px) }
+  :root:not([data-channel="beta"]) .game .line { font-size: clamp(16px, 1.6vw, 19px) }
+  :root:not([data-channel="beta"]) .hero-game .line { font-size: clamp(17px, 1.9vw, 22px); max-width: 32ch }
+}
+/* Held upright: the two steps stacked, Who Lives Here? taller; friends on the left, words on the right */
+@media (min-width: 700px) and (orientation: portrait) {
+  :root:not([data-channel="beta"]) .games { grid-template-columns: 1fr; grid-auto-rows: auto; grid-template-rows: 2fr 3fr }
   :root:not([data-channel="beta"]) .game { display: grid; grid-template-columns: minmax(0, 40%) 1fr; grid-template-rows: 1fr auto auto auto auto 1fr;
-    column-gap: 32px; row-gap: 12px; padding: 24px 36px }
-  :root:not([data-channel="beta"]) .game .art { grid-row: 1 / -1; grid-column: 1; height: auto; align-self: center; margin: 0 }
-  :root:not([data-channel="beta"]) .game .art svg { width: clamp(96px, 14vw, 200px); height: clamp(96px, 14vw, 200px) }
-  :root:not([data-channel="beta"]) .game .art svg + svg { margin-left: -22px }
-  :root:not([data-channel="beta"]) .game .art svg:nth-child(2) { transform: translateY(-24px) }
-  :root:not([data-channel="beta"]) .game .chip { grid-row: 2; font-size: 15px; padding: 7px 12px }
-  :root:not([data-channel="beta"]) .game .name { grid-row: 3; font-size: clamp(36px, 4.6vw, 54px) }
-  :root:not([data-channel="beta"]) .game .line { grid-row: 4; font-size: clamp(18px, 2vw, 22px); max-width: 30ch }
+    column-gap: 28px; row-gap: 10px; padding: 18px 32px }
+  :root:not([data-channel="beta"]) .game .art { grid-row: 1 / -1; grid-column: 1; align-self: center; margin: 0 }
+  :root:not([data-channel="beta"]) .game .art svg { width: clamp(64px, 9vw, 104px); height: clamp(64px, 9vw, 104px) }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: clamp(80px, 11.5vw, 136px); height: clamp(80px, 11.5vw, 136px) }
+  :root:not([data-channel="beta"]) .game .chip { grid-row: 2; justify-self: start }
+  :root:not([data-channel="beta"]) .game .name { grid-row: 3 }
+  :root:not([data-channel="beta"]) .game .line { grid-row: 4 }
   :root:not([data-channel="beta"]) .game .play-now { grid-row: 5; justify-self: start }
 }
-/* Held upright: the friends over the words, so both stay big */
-@media (min-width: 700px) and (orientation: portrait) {
-  :root:not([data-channel="beta"]) .game { grid-template-columns: 1fr; grid-template-rows: 1fr auto auto auto auto auto 1fr; justify-items: center; text-align: center }
-  :root:not([data-channel="beta"]) .game .art { grid-row: 2; margin-bottom: 18px }
-  :root:not([data-channel="beta"]) .game .art svg { width: clamp(110px, 21vw, 240px); height: clamp(110px, 21vw, 240px) }
-  :root:not([data-channel="beta"]) .game .chip { grid-row: 3; align-self: center; justify-self: center }
-  :root:not([data-channel="beta"]) .game .name { grid-row: 4 }
-  :root:not([data-channel="beta"]) .game .line { grid-row: 5 }
-  :root:not([data-channel="beta"]) .game .play-now { grid-row: 6; justify-self: center }
-}
-/* Phone: the friends in a row on top, then the words and Play; the sign-up button drops under its words */
-@media (max-width: 560px) {
-  :root:not([data-channel="beta"]) .game { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; padding: 10px 16px 14px }
-  :root:not([data-channel="beta"]) .game .art { align-self: center; padding-top: 8px }
-  :root:not([data-channel="beta"]) .game .art svg { width: 50px; height: 50px }
-  :root:not([data-channel="beta"]) .game .art svg:nth-child(2) { transform: translateY(-14px) }
-  :root:not([data-channel="beta"]) .game .name { font-size: 28px }
-  :root:not([data-channel="beta"]) .game .line { font-size: 15px; line-height: 1.3 }
-  :root:not([data-channel="beta"]) .app { gap: 10px }
-  :root:not([data-channel="beta"]) .game .play-now { align-self: stretch; min-height: 48px; font-size: 20px }
-  .soon { flex-wrap: wrap; gap: 10px 12px; padding: 12px 14px; border-radius: 16px }
-  .soon .cast svg { width: 40px; height: 40px }
-  .soon .cast svg + svg { margin-left: -10px }
-  .soon .say { font-size: 14px; margin-top: 6px }
-  .soon .btn { flex: 1 1 100%; min-height: 44px }
-}
-/* Safari either way up (a shorter screen): a slimmer tile and cards, so the whole landing still fits without scrolling */
-@media (min-width: 700px) and (max-height: 1050px) {
+/* Safari either way up (a shorter screen): slimmer tiles and cards, so the whole landing fits without scrolling */
+@media (min-width: 700px) and (max-height: 1100px) {
   :root:not([data-channel="beta"]) .hero { padding-top: 4px }
   :root:not([data-channel="beta"]) .hero-art { width: 60px; height: 60px }
-  :root:not([data-channel="beta"]) .game { padding: 16px 32px; row-gap: 8px }
-  :root:not([data-channel="beta"]) .game .art svg { width: clamp(80px, 14vh, 140px); height: clamp(80px, 14vh, 140px) }
-  :root:not([data-channel="beta"]) .game .art { margin-bottom: 4px }
-  :root:not([data-channel="beta"]) .game .name { font-size: clamp(32px, 4vw, 44px) }
-  :root:not([data-channel="beta"]) .game .line { font-size: 18px }
-  :root:not([data-channel="beta"]) .game .play-now { min-height: 50px; font-size: 20px }
-  .soon { padding: 10px 18px }
+  :root:not([data-channel="beta"]) .app { gap: 10px }
+  :root:not([data-channel="beta"]) .game { padding-top: 14px; padding-bottom: 14px; gap: 6px; row-gap: 6px }
+  :root:not([data-channel="beta"]) .game .art { margin-bottom: 8px }
+  :root:not([data-channel="beta"]) .game .art svg { width: clamp(60px, 9vh, 96px); height: clamp(60px, 9vh, 96px) }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: clamp(70px, 12vh, 130px); height: clamp(70px, 12vh, 130px) }
+  :root:not([data-channel="beta"]) .game .line, :root:not([data-channel="beta"]) .hero-game .line { font-size: 16px; line-height: 1.35 }
+  :root:not([data-channel="beta"]) .game .play-now { min-height: 46px; font-size: 18px; margin-top: 2px }
+  :root:not([data-channel="beta"]) .hero-game .play-now { min-height: 48px; font-size: 20px }
+  .soon { padding: 8px 18px }
   .soon .cast svg { width: 44px; height: 44px }
-  .soon .say { font-size: 16px; margin-top: 6px }
+  .soon .say { font-size: 15px; margin-top: 6px }
   :root:not([data-channel="beta"]) .install { padding: 8px 16px }
   :root:not([data-channel="beta"]) .install p { font-size: 15px; line-height: 1.35 }
 }
-/* Safari on its side: shorter still */
-@media (min-width: 700px) and (max-height: 800px) {
-  :root:not([data-channel="beta"]) .game { padding: 12px 32px; row-gap: 6px }
-  :root:not([data-channel="beta"]) .game .line { font-size: 17px; line-height: 1.35 }
-  :root:not([data-channel="beta"]) .game .play-now { min-height: 46px; margin-top: 2px }
+/* Phone: Step 1 as a slim card (friends left, words right, the whole card is the button), then Step 2 in full.
+   The iPad add-to-home-screen tip is left off here. */
+@media (max-width: 560px) {
   :root:not([data-channel="beta"]) .app { gap: 10px }
+  :root:not([data-channel="beta"]) .step1 { padding-top: 10px; padding-bottom: 10px }
+  :root:not([data-channel="beta"]) .step1 .line { font-size: 13px }
+  :root:not([data-channel="beta"]) .step1 .play-now { display: none }
+  :root:not([data-channel="beta"]) .hero-game { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 16px 14px }
+  :root:not([data-channel="beta"]) .hero-game .art { align-self: center; padding-top: 8px; gap: 0 }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: 46px; height: 46px }
+  :root:not([data-channel="beta"]) .hero-game .art svg + svg { margin-left: -14px }
+  :root:not([data-channel="beta"]) .hero-game .art svg:nth-child(2) { transform: translateY(-12px) }
+  :root:not([data-channel="beta"]) .hero-game .name { font-size: 26px }
+  :root:not([data-channel="beta"]) .hero-game .line { font-size: 14px; line-height: 1.3 }
+  :root:not([data-channel="beta"]) .hero-game .play-now { align-self: stretch; min-height: 46px; font-size: 20px }
+  .soon { flex-wrap: wrap; gap: 6px 12px; padding: 10px 14px; border-radius: 16px }
+  .soon .cast svg { width: 36px; height: 36px }
+  .soon .cast svg + svg { margin-left: -10px }
+  .soon .say { font-size: 13.5px; margin-top: 4px; line-height: 1.3 }
+  .soon .btn { flex: 1 1 100%; min-height: 42px }
+  /* The add-to-home-screen tip is about iPads; on the public phone landing it would push the page into a scroll */
+  :root:not([data-channel="beta"]) .install { display: none }
+  :root:not([data-channel="beta"]) .privacy { font-size: 11.5px }
+}
+/* Safari on its side: shorter still, so the friends shrink a little more */
+@media (min-width: 700px) and (max-height: 800px) {
+  :root:not([data-channel="beta"]) .game .art { margin-bottom: 4px }
+  :root:not([data-channel="beta"]) .game .art svg { width: 64px; height: 64px }
+  :root:not([data-channel="beta"]) .hero-game .art svg { width: 76px; height: 76px }
+  :root:not([data-channel="beta"]) .game .art svg:nth-child(2) { transform: translateY(-12px) }
+  :root:not([data-channel="beta"]) .game { padding-top: 10px; padding-bottom: 12px }
+  :root:not([data-channel="beta"]) .hero h1 { font-size: 44px }
 }

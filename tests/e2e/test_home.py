@@ -55,22 +55,27 @@ def test_on_a_phone_each_tiles_friends_sit_in_one_row_with_a_snug_label(browser_
         context.close()
 
 
-# ---------- The public site: a landing for one game (specs/kit.md, home page 49-52) ----------
+# ---------- The public site: a landing with two steps (specs/kit.md, home page 49-52) ----------
 FORM = "https://forms.gle/3yCHtEfHkL5ee5Nr6"
 
 
 @pytest.mark.parametrize("size", SIZES)
-def test_public_home_shows_who_lives_here_alone_with_play_on_the_first_screen(browser_setup, base_url, size):
-    # Counter-example: a teacher from a Facebook post lands on three games and doesn't know which one the video showed.
+def test_public_home_shows_two_steps_with_who_lives_here_biggest_and_play_on_the_first_screen(browser_setup, base_url, size):
+    # Counter-example: a teacher from a Facebook post lands on three games and doesn't know which one the video showed,
+    # or on Who Lives Here? alone, with no way for a child to meet the friends first.
     context, page = open_home(browser_setup, base_url, size)
     try:
         h = page.evaluate("innerHeight")
-        assert page.locator(".games .game:visible .name").all_inner_texts() == ["Who Lives Here?"]
-        tile = page.locator(".games .game:visible")
-        assert tile.get_attribute("href") == "who-lives-here/"
-        assert tile.locator(".chip").inner_text().lower() == "free to play"
-        assert "a friend more easily than a letter" in tile.locator(".line:visible").inner_text()
-        play = tile.locator(".play-now")
+        tiles = page.locator(".games .game:visible")
+        assert tiles.locator(".name").all_inner_texts() == ["Meet the Friends", "Who Lives Here?"]
+        step1, step2 = tiles.nth(0), tiles.nth(1)
+        assert step1.get_attribute("href") == "under-the-sea/" and step2.get_attribute("href") == "who-lives-here/"
+        assert step1.locator(".chip").inner_text().lower() == "step 1 · start here"
+        assert step2.locator(".chip").inner_text().lower() == "step 2 · free to play"
+        assert "a friend more easily than a letter" in step2.locator(".line:visible").inner_text()
+        area = lambda t: (lambda b: b["width"] * b["height"])(t.bounding_box())
+        assert area(step2) > area(step1), "Who Lives Here? is the bigger tile"
+        play = step2.locator(".play-now")
         assert play.is_visible() and play.bounding_box()["y"] + play.bounding_box()["height"] <= h, "Play is on the first screen"
         assert page.locator(".privacy").is_visible()
         assert page.evaluate("document.documentElement.scrollHeight") <= h + 1, "the landing fits without scrolling"
@@ -93,7 +98,7 @@ def test_public_home_teases_more_games_and_links_out_to_the_sign_up_form(page, b
     clean(page)
 
 
-def test_public_home_still_has_the_parents_link_copyright_and_install_tip(page, base_url):
+def test_public_home_still_has_the_parents_link_and_copyright(page, base_url):
     page.goto(base_url)
     assert page.get_by_role("link", name="For parents").is_visible()
     assert page.locator(".copyright").is_visible()
@@ -105,13 +110,12 @@ def test_beta_home_shows_every_game_and_no_teaser(page, beta_url):
     page.goto(beta_url)
     assert page.locator(".games .game:visible .name").all_inner_texts() == ["Meet the Friends", "Who Lives Here?", "Note Flash"]
     assert not page.locator(".soon").is_visible()
-    assert not page.locator(".play-now").is_visible()
+    assert page.locator(".play-now:visible").count() == 0
     assert page.locator('.games .game:visible[href="who-lives-here/"] .chip').inner_text().lower() == "levels 1 and 2"
 
 
 def test_games_kept_off_the_public_home_still_open_by_their_links(page, base_url):
     # Bookmarks and home-screen links from before the landing keep working.
-    for path, title in [("under-the-sea/", "Meet the Friends"), ("note-flash/", "Note Flash")]:
-        page.goto(base_url + path)
-        assert page.locator("h1").inner_text() == title
+    page.goto(base_url + "note-flash/")
+    assert page.locator("h1").inner_text() == "Note Flash"
     clean(page)
