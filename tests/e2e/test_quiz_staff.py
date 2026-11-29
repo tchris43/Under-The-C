@@ -1,6 +1,6 @@
 """The quiz staff in Who Lives Here? and Note Flash (specs/kit.md, quiz staff): noteheads that fill their line or space
 like real sheet music, a friend that takes the note's place when it lands, a hint that never covers the note, and the
-friends' world (sky, sea, sand) behind the lines."""
+friends' world behind the lines: Meet the Friends' own scene, homes and all."""
 import math
 
 import pytest
@@ -110,11 +110,11 @@ def test_the_staff_sits_in_the_friends_world(browser_setup, base_url, game, size
         colour = lambda py: page.evaluate("""([x, y]) => { const e = document.elementsFromPoint(x, y)
             .find(e => e.closest('.world') && e.tagName !== 'g' && !e.closest('[opacity]')); return e ? e.getAttribute('fill') : 'none' }""", [cx + 140, py])
         sky, sea, sand = colour(y(260)), colour(y(380)), colour(y(546))
-        assert "qSky" in sky, f"sky above middle C (got {sky})"
-        assert "qSea" in sea, f"the sea below it (got {sea})"
+        assert "skyG" in sky, f"sky above middle C (got {sky})"
+        assert "seaG" in sea, f"the sea below it (got {sea})"
         assert sand not in ("none", sky, sea), "a strip of sand under the bass staff"
         # The water's edge lies between Charlie's middle-C line (320) and the top bass line (360), away from both.
-        edge = page.evaluate("""() => { const p = [...document.querySelectorAll('#staff .world path')].find(e => e.getAttribute('fill') === 'url(#qSea)');
+        edge = page.evaluate("""() => { const p = [...document.querySelectorAll('#staff .world path')].find(e => e.getAttribute('fill') === 'url(#seaG)');
             const b = p.getBBox(); return b.y }""")
         assert 328 <= edge <= 340, f"water's edge at {edge}"
         # The land, as in Under the Sea: a sand beach under Charlie Cat (middle C, x 345), then flat grass from just past him.
@@ -148,5 +148,32 @@ def test_held_upright_the_staff_fills_its_card(browser_setup, base_url, game, sp
         assert empty <= spare, f"{empty:.0%} of the card is spare sky"
         buttons = page.locator(".choice, .lk").evaluate_all("els => els.map(e => e.getBoundingClientRect().height)")
         assert min(buttons) >= 66, "and the answers are big targets"
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("game", ["who-lives-here", "note-flash"])
+def test_the_world_is_meet_the_friends_scene(browser_setup, base_url, game):
+    # Taylor (2026-11-29): Who Lives Here? and Note Flash should have the same background as Meet the Friends.
+    # Counter-example: PR #19's quiz world was a paler copy with no homes, tree, seaweed or bubbles.
+    context, page = open_game(browser_setup, base_url, game)
+    try:
+        fills = page.evaluate("""() => { const f = sel => { const e = document.querySelector(sel); return e ? getComputedStyle(e).fill : null };
+            return { sea: getComputedStyle(document.querySelector('#seaG stop:last-child')).stopColor,
+                     grass: f('#staff .world .land path[fill="var(--grass)"]'), sand: f('#staff .world .sand') } }""")
+        meet = context.new_page()
+        meet.goto(base_url + "under-the-sea/")
+        meet.click('#sectionSeg button[data-v="all"]')
+        want = meet.evaluate("""() => { const f = sel => getComputedStyle(document.querySelector(sel)).fill;
+            return { sea: getComputedStyle(document.querySelector('#seaG stop:last-child')).stopColor,
+                     grass: f('#world .land path[fill="var(--grass)"]'), sand: f('#world .sand') } }""")
+        assert fills == want, "the same sea, grass and sand colours as Meet the Friends"
+        world = page.locator("#staff .world")
+        assert world.locator(".tree").count() == 1, "the big tree"
+        assert world.locator(".weed").count() >= 4 and world.locator(".bubble").count() >= 4, "seaweed and bubbles"
+        assert world.locator('path[fill="#E84B3C"]').count() >= 1, "Coco's circus tent"
+        # Every note keeps a pale outline, so the ink stays clear over the deep sea, the tree and the homes.
+        assert page.locator("#noteG .note .halo").count() >= 1
+        assert page.problems == []
     finally:
         context.close()

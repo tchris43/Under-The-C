@@ -6,9 +6,16 @@
   --accent:#FFB934; --on-accent:#2A1E05; --focus:#2F6FD6; --good:#4FB06A; --slot:#D9E3EC;
   --sheet:#FFFDF6; --sheet-ink:#27213D; --sheet-soft:#5E5876;
   --key-white:#FFFFFF; --key-edge:#C5CFDA; --key-black:#27213D;
-  /* The friends' world behind the quiz staff (kit/staff.js): Under the Sea's sky, sea and sand, pale enough for ink notes */
+  /* The home page's little sea strip (index.html): pale sky, sea, sand and grass */
   --q-sky-top:#D6EEFA; --q-sky-bot:#F1F9FD; --q-sea-top:#C9EDF7; --q-sea-bot:#9ED7EC; --q-foam:#FFFFFF; --q-sand:#F2DCA4; --q-pebble:#DDBF7E; --q-sun:#FFD65C; --q-cloud:#FFFFFF;
   --q-grass:#CFEAB2; --q-grass-edge:#9FD27E; --q-flower:#FFFFFF;
+  /* The friends' world (kit/world.js), Meet the Friends' scene, behind every game's staff. The quiz staff keeps these
+     day colours in dark mode too (its notes are ink); Meet the Friends darkens them to night in its own style.css. */
+  --sky-top:#A9DBF5; --sky-bot:#E3F4FB; --cloud:#FFFFFF; --sun:#FFD65C; --star:0;
+  --sea-top:#8AD8EF; --sea-bot:#2F86B9; --foam:#FFFFFF; --sand:#F2DCA4;
+  --weed:#3FA56B; --water:#6EC3EA; --leaf:#6DBB5A; --trunk:#8B5A34;
+  --grass:#B5DE8C; --grass-edge:#7FC160; --flower:#FFFFFF;
+  --note-halo:#F4FBFF;  /* the pale outline round a quiz note, so ink stays clear over the world */
   --font-display: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -76,7 +83,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .sheet { position: relative; background: var(--sheet); border: 3px solid var(--line); border-radius: 24px; box-shadow: 0 6px 0 var(--line); overflow: hidden }
 .staff { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none }
 /* The quiz staff sits in the friends' world: the strip above it (the question and Hear button) is sky */
-.stage > .sheet:has(> .staff) { background: var(--q-sky-top) }
+.stage > .sheet:has(> .staff) { background: var(--sky-top) }
 .ask { position: absolute; left: 16px; top: 14px; right: 150px; font: 800 clamp(18px, 2.6vw, 24px)/1.1 var(--font-display); color: var(--sheet-ink) }
 .hear.btn { position: absolute; right: 14px; top: 12px; min-height: 44px; padding: 0 14px; background: #FFFFFF; color: #27213D; border-color: #27213D; box-shadow: 0 4px 0 #27213D }
 .note-g, .ghost { transition: opacity .3s }
@@ -230,3 +237,11 @@ body[data-screen="play"] .stage .staff { margin-top: 0 }
   body[data-screen="play"] .stage { flex: 3 1 0; max-height: calc((100cqw - 6px) * 470 / 600 + 60px) }
   body[data-screen="play"] :is(.answer-area, .choices) { flex: 1 1 0 }
 }
+
+/* The friends' world (kit/world.js): night stars, bubbles rising, seaweed swaying */
+.stars { opacity: var(--star) }
+.bubble { fill: none; stroke: var(--foam); stroke-width: 2; opacity: 0; animation: rise var(--t) linear infinite; animation-delay: var(--dl) }
+.weed { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.6s ease-in-out infinite alternate; animation-delay: var(--dl) }
+@keyframes rise { 0% { transform: translateY(0); opacity: 0 } 12% { opacity: .75 } 85% { opacity: .55 } 100% { transform: translateY(-190px); opacity: 0 } }
+@keyframes sway { from { transform: rotate(-6deg) } to { transform: rotate(6deg) } }
+@media (prefers-reduced-motion: reduce) { .bubble, .weed { animation: none !important } .bubble { display: none } }

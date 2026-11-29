@@ -1,12 +1,7 @@
 /* Under the Sea: the grand staff as a cross-section of a little world. Land and sky above middle C
    (right-hand friends), the sea below it (left-hand friends). */
-:root {
-  --sky-top:#A9DBF5; --sky-bot:#E3F4FB; --cloud:#FFFFFF; --sun:#FFD65C; --star:0;
-  --sea-top:#8AD8EF; --sea-bot:#2F86B9; --foam:#FFFFFF; --sand:#F2DCA4;
-  --weed:#3FA56B; --water:#6EC3EA; --leaf:#6DBB5A; --trunk:#8B5A34;
-  --grass:#B5DE8C; --grass-edge:#7FC160; --flower:#FFFFFF;
-  --staff:#2B2542;
-}
+/* The world's day colours are kit tokens (kit.css), shared with the quiz games; at night this scene darkens. */
+:root { --staff:#2B2542 }
 @media (prefers-color-scheme: dark) {
   :root {
     --sky-top:#172448; --sky-bot:#34497A; --cloud:#50638F; --sun:#F4EFD2; --star:1;
@@ -36,14 +31,9 @@
 .char .focus-ring { opacity:0; fill:none; stroke:var(--focus); stroke-width:4; stroke-dasharray:6 5 }
 .home { transition:opacity .25s }
 .spark { animation:spark .7s ease-out forwards; transform-box:fill-box; transform-origin:50% 50% }
-.stars { opacity:var(--star) }
-.bubble { fill:none; stroke:var(--foam); stroke-width:2; opacity:0; animation:rise var(--t) linear infinite; animation-delay:var(--dl) }
-.weed { transform-box:fill-box; transform-origin:50% 100%; animation:sway 3.6s ease-in-out infinite alternate; animation-delay:var(--dl) }
 @keyframes bob { 0%,100% { transform:translateY(0) } 50% { transform:translateY(-3px) } }
 @keyframes hop { 0% { transform:none } 18% { transform:scale(1.16,.84) } 50% { transform:translateY(-18px) scale(.92,1.1) } 80% { transform:scale(1.07,.94) } 100% { transform:none } }
 @keyframes spark { 0% { transform:translate(0,0) scale(.3); opacity:1 } 100% { transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(60deg); opacity:0 } }
-@keyframes rise { 0% { transform:translateY(0); opacity:0 } 12% { opacity:.75 } 85% { opacity:.55 } 100% { transform:translateY(-190px); opacity:0 } }
-@keyframes sway { from { transform:rotate(-6deg) } to { transform:rotate(6deg) } }
 
 /* Story card */
 .card { --c:#4C8FE0; display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:18px;
