@@ -21,7 +21,7 @@ space) comes from her; the specs in `specs/` say what each game does in plain wo
 
 ## Architecture
 - `site/kit/` is shared by every game: `notes.js` (the one table of friends, notes, staff steps, hands, music
-  rules), `characters.js` (drawings), `sound.js`, `staff.js` (grand staff markup), `logic.js` (pure question
+  rules), `characters.js` (drawings), `world.js` (the friends' world behind every staff), `sound.js`, `staff.js` (grand staff markup), `logic.js` (pure question
   logic), `ui.js` (DOM helpers), `kit.css` (tokens and shared components).
 - One folder per game under `site/`, each with `index.html`, `main.js`, `style.css`. A game imports from the
   kit; the kit never imports a game. A new game never edits another game.

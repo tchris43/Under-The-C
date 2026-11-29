@@ -33,6 +33,7 @@ const FILES = [
   'kit/setup.js',
   'kit/sound.js',
   'kit/staff.js',
+  'kit/world.js',
   'kit/ui.js',
   'under-the-sea/',
   'under-the-sea/index.html',

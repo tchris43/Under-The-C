@@ -9,13 +9,12 @@ import { charSVG, clownfish } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
 import { $, radioGroup, memory, hasKeyboard, reducedMotion, replay } from '../kit/ui.js';
 import { enableOffline } from '../kit/offline.js';
+import { worldMarkup } from '../kit/world.js';
 
 const INK = '#2A2238';
 // AUDIT: BLEED must exceed the widest letterbox gap; 2000 drawing units covers any screen we target.
 const BLEED = 2000; // sky, sea and sand are painted this far past the drawing so a stretched scene has no empty strip
-const WATER = 336; // sea surface: just under Charlie Cat's middle-C line
 const H = 570;
-const LAND_TOP = 312; // the flat ground's top: the rim of Donna's hole, just under the treble staff
 const GLOW = 40; // radius of the ring round a chosen friend, before scaling
 // Extra room past the glow for the right-most friend: Carl Chameleon's curly tail pokes out of it when he hops.
 // AUDIT: a new friend drawn wider than about 52 units from its centre would need this raised (the glow test catches it).
@@ -75,20 +74,7 @@ function currentLayout() {
   return layoutFor(scene.clientWidth || 1000, scene.clientHeight, visible().length, vy1 - vy0);
 }
 
-/* ---------- The world ---------- */
-/**
- * Where the land friends stand: the x of each one past the shore. GUESS (Taylor asked for flat ground): the land is
- * one flat grassy shelf at the rim of Donna's hole, from the shore just past Charlie Cat to the right edge.
- * @param {(id: string) => number} X  @param {(id: string) => boolean} has  @param {number} s
- * @returns {{ beach: number, shore: number, xs: number[] }}
- */
-function landSpots(X, has, s) {
-  if (!has('donna')) return { beach: 0, shore: 0, xs: [] };
-  const gap = has('charlie') ? (X('donna') - X('charlie')) / 2 : 40 * s;
-  // Charlie Cat sits on a little sand beach where the land meets the sea; the grass starts just before Donna.
-  const beach = has('charlie') ? X('charlie') - Math.min(gap * 1.3, 56 * s) : X('donna') - gap;
-  return { beach, shore: X('donna') - gap * .6, xs: ['donna', 'ellie', 'felix', 'gracie', 'archie', 'bella', 'carl'].filter(has).map(X) };
-}
+/* ---------- The scene ---------- */
 function buildScene() {
   const vis = visible();
   const L = currentLayout();
@@ -97,71 +83,8 @@ function buildScene() {
   vis.forEach((i, k) => { L.xs[i] = L.x0 + (L.x1 - L.x0) * k / Math.max(1, vis.length - 1); });
   const X = (/** @type {string} */ id) => L.xs[NOTES.findIndex(n => n.id === id)];
   const has = (/** @type {string} */ id) => X(id) !== undefined;
-  const waves = Array.from({ length: Math.ceil(W / 24) + 1 }, (_, i) => `Q${i * 24 + 12} ${WATER - 5 + (i % 2) * 10} ${i * 24 + 24} ${WATER}`).join(' ');
-
-  let h = `<defs>
-    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky-top)"/><stop offset="1" style="stop-color:var(--sky-bot)"/></linearGradient>
-    <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sea-top)"/><stop offset="1" style="stop-color:var(--sea-bot)"/></linearGradient>
-  </defs>
-  <rect x="${-BLEED}" y="${-BLEED}" width="${W + 2 * BLEED}" height="${BLEED}" fill="var(--sky-top)"/>
-  <rect x="${-BLEED}" width="${W + 2 * BLEED}" height="${WATER + 8}" fill="url(#skyG)"/>
-  <g class="stars" fill="#FFF7D6">${[[90, 40], [210, 70], [330, 28], [470, 58], [590, 24], [700, 80], [820, 36], [530, 100], [150, 104]].map(([x, y]) => `<circle cx="${x * W / 1000}" cy="${y}" r="1.8"/>`).join('')}</g>
-  <circle cx="${W - 70}" cy="62" r="30" fill="var(--sun)"/>
-  <g fill="var(--cloud)" opacity=".9">
-    <g transform="translate(${W * 0.3} 62)"><ellipse rx="42" ry="14"/><circle cx="-14" cy="-8" r="14"/><circle cx="10" cy="-12" r="17"/></g>
-    <g transform="translate(${W * 0.62} 44) scale(.8)"><ellipse rx="42" ry="14"/><circle cx="-14" cy="-8" r="14"/><circle cx="10" cy="-12" r="17"/></g>
-  </g>
-  <path d="M${-BLEED} ${WATER} L0 ${WATER} ${waves} L${W + BLEED} ${WATER} L${W + BLEED} ${H} L${-BLEED} ${H}Z" fill="url(#seaG)"/>
-  <path d="M${-BLEED} ${WATER} L0 ${WATER} ${waves} L${W + BLEED} ${WATER}" fill="none" stroke="var(--foam)" stroke-width="3" opacity=".8"/>
-  <g fill="#FFFFFF" opacity=".07">${[0.2, 0.45, 0.72].map(f => `<path d="M${W * f - 20} ${WATER} L${W * f + 30} ${WATER} L${W * f + 90} ${H} L${W * f + 10} ${H}Z"/>`).join('')}</g>
-  <g>${[0.14, 0.31, 0.5, 0.69, 0.86, 0.97].map((f, k) => {
-    const x = W * f, ht = 60 + (k % 3) * 18;
-    return `<path class="weed" style="--dl:${(-k * .7).toFixed(1)}s" d="M${x} ${H - 18} q-10 ${-ht * .25} 0 ${-ht * .5} t0 ${-ht * .5}" fill="none" stroke="var(--weed)" stroke-width="7" stroke-linecap="round"/>`;
-  }).join('')}</g>
-  <path d="M0 ${H - 22} ${Array.from({ length: Math.ceil(W / 60) + 1 }, (_, i) => `Q${i * 60 + 30} ${H - 30 + (i % 2) * 10} ${i * 60 + 60} ${H - 22}`).join(' ')} L${W + BLEED} ${H - 22} L${W + BLEED} ${H} L${-BLEED} ${H} L${-BLEED} ${H - 22}Z" fill="var(--sand)"/>
-  <g>${Array.from({ length: 14 }, (_, k) => {
-    const x = (k * 73 + 40) % (W - 40) + 20, r = 3 + (k % 3) * 1.6;
-    return `<circle class="bubble" cx="${x}" cy="${H - 30}" r="${r}" style="--t:${(6 + (k % 4)).toFixed(1)}s;--dl:${(-k * .9).toFixed(1)}s"/>`;
-  }).join('')}</g>`;
-
-  // Story homes, behind the staff lines
-  // The land: a little sand beach under Charlie Cat, then flat grassy ground from just past him, so the land friends have
-  // somewhere to live instead of only sky. Donna's hole is dug into it and the big tree stands on it.
-  const land = landSpots(X, has, s);
-  if (land.xs.length) {
-    const x0 = land.shore, top = LAND_TOP;
-    const b0 = land.beach;
-    h += `<g class="land"><path d="M${b0 - 16} ${WATER + 6} Q${b0 - 6} ${WATER - 15} ${b0 + 28} ${WATER - 15} L${W + BLEED} ${WATER - 15} L${W + BLEED} ${WATER + 6}Z" fill="var(--sand)"/>
-    <path d="M${x0 - 14} ${WATER + 6} Q${x0 - 12} ${top} ${x0 + 8} ${top} L${W + BLEED} ${top} L${W + BLEED} ${WATER + 6}Z" fill="var(--grass)"/>
-    <path d="M${x0 - 12} ${WATER - 4} Q${x0 - 9} ${top} ${x0 + 8} ${top} L${W + BLEED} ${top}" fill="none" stroke="var(--grass-edge)" stroke-width="5" stroke-linecap="round"/>
-    <g fill="var(--flower)">${land.xs.map((x, k) => k % 2 ? '' : `<circle cx="${x + 34 * s}" cy="${top + 12}" r="3.2"/>`).join('')}</g>
-    <g stroke="var(--grass-edge)" stroke-width="3" stroke-linecap="round" fill="none">${land.xs.map(x => `<path d="M${x - 30 * s} ${top + 14} l-3 -8 M${x - 30 * s} ${top + 14} l3 -9"/>`).join('')}</g></g>`;
-  }
-  if (has('archie')) {
-    // The big tree (same style as Gracie Gorilla's old tree): one trunk, leaves round Archie, Bella and Carl
-    const xs = ['archie', 'bella', 'carl'].filter(has).map(X), x0 = Math.min(...xs), x1 = Math.max(...xs), cx = (x0 + x1) / 2;
-    h += `<rect x="${cx - 10}" y="230" width="20" height="${LAND_TOP + 8 - 230}" rx="5" fill="var(--trunk)"/>
-    <path d="M${cx} 262 L${x0 + 6} 238" stroke="var(--trunk)" stroke-width="9" stroke-linecap="round"/>
-    <g fill="var(--leaf)"><circle cx="${cx}" cy="200" r="58"/><circle cx="${x0}" cy="222" r="40"/><circle cx="${x1}" cy="194" r="40"/>
-      <circle cx="${cx - 58}" cy="168" r="36"/><circle cx="${cx + 56}" cy="162" r="34"/><circle cx="${cx}" cy="150" r="34"/></g>`;
-  }
-  if (has('felix')) h += `<g transform="translate(${X('felix')} ${272}) scale(${.55 * s / .9})"><rect x="-38" y="-12" width="76" height="24" rx="12" fill="#A0673A" stroke="${INK}" stroke-width="2.6"/><ellipse cx="34" cy="0" rx="7" ry="12" fill="#D9A06A" stroke="${INK}" stroke-width="2.6"/></g>`;
-  if (has('donna')) h += `<g transform="translate(${X('donna')} 314)"><ellipse rx="${40 * s}" ry="8" fill="#5B3A22"/><path d="M${-46 * s} 4 C${-42 * s} -8 ${-30 * s} -9 ${-26 * s} 2Z M${26 * s} 2 C${30 * s} -10 ${44 * s} -8 ${48 * s} 4Z" fill="#9C6B43"/></g>`;
-  if (has('benny')) h += `<g fill="none" stroke="var(--foam)" stroke-width="2.4" opacity=".85"><ellipse cx="${X('benny')}" cy="${WATER + 6}" rx="${34 * s}" ry="5"/><ellipse cx="${X('benny')}" cy="${WATER + 8}" rx="${50 * s}" ry="8" opacity=".5"/></g>`;
-  if (has('daisy')) {
-    const dx = X('daisy') + 24 * s;
-    h += `<ellipse cx="${dx}" cy="440" rx="${11 * s}" ry="${34 * s}" fill="none" stroke="#FFC94D" stroke-width="6"/>
-    <ellipse cx="${dx}" cy="440" rx="${11 * s}" ry="${34 * s}" fill="none" stroke="#E84B3C" stroke-width="6" stroke-dasharray="9 9"/>`;
-  }
-  if (has('coco')) {
-    // Coco's circus tent fills just his space, between the 3rd and 4th bass lines
-    const cx = X('coco'), w = 50 * s, peak = 426, base = 480, seg = 8;
-    h += `<g>${Array.from({ length: seg }, (_, k) => `<path d="M${cx} ${peak} L${cx - w + k * 2 * w / seg} ${base} L${cx - w + (k + 1) * 2 * w / seg} ${base}Z" fill="${k % 2 ? '#FFFFFF' : '#E84B3C'}"/>`).join('')}
-      <path d="M${cx} ${peak} L${cx - w} ${base} L${cx + w} ${base}Z" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M${cx - 24 * s} ${base} C${cx - 24 * s} 458 ${cx - 12 * s} 446 ${cx} 446 C${cx + 12 * s} 446 ${cx + 24 * s} 458 ${cx + 24 * s} ${base}Z" fill="#3A2550" stroke="${INK}" stroke-width="2.4"/>
-      <line x1="${cx}" y1="${peak}" x2="${cx}" y2="${peak - 12}" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
-      <path d="M${cx} ${peak - 12} L${cx + 13} ${peak - 8} L${cx} ${peak - 4}Z" fill="#FFD65C" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></g>`;
-  }
+  // The world behind the staff (kit/world.js): sky, land, sea, sand and each friend's home
+  let h = worldMarkup({ W, H, X, s, bleed: BLEED });
 
   // Highlight band showing where the chosen friend lives
   h += `<rect id="home" class="home" x="${left + 96}" width="${right - left - 96}" y="0" height="0" rx="6" opacity="0"/>`;
