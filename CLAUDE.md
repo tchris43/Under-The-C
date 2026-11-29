@@ -12,8 +12,8 @@ space) comes from her; the specs in `specs/` say what each game does in plain wo
 - No runtime dependencies. Don't add npm packages to the site. Test tools live in `requirements-dev.txt`.
 - Every page keeps the Content-Security-Policy and referrer meta tags exactly as they are (the only outside
   host allowed is the GoatCounter one above, in `connect-src`).
-- Two channels share one website on a device: the public site at `/Under-The-C/` (branch `main`) and the
-  teacher's beta at `/Under-The-C/beta/` (branch `beta`). Offline caches and `memory` keys are labelled per
+- Two channels share one website on a device: the public site at `https://notefriends.app/` (branch `main`)
+  and the teacher's beta at `/beta/` (branch `beta`). Offline caches and `memory` keys are labelled per
   channel (`site/kit/channel.js`, `site/sw.js`); never clear or read the other channel's.
 - Only `localStorage` for small per-device conveniences, through `memory` in `site/kit/ui.js`.
 - Never build HTML from text a person typed. Markup comes only from constants and numbers in the code.
@@ -26,7 +26,7 @@ space) comes from her; the specs in `specs/` say what each game does in plain wo
 - One folder per game under `site/`, each with `index.html`, `main.js`, `style.css`. A game imports from the
   kit; the kit never imports a game. A new game never edits another game.
 - Plain ES modules with `// @ts-check` and JSDoc types, loaded directly by the browser. No build step.
-- Links are relative, because the site lives at `/Under-The-C/` on GitHub Pages.
+- Links are relative, so the site works at notefriends.app, at the old github.io address and on localhost.
 - Games fit one screen with no scrolling at the sizes in `specs/kit.md`; new games use the shared layout.
 
 ## Music rules (tested in tests/unit/notes.test.js)

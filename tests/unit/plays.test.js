@@ -9,6 +9,8 @@ import { playEvent, shouldSend, CAP, COUNTER_CODE, PUBLIC_HOST } from '../../sit
 test('the beta copy is recognised by its folder', () => {
   assert.equal(channelOf('/Under-The-C/beta/note-flash/'), 'beta');
   assert.equal(channelOf('/Under-The-C/note-flash/'), 'stable');
+  assert.equal(channelOf('/beta/note-flash/'), 'beta');
+  assert.equal(channelOf('/note-flash/'), 'stable');
   assert.equal(channelOf('/'), 'stable');
 });
 
@@ -24,6 +26,8 @@ test('only the public site sends, only with a counter code, and only up to the c
   assert.equal(shouldSend({ ...ok, code: '' }), false);
   assert.equal(shouldSend({ ...ok, channel: 'beta' }), false);
   assert.equal(shouldSend({ ...ok, host: '127.0.0.1' }), false);
+  assert.equal(PUBLIC_HOST, 'notefriends.app', 'the public site lives at notefriends.app');
+  assert.equal(shouldSend({ ...ok, host: 'tchris43.github.io' }), false, 'the old address only forwards now');
   assert.equal(shouldSend({ ...ok, n: CAP + 1 }), false);
   assert.match(COUNTER_CODE, /^[a-z0-9-]*$/, 'a plain GoatCounter code, nothing else');
 });
@@ -33,7 +37,7 @@ async function activate(swPath, keys) {
   const listeners = {};
   const deleted = [];
   const self = {
-    location: new URL(`https://tchris43.github.io${swPath}`),
+    location: new URL(`https://notefriends.app${swPath}`),
     addEventListener: (type, fn) => { listeners[type] = fn; },
     skipWaiting: () => {}, clients: { claim: async () => {} },
   };
@@ -46,20 +50,20 @@ async function activate(swPath, keys) {
 }
 
 test('a public-site update clears only its own old offline files, never the beta copy\'s', async () => {
-  const { deleted } = await activate('/Under-The-C/sw.js', ['under-the-c-old', 'under-the-c-__VERSION__', 'beta-old']);
+  const { deleted } = await activate('/sw.js', ['under-the-c-old', 'under-the-c-__VERSION__', 'beta-old']);
   assert.deepEqual(deleted, ['under-the-c-old']);
 });
 
 test('a beta update clears only beta\'s old offline files', async () => {
-  const { deleted } = await activate('/Under-The-C/beta/sw.js', ['under-the-c-old', 'beta-old', 'beta-__VERSION__']);
+  const { deleted } = await activate('/beta/sw.js', ['under-the-c-old', 'beta-old', 'beta-__VERSION__']);
   assert.deepEqual(deleted, ['beta-old']);
 });
 
 test('the public helper leaves beta pages to the beta helper', async () => {
-  const { listeners } = await activate('/Under-The-C/sw.js', []);
+  const { listeners } = await activate('/sw.js', []);
   let handled = false;
-  listeners.fetch({ request: { method: 'GET', url: 'https://tchris43.github.io/Under-The-C/beta/note-flash/' }, respondWith: p => { handled = true; p.catch(() => {}); } });
+  listeners.fetch({ request: { method: 'GET', url: 'https://notefriends.app/beta/note-flash/' }, respondWith: p => { handled = true; p.catch(() => {}); } });
   assert.equal(handled, false);
-  listeners.fetch({ request: { method: 'GET', url: 'https://tchris43.github.io/Under-The-C/note-flash/' }, respondWith: p => { handled = true; p.catch(() => {}); } });
+  listeners.fetch({ request: { method: 'GET', url: 'https://notefriends.app/note-flash/' }, respondWith: p => { handled = true; p.catch(() => {}); } });
   assert.equal(handled, true);
 });

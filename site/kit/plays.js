@@ -17,7 +17,7 @@ import { isInstalled } from './offline.js';
 /** GoatCounter site code (the "code" in code.goatcounter.com). Empty = counting is off. */
 export const COUNTER_CODE = 'under-the-c';
 /** Only the public site sends anything: the beta copy, local testing and copies elsewhere never do. */
-export const PUBLIC_HOST = 'tchris43.github.io';
+export const PUBLIC_HOST = 'notefriends.app';
 /** Milestones stop here; the last one is "10plus". */
 export const CAP = 10;
 
