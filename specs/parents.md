@@ -4,9 +4,9 @@ A plain page that tells a parent what the games are and lets them try one. Tests
 plus every site-wide promise in kit.md (no errors, no outside requests, security rules, fits a phone, big buttons,
 works offline).
 
-1. Headline: "The way a real piano teacher teaches notes: one friend at a time."
+1. A small "Note Friends" mark at the top, then the headline: "Learn the notes one at a time."
 2. One line under it: made by a piano teacher for her students.
-3. A picture of the games (`shot.png`, a placeholder until Taylor adds a real one).
+3. A picture of the games (`shot.png`): a real screenshot of Meet the Friends with every friend on the staff.
 4. A "Try it free" button that opens Who Lives Here?.
 5. Coming soon: "Story Mode. Your child unlocks a new Note Friend for every note they master. About $4.99 one-time.
    Want it?" with a "Get the early link" button. It opens Taylor's sign-up form on Google Forms in a new tab, and

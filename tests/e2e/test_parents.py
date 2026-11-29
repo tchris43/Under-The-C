@@ -9,7 +9,7 @@ FORM = "https://forms.gle/3yCHtEfHkL5ee5Nr6"
 
 def test_says_what_it_is_and_who_made_it(page, base_url):
     page.goto(base_url + "parents/")
-    assert page.locator("h1").inner_text() == "The way a real piano teacher teaches notes: one friend at a time."
+    assert page.locator("h1").inner_text() == "Learn the notes one at a time."
     assert "Made by a piano teacher for her students." in page.locator(".by").inner_text()
     clean(page)
 
@@ -86,5 +86,5 @@ def test_home_page_has_a_small_for_parents_link_at_the_bottom(page, base_url):
     box = link.bounding_box()
     assert box["y"] > privacy_bottom["y"] + privacy_bottom["height"] - 1 > games_bottom["y"] + games_bottom["height"]
     link.click()
-    assert "one friend at a time" in page.locator("h1").inner_text()
+    assert "one at a time" in page.locator("h1").inner_text()
     clean(page)

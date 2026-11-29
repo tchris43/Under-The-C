@@ -1,10 +1,10 @@
-# Under the C
+# Note Friends (repo: Under the C)
 
 Piano note-reading games with the Note Friends, a set of animals who each live on one line or space of the staff.
 
 | Game | What kids do |
 | --- | --- |
-| **Under the Sea** | Meet the friends. Tap one to hear its note and see where it lives. Left-hand sea friends live under middle C; right-hand land friends live above it. |
+| **Meet the Friends** | Meet the friends. Tap one to hear its note and see where it lives. Left-hand sea friends live under middle C; right-hand land friends live above it. |
 | **Who Lives Here?** | Level 1: tap the friend who lives on the note. Level 2: name two friends, then say whether they're a step or a skip. |
 | **Note Flash** | Level 3: name the note with no friend on it, using the Letter Pad or the exact Piano Key. The friend appears as the reward. |
 

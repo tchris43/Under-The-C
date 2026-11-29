@@ -24,6 +24,10 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
 14. Every page fits a phone without sideways scrolling.
 15. Buttons are at least 36px tall.
 16. The home page links to every game, and every game links back home.
+    The site is called "Note Friends" wherever a user sees it: the home heading, every page's tab title and the
+    home-screen name (the repo, web address and counter keep the name Under the C). Under the home heading, the
+    line "Learn the notes one at a time". The first game is "Meet the Friends", labelled "Start here".
+    A quiet "© 2026 Note Friends" sits beside the For parents link on the home page and at the foot of the parents page.
 
 ## Offline app (sw.js, kit/offline.js, manifest.webmanifest)
 17. After one visit, every page opens and plays with no internet (tests/e2e/test_offline.py).

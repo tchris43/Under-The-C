@@ -71,7 +71,7 @@ jobs:
             git -C stable fetch --depth 1 origin beta
             git -C stable worktree add ../beta FETCH_HEAD
             sed -i "s/__VERSION__/$(git -C beta rev-parse HEAD)/" beta/site/sw.js
-            sed -i 's/"name": "Under the C"/"name": "Under the C Beta"/; s/"short_name": "Under the C"/"short_name": "UTC Beta"/' beta/site/manifest.webmanifest
+            sed -i 's/"name": "Note Friends"/"name": "Note Friends Beta"/; s/"short_name": "Note Friends"/"short_name": "NF Beta"/; s/"name": "Under the C"/"name": "Under the C Beta"/; s/"short_name": "Under the C"/"short_name": "UTC Beta"/' beta/site/manifest.webmanifest
             rm -rf stable/site/beta
             cp -r beta/site stable/site/beta
           fi
