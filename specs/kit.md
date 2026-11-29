@@ -123,3 +123,10 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 53. Stars, the Christmas pack, this week's progress and tricky friends are kept on the device only, in one saved value.
     Importing kit/rewards.js dresses the friends (`wear` in characters.js) and the world (`setScene` in world.js) in
     whatever the kid has unlocked, so every page draws them the same way.
+
+## Sound wakes up on the first tap (kit/sound.js) — tests/e2e/test_sound.py
+54. iPad Safari keeps sound off until a tap. The first tap or key press anywhere (usually Play) switches it on, with
+    the silent blip iPad Safari needs, so it is ready before the first note.
+55. A note asked for while sound is still switching on waits and plays as soon as it is on, instead of being lost.
+    So the first right answer in Who Lives Here? and Note Flash is always heard. A note that waited over 1.5 s is dropped.
+56. When iPad pauses sound (screen recording starts, a call comes in), the next tap switches it back on.
