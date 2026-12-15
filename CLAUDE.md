@@ -22,7 +22,7 @@ space) comes from her; the specs in `specs/` say what each game does in plain wo
 ## Architecture
 - `site/kit/` is shared by every game: `notes.js` (the one table of friends, notes, staff steps, hands, music
   rules), `characters.js` (drawings), `world.js` (the friends' world behind every staff), `sound.js`, `staff.js` (grand staff markup), `logic.js` (pure question
-  logic), `ui.js` (DOM helpers), `kit.css` (tokens and shared components).
+  logic), `rewards.js` (stars, Christmas pack, this week; device only), `ui.js` (DOM helpers), `kit.css` (tokens and shared components).
 - One folder per game under `site/`, each with `index.html`, `main.js`, `style.css`. A game imports from the
   kit; the kit never imports a game. A new game never edits another game.
 - Plain ES modules with `// @ts-check` and JSDoc types, loaded directly by the browser. No build step.
@@ -43,6 +43,7 @@ space) comes from her; the specs in `specs/` say what each game does in plain wo
 - On the staff a friend is centred on its own line or space, the same size as the others. Its home (hole, log, tree)
   is drawn behind the staff in the Under the Sea scene style and never makes it unclear which line or space the
   friend owns.
+- Give a new friend a line in `FIT` (characters.js) so it wears the shared Christmas outfit (Santa hat and scarf).
 - New friends, scenes, promo art and prototypes always come from `site/kit` and the Under the Sea scene, never a
   separate drawing style. Check a new friend next to Charlie, Donna and Ellie.
 

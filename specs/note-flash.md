@@ -12,4 +12,5 @@ Name the note with no animal on it. Tests: `tests/e2e/test_note_flash.py`.
    or space, as a hint. It never covers the note.
 5. Piano Keys: the right letter in the wrong place says "Right letter! Find the right C." Middle C has a blue stripe. Letters on the keys can be turned off on the setup screen.
 6. Stickers and a gold star per first-try note; a celebration at the end.
-7. Laptop: type A–G (any key with that letter counts, since typing can't pick an octave).
+7. Stars and the Christmas outfits: see my-stars.md. Friends the kid misses come up more often.
+8. Laptop: type A–G (any key with that letter counts, since typing can't pick an octave).

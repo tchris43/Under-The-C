@@ -2,7 +2,7 @@
 LETTER_OF = "CDEFGABCDEFGABC"  # note index -> letter, matching site/kit/notes.js
 LEFT = set(range(0, 8))
 RIGHT = set(range(7, 15))
-PAGES = ["", "under-the-sea/", "who-lives-here/", "note-flash/", "parents/"]
+PAGES = ["", "under-the-sea/", "who-lives-here/", "note-flash/", "parents/", "my-stars/"]
 
 
 def clean(page):

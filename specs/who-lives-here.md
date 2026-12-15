@@ -18,4 +18,5 @@ Levels 1 and 2. Tests: `tests/e2e/test_who_lives_here.py`.
 9. Right answer: an arc joins the two; a skip also shows the friend jumped over.
 10. Wrong answer: a gentle hint; for a skip, the friend in between appears.
 
-11. Laptop: 1, 2, 3 pick a card; H plays the notes. No spoken voice.
+11. Stars, the Christmas outfits and the automatic level up: see my-stars.md.
+12. Laptop: 1, 2, 3 pick a card; H plays the notes. No spoken voice.

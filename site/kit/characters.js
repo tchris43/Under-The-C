@@ -183,7 +183,140 @@ function chameleon() {
   ${eyes(-9, 9, -6, 3.6)}${smile(0, 6, 6)}${cheeks(14, 6)}`;
 }
 
-export function charSVG(id) {
+/* --- The Christmas pack: a surprise outfit for every friend ---
+ * Each friend becomes something different (Benny a snowman, Eddie a wreath, Finn a gingerbread man ...), but every
+ * outfit is built the same way, so they all match:
+ *   - drawn over (front) or behind (back) the friend's own drawing, never replacing it, so the friend still looks like itself;
+ *   - only from the shared Christmas palette XMAS and the shared pieces below (holly, bauble, bow, bulb, ...);
+ *   - ink #2A2238 at stroke-width 2.6 for outlines, like the friends; small details at 1.6 to 2;
+ *   - inside the friend's -44 -44 88 88 box, and never covering its eyes or smile (when a costume paints over the face,
+ *     it draws the face again with the shared eyes(), smile() and cheeks()).
+ * A new friend gets one OUTFITS entry made from these pieces.
+ */
+const XMAS = { red: '#E23B3B', green: '#2E9E5B', leaf: '#3E9A3A', gold: '#FFC94D', white: '#FFFFFF', snow: '#EAF6FF', ice: '#BFE3F7', brown: '#8B5A34', coal: '#2A2238' };
+const T = `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`;
+const holly = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})">
+  <path d="M0 0 Q-5 -6 -9 -2 Q-5 2 0 0Z M0 0 Q4 -7 9 -3 Q4 1 0 0Z" fill="${XMAS.leaf}" ${T}/>
+  <circle cx="-1.5" cy="-1" r="2.1" fill="${XMAS.red}" stroke="${INK}" stroke-width="1.1"/><circle cx="1.6" cy=".8" r="2.1" fill="${XMAS.red}" stroke="${INK}" stroke-width="1.1"/></g>`;
+const bauble = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ c, r = 3.4) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${T}/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .3}" fill="#fff" opacity=".8"/>`;
+const bulb = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ c, r = 0) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-1.8" y="-2.4" width="3.6" height="2.6" fill="${INK}"/><ellipse cy="2.6" rx="2.7" ry="3.8" fill="${c}" ${T}/></g>`;
+const bow = (/** @type {number} */ x, /** @type {number} */ y, k = 1, c = XMAS.red) => `<g transform="translate(${x} ${y}) scale(${k})">
+  <path d="M0 0 C-6 -9 -15 -6 -12 1 C-10 6 -4 3 0 0Z M0 0 C6 -9 15 -6 12 1 C10 6 4 3 0 0Z" fill="${c}" ${O}/>
+  <path d="M-2 2 L-6 11 L-2 9 L0 12 M2 2 L6 11 L2 9 L0 12" fill="${c}" ${T}/><circle r="3" fill="${c}" ${O}/></g>`;
+const flake = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r) => `<g transform="translate(${x} ${y})" stroke="${XMAS.white}" stroke-width="1.8" stroke-linecap="round">${[0, 60, 120].map(a =>
+  `<path transform="rotate(${a})" d="M0 ${-r} V${r} M-${r * .3} ${-r * .7} L0 ${-r * .45} L${r * .3} ${-r * .7} M-${r * .3} ${r * .7} L0 ${r * .45} L${r * .3} ${r * .7}"/>`).join('')}</g>`;
+function santaHat() {
+  return `<path d="M-15 0 C-14 -12 -5 -21 7 -22 C13 -22.5 18 -19 20 -13 C15 -15 12 -14 10.5 -11 C12 -7 14 -3 15 0Z" fill="${XMAS.red}" ${O}/>
+  <circle cx="20" cy="-13" r="4.6" fill="${XMAS.white}" ${O}/>
+  <rect x="-18" y="-4.5" width="36" height="9" rx="4.5" fill="${XMAS.white}" ${O}/>${holly(-12, -1, -10)}`;
+}
+function scarf() {
+  const band = 'M-20 -6 Q0 4 20 -6 L20 3 Q0 13 -20 3Z';
+  return `<path d="M5 2 L4 19 Q8 21 12 19 L13 1Z" fill="${XMAS.green}" ${O}/><path d="M4.3 13 L12.4 13" stroke="${XMAS.red}" stroke-width="3"/>
+  <path d="${band}" fill="${XMAS.green}"/><path d="M-10 -1.4 L-10 7.6 M0 0 L0 9 M10 -1.4 L10 7.6" stroke="${XMAS.red}" stroke-width="3.2"/><path d="${band}" fill="none" ${O}/>`;
+}
+const at = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {number} */ k, /** @type {string} */ art) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${art}</g>`;
+
+/** @type {Record<string, () => { back?: string, front: string }>} */
+export const OUTFITS = {
+  // Coco Clownfish: a glittering ornament, with its gold cap and a big bow on top
+  coco: () => ({ front: `${[[-14, -6], [-2, 8], [9, -11], [-17, 7], [2, -4]].map(([x, y]) => `<path d="M${x} ${y - 3} L${x + 1} ${y - 1} L${x + 3} ${y} L${x + 1} ${y + 1} L${x} ${y + 3} L${x - 1} ${y + 1} L${x - 3} ${y} L${x - 1} ${y - 1}Z" fill="${XMAS.white}" opacity=".9"/>`).join('')}
+    <rect x="-7" y="-23" width="14" height="8" rx="2" fill="${XMAS.gold}" ${O}/><path d="M-3 -23 V-15 M1 -23 V-15 M5 -23 V-15" stroke="${INK}" stroke-width="1.2" opacity=".5"/>${bow(0, -30, 1)}` }),
+  // Daisy Dolphin: wrapped up like a present, with a ribbon round her middle and a bow on her fin
+  daisy: () => ({ front: `<path d="M-4 -18 C-1 -5 -1 8 -6 19" fill="none" stroke="${INK}" stroke-width="7.6" stroke-linecap="round"/><path d="M-4 -18 C-1 -5 -1 8 -6 19" fill="none" stroke="${XMAS.red}" stroke-width="4.6" stroke-linecap="round"/>${bow(4, -27, .85)}` }),
+  // Eddie Eel: a wreath, holly all along him and a red bow at his tail
+  eddie: () => ({ front: `${[[-32, 9, -30], [-25, 8, 40], [-17, 15, -10], [-8, 9, 30], [3, 2, -20], [11, -4, 15]].map(([x, y, r]) => holly(x, y, r)).join('')}${bow(-31, 13, .6)}` }),
+  // Finn Flounder: a gingerbread man, white icing round his edge and gumdrop buttons
+  finn: () => ({ front: `<path d="${Array.from({ length: 24 }, (_, k) => { const a = k / 24 * Math.PI * 2, rr = k % 2 ? 1 : .9; return `${k ? 'L' : 'M'}${(Math.cos(a) * 30.5 * rr).toFixed(1)} ${(Math.sin(a) * 17 * rr).toFixed(1)}`; }).join(' ')}Z" fill="none" stroke="${XMAS.white}" stroke-width="2.4" stroke-linejoin="round"/>
+    ${bauble(-19, -1, XMAS.red, 3)}${bauble(-9, 3, XMAS.green, 3)}${bauble(1, 6, XMAS.red, 3)}` }),
+  // Goldie Goldfish: jingle bells on a red ribbon
+  goldie: () => ({ front: `<path d="M-4 -17 C-1 -5 -1 7 -4 17" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-4 -17 C-1 -5 -1 7 -4 17" fill="none" stroke="${XMAS.red}" stroke-width="4" stroke-linecap="round"/>
+    ${[[-3, 21], [4, 23]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${XMAS.gold}" ${T}/><path d="M${x - 3.6} ${y} H${x + 3.6}" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y + 1.8}" r="1" fill="${INK}"/>`).join('')}` }),
+  // Annie Anemone: a Christmas tree, green arms with baubles and a star on top, in her pot
+  annie: () => {
+    const xs = [-17, -11, -5.5, 0, 5.5, 11, 17];
+    const tent = xs.map((x, k) => `M${x} -4 Q${x + (k % 2 ? 7 : -7)} -16 ${x + (x * .35)} -30`).join(' ');
+    const cs = [XMAS.red, XMAS.gold, XMAS.white, XMAS.red, XMAS.gold, XMAS.white, XMAS.red];
+    return { front: `<path d="${tent}" fill="none" stroke="${XMAS.leaf}" stroke-width="5.2" stroke-linecap="round"/>
+      ${xs.map((x, k) => (k === 3 ? '' : bauble(x + x * .35, -30, cs[k], 3))).join('')}
+      <path transform="translate(0 -34)" d="M0 -8 L2.4 -2.6 L8 -2.6 L3.6 1 L5.2 6.8 L0 3.4 L-5.2 6.8 L-3.6 1 L-8 -2.6 L-2.4 -2.6Z" fill="${XMAS.gold}" ${T}/>
+      <path d="M-20 -1 Q0 8 20 -1" fill="none" stroke="${XMAS.gold}" stroke-width="2.4" stroke-dasharray="1 4" stroke-linecap="round"/>` };
+  },
+  // Benny Blobfish: a snowman, still Benny: snowy white, a top hat, a carrot nose, coal smile and twig arms
+  benny: () => ({ front: `<path d="M-27 4 L-41 -6 M-35 -2 L-38 -10 M27 4 L41 -6 M35 -2 L38 -10" stroke="${XMAS.brown}" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M-28 4 C-30 -18 -15 -28 0 -28 C15 -28 30 -18 28 4 C26 22 13 26 0 26 C-13 26 -26 22 -28 4Z" fill="${XMAS.snow}" ${O}/>
+    ${eyes(-12, 12, -9, 3.2)}
+    <path d="M-6 -1 L13 5 L-5 7Z" fill="#F28C28" ${T}/>
+    ${[-8, -4, 0, 4, 8].map((x, k) => `<circle cx="${x}" cy="${17 + Math.abs(k - 2) * -1.2}" r="1.6" fill="${XMAS.coal}"/>`).join('')}
+    ${cheeks(18, 4)}
+    <rect x="-17" y="-29" width="34" height="5" rx="2.5" fill="${XMAS.coal}" ${O}/><rect x="-11" y="-42" width="22" height="14" rx="2" fill="${XMAS.coal}" ${O}/>
+    <rect x="-11" y="-33" width="22" height="4" fill="${XMAS.red}"/>` }),
+  // Charlie Cat: cosy fluffy earmuffs and a striped scarf
+  charlie: () => ({ back: at(0, 18, 0, 1, scarf()), front: `<path d="M-21 -2 C-22 -26 22 -26 21 -2" fill="none" stroke="${INK}" stroke-width="5.6" stroke-linecap="round"/><path d="M-21 -2 C-22 -26 22 -26 21 -2" fill="none" stroke="${XMAS.red}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="-21" cy="0" r="7.5" fill="${XMAS.white}" ${O}/><circle cx="21" cy="0" r="7.5" fill="${XMAS.white}" ${O}/>` }),
+  // Donna Dog: a reindeer, with antlers and a shiny red nose
+  donna: () => ({ front: `<g fill="none" stroke="${INK}" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-9 -18 C-12 -26 -14 -32 -20 -38 M-14 -29 L-24 -30 M-17 -34 L-14 -42"/><path d="M9 -18 C12 -26 14 -32 20 -38 M14 -29 L24 -30 M17 -34 L14 -42"/></g>
+    <g fill="none" stroke="#B07A4A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-9 -18 C-12 -26 -14 -32 -20 -38 M-14 -29 L-24 -30 M-17 -34 L-14 -42"/><path d="M9 -18 C12 -26 14 -32 20 -38 M14 -29 L24 -30 M17 -34 L14 -42"/></g>
+    <circle cx="0" cy="3.6" r="5.4" fill="${XMAS.red}" ${T}/><circle cx="-1.6" cy="2" r="1.5" fill="#fff" opacity=".85"/>` }),
+  // Ellie Elephant: Christmas lights strung over her head and down her trunk
+  ellie: () => ({ front: `<path d="M-34 -6 Q-17 -27 0 -24 Q17 -27 34 -6 M-4 6 C-2 17 -1 26 6 29 C10 30 11 26 8 24" fill="none" stroke="${INK}" stroke-width="1.6"/>
+    ${[[-27, -14, 40], [-15, -22, 20], [-5, -24, 0], [6, -24, 0], [16, -22, -20], [27, -14, -40], [-3, 13, 0], [0, 23, -20], [8, 27, -60]].map(([x, y, r], k) => bulb(x, y, [XMAS.red, XMAS.gold, XMAS.green, '#4C8FE0'][k % 4], r)).join('')}` }),
+  // Felix Fox: Santa's own hat, holly and all
+  felix: () => ({ front: at(0, -16, -6, .94, santaHat()) }),
+  // Gracie Giraffe: one of Santa's elves, a curly green hat with a bell and a pointy collar
+  gracie: () => ({
+    back: `<path d="M-19 14 L-14 25 L-8 17 L-2 27 L3 17 L9 26 L13 16 L19 23 L19 12 Q0 22 -19 12Z" fill="${XMAS.red}" ${O}/>`,
+    front: `<path d="M-17 -12 C-14 -26 0 -30 10 -30 C18 -30 26 -36 30 -30 C24 -30 22 -24 16 -18 C14 -15 15 -13 17 -12Z" fill="${XMAS.green}" ${O}/>
+      <circle cx="31" cy="-30" r="3.6" fill="${XMAS.gold}" ${T}/>
+      <rect x="-19" y="-16" width="38" height="7" rx="3.5" fill="${XMAS.red}" ${O}/>`,
+  }),
+  // Archie Ape: a warm striped knitted hat with a bobble
+  archie: () => ({ front: `<path d="M-20 -10 C-20 -30 20 -30 20 -10Z" fill="${XMAS.red}" ${O}/>
+    <path d="M-17 -18 Q0 -23 17 -18 M-12 -25 Q0 -29 12 -25" fill="none" stroke="${XMAS.white}" stroke-width="3"/>
+    <rect x="-22" y="-14" width="44" height="8" rx="4" fill="${XMAS.white}" ${O}/><path d="M-16 -14 V-6 M-10 -14 V-6 M-4 -14 V-6 M2 -14 V-6 M8 -14 V-6 M14 -14 V-6" stroke="#D0D6DE" stroke-width="1.4"/>
+    <circle cx="0" cy="-32" r="5.5" fill="${XMAS.white}" ${O}/>` }),
+  // Bella Butterfly: a snowflake, icy wings with snowflakes on them
+  bella: () => {
+    const wing = (/** @type {number} */ sgn) => `<ellipse cx="${sgn * 25}" cy="-11" rx="13" ry="15" fill="${XMAS.ice}" ${O} transform="rotate(${sgn * 28} ${sgn * 25} -11)"/>
+      <ellipse cx="${sgn * 22}" cy="13" rx="9.5" ry="10" fill="${XMAS.snow}" ${O} transform="rotate(${sgn * -24} ${sgn * 22} 13)"/>
+      ${flake(sgn * 26, -12, 7)}${flake(sgn * 23, 13, 4.5)}`;
+    // The icy wings go over her own, so her head (and face) is drawn again on top, just as it is
+    return { front: `${wing(-1)}${wing(1)}<circle r="20" fill="#B48BE0" ${O}/>${eyes(-7, 7, -4)}${smile(0, 7, 5)}${cheeks(12, 5)}
+      <circle cx="-15.5" cy="-32.5" r="3.4" fill="${XMAS.ice}" ${T}/><circle cx="15.5" cy="-32.5" r="3.4" fill="${XMAS.ice}" ${T}/>` };
+  },
+  // Carl Chameleon: a peppermint, red swirls round his head and a candy-cane tail
+  carl: () => {
+    const wedge = (/** @type {number} */ a) => { const r = 21, p = (/** @type {number} */ t) => `${(Math.cos(t) * r).toFixed(2)} ${(Math.sin(t) * r).toFixed(2)}`; return `M0 0 L${p(a)} A${r} ${r} 0 0 1 ${p(a + Math.PI / 6)}Z`; };
+    return { front: `<path d="M14 14 C30 22 38 8 32 2 C27 -3 21 3 26 7" fill="none" stroke="${XMAS.white}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M14 14 C30 22 38 8 32 2 C27 -3 21 3 26 7" fill="none" stroke="${XMAS.red}" stroke-width="5" stroke-dasharray="4 4"/>
+      <path d="${[0, 1, 2, 3, 4, 5].map(k => wedge(k * Math.PI / 3)).join(' ')}" fill="${XMAS.red}" opacity=".85"/>
+      <circle r="21" fill="none" ${O}/><circle r="6" fill="${XMAS.white}"/>
+      <circle cx="-10" cy="-6" r="8" fill="#6DBE4B" ${O}/><circle cx="10" cy="-6" r="8" fill="#6DBE4B" ${O}/>
+      ${eyes(-9, 9, -6, 3.6)}${smile(0, 6, 6)}${cheeks(14, 6)}` };
+  },
+};
+
+/** Friends wearing their Christmas outfit right now (set from the kid's wardrobe by kit/rewards.js). */
+let wearing = new Set();
+/** Dress these friends (ids) in their Christmas outfits everywhere they are drawn. @param {Iterable<string>} ids */
+export function wear(ids) { wearing = new Set(ids); }
+
+/**
+ * A friend's drawing. In the Christmas pack the friend's outfit is layered on: some pieces behind, some in front.
+ * @param {string} id  @param {boolean} [dressed]  defaults to whether the kid has dressed this friend
+ */
+export function charSVG(id, dressed = wearing.has(id)) {
+  const art = baseSVG(id);
+  const outfit = OUTFITS[id];
+  if (!art || !dressed || !outfit) return art;
+  const o = outfit();
+  return `${o.back ? `<g class="outfit">${o.back}</g>` : ''}${art}<g class="outfit">${o.front}</g>`;
+}
+
+/** @param {string} id */
+function baseSVG(id) {
   switch (id) {
     case 'gracie':  return giraffe();
     case 'felix':   return fox();

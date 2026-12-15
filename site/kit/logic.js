@@ -51,13 +51,34 @@ export function shuffle(items, rand = Math.random) {
 
 /**
  * The next note to ask about: any note in the pool except the one just asked, so no note repeats twice in a row.
+ * With `weight`, a note comes up in proportion to its weight (friends the kid often misses come back more).
+ * All weights equal deals exactly the same notes as no weights, so a ?seed link stays the same practice set.
  * @param {readonly number[]} pool  note indexes
  * @param {number} last  index asked last time, or -1
  * @param {Rand} [rand]
+ * @param {(i: number) => number} [weight]
  */
-export function nextNote(pool, last, rand = Math.random) {
+export function nextNote(pool, last, rand = Math.random, weight) {
   const options = pool.length > 1 ? pool.filter(i => i !== last) : pool;
-  return pick(options, rand);
+  if (!weight) return pick(options, rand);
+  return weightedPick(options, weight, rand);
+}
+
+/**
+ * One item, each in proportion to its weight (weights below 1 count as 1).
+ * @template T
+ * @param {readonly T[]} items  @param {(item: T) => number} weight  @param {Rand} [rand]
+ * @returns {T}
+ */
+export function weightedPick(items, weight, rand = Math.random) {
+  if (items.length === 0) throw new Error('weightedPick() needs at least one item');
+  const ws = items.map(x => Math.max(1, weight(x)));
+  let left = rand() * ws.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < items.length; k++) {
+    left -= ws[k];
+    if (left < 0) return items[k];
+  }
+  return items[items.length - 1];
 }
 
 /**
