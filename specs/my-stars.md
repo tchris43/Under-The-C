@@ -11,8 +11,8 @@ accounts. Tests: `tests/unit/rewards.test.js`, `tests/e2e/test_my_stars.py`.
 3. The "You did it!" card says how many stars the game earned and has a "Spend your N stars" button to My Stars.
 
 ## The Christmas shop (My Stars page)
-4. My Stars opens from the star button on the beta home page (showing the stars to spend; the public home keeps its
-   landing until beta goes to main) and from the "You did it!" card. Its header shows the stars there are to spend.
+4. My Stars opens from the star button on the home page (both copies; it shows the stars to spend) and from the
+   "You did it!" card. Its header shows the stars there are to spend.
 5. Every one of the fifteen friends has a Christmas outfit (10 stars each), and there is a snowy Christmas backdrop
    (30 stars). A wrapped item shows its price; tapping it with enough stars unlocks it with a cheer, without enough it
    shakes and says how many more stars are needed. Tapping an unlocked friend plays its note and makes it hop.
@@ -24,12 +24,12 @@ accounts. Tests: `tests/unit/rewards.test.js`, `tests/e2e/test_my_stars.py`.
 8. "Outfits on / Off" switches the whole pack off (say, after Christmas) without losing what was bought.
 
 ## The outfit template (kit/characters.js)
-9. Every outfit is the same two pieces, drawn once: a Santa hat with a holly sprig in front of the friend, and a green
-   scarf with red stripes behind it (it peeks out under the chin and never covers the face). The sea friends have no
-   chin, so their scarf wraps round the body just behind the head. A friend's `FIT` line only places the pieces; a new
-   friend needs a `FIT` line and nothing else. Every piece stays inside the friend's 88 x 88 box.
-   (Now one surprise outfit per friend, `OUTFITS`, from one shared palette and set of pieces.) A dressed friend sits
-   exactly where it sits undressed, centred on its own line or space.
+9. Every friend has its own surprise outfit (`OUTFITS`): Coco an ornament, Daisy a present, Eddie a wreath, Finn a
+   gingerbread man, Goldie jingle bells, Annie a Christmas tree, Benny a snowman, Charlie earmuffs and a scarf, Donna a
+   reindeer, Ellie Christmas lights, Felix Santa's hat, Gracie an elf, Archie a knitted hat, Bella a snowflake, Carl a
+   peppermint. All come from one shared palette and set of pieces, drawn over the friend's own drawing (so it still
+   looks like itself), inside its 88 x 88 box. A dressed friend sits exactly where it sits undressed, centred on its
+   own line or space. In the shop a locked friend peeks out of a wrapped present, so its outfit is a surprise.
 
 ## This week
 10. My Stars shows this week (from Monday, by this device's calendar): notes named, games finished, stars earned, and

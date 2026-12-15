@@ -90,7 +90,7 @@ def test_stars_buy_an_outfit_that_the_friend_then_wears_in_every_game(page, base
     assert page.locator('#friends .fr[data-i="7"] .outfit').count() >= 1
     assert page.locator('#friends .fr[data-i="8"] .outfit').count() == 0, "Donna is not dressed yet"
     page.goto(base_url)
-    assert not page.locator("#myStars").is_visible(), "the public home keeps its landing until beta goes to main"
+    assert page.locator("#myStarsN").inner_text() == "15"
     clean(page)
 
 
@@ -227,7 +227,7 @@ def test_on_a_phone_the_finish_card_still_fits_the_stars_and_buttons(phone, base
         assert box["y"] >= card["y"] - 1 and box["y"] + box["height"] <= card["y"] + card["height"] + 1, f"{sel} is inside the card"
 
 
-def test_the_beta_home_has_a_star_button_with_the_stars_to_spend(page, beta_url):
+def test_the_beta_home_has_its_own_star_button(page, beta_url):
     page.goto(beta_url + "parents/")
     page.evaluate("localStorage.setItem('under-the-c-beta:rewards', JSON.stringify({ stars: 15 }))")
     page.goto(beta_url)
