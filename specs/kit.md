@@ -118,3 +118,8 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 52. The beta copy (/beta/) shows every game and no teaser. The two looks come from one page: a tiny plain script tags
     the page with its copy before it is drawn, so neither copy flickers. Note Flash, kept off the public home, still opens
     from its own link (old bookmarks and home-screen icons keep working).
+
+## Stars, outfits and this week (kit/rewards.js) — specs/my-stars.md
+53. Stars, the Christmas pack, this week's progress and tricky friends are kept on the device only, in one saved value.
+    Importing kit/rewards.js dresses the friends (`wear` in characters.js) and the world (`setScene` in world.js) in
+    whatever the kid has unlocked, so every page draws them the same way.

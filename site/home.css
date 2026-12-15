@@ -7,6 +7,14 @@ body.home { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction
 body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 
 .hero { display: flex; align-items: center; gap: 16px; padding: 12px 0 4px }
+.hero .my-stars { margin-left: auto; flex: none; font-size: 18px }
+.hero .my-stars svg { width: 28px; height: 28px }
+/* A phone: the star button shrinks to the star and its number, so the heading keeps its one line */
+@media (max-width: 560px) {
+  .hero .my-stars { padding: 0 8px; gap: 3px; font-size: 15px; min-height: 44px }
+  .hero .my-stars svg { width: 22px; height: 22px }
+  .hero .my-stars .word { display: none }
+}
 .hero-art { width: 76px; height: 76px; flex: none; overflow: visible }
 .hero h1 { margin: 0; font: 800 clamp(34px, 6vw, 52px)/1 var(--font-display) }
 .hero p { margin: 6px 0 0; font-weight: 700; font-size: 17px; color: var(--ink-soft) }
@@ -69,7 +77,7 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .app { padding-top: 10px; gap: 12px }
   .hero { gap: 12px; padding: 4px 0 0 }
   .hero-art { width: 56px; height: 56px }
-  .hero h1 { font-size: 32px }
+  .hero h1 { font-size: 30px; white-space: nowrap }
   .hero p { font-size: 15px; margin-top: 4px }
   .games { gap: 12px }
   .game { display: grid; grid-template-columns: 104px 1fr; grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 4px;

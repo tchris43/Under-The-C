@@ -1,0 +1,94 @@
+/* My Stars: a cosy Christmas corner. The presents sit on wooden shelves on a green wall with a paper garland;
+   this week is a little note pinned beside them. Colours come from the Christmas palette in kit/characters.js. */
+.stars-page { min-height: 100vh; min-height: 100dvh; background: var(--paper) }
+.stars-page .app { gap: 12px; padding-bottom: 16px }
+
+.balance { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 16px 6px 10px; border: 3px solid var(--line);
+  border-radius: 999px; background: var(--surface); box-shadow: 0 4px 0 var(--line); font-weight: 800; font-size: 17px }
+.balance .star { width: 34px; height: 34px }
+.balance strong { font: 800 28px/1 var(--font-display); font-variant-numeric: tabular-nums }
+
+.board { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) }
+.board > * { min-width: 0 }
+/* Upright and on a phone the presents come first, then the snowy world, then this week */
+.shop { order: 1 } .scenery { order: 2 } .week { order: 3 }
+
+/* The shop: a green wall, a paper garland along the top, presents on wooden shelves */
+.shop { position: relative; background: #2E7D4F; color: #fff; border: 3px solid var(--line); border-radius: 22px; box-shadow: 0 5px 0 var(--line);
+  padding: 30px 16px 16px; overflow: hidden }
+.shop::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px;
+  background: radial-gradient(circle at 12px 0, #E23B3B 11px, transparent 12px) 0 0 / 48px 18px repeat-x,
+              radial-gradient(circle at 36px 0, #FFC94D 11px, transparent 12px) 0 0 / 48px 18px repeat-x }
+.shop h2 { margin: 0; font: 800 26px/1.1 var(--font-display) }
+.shop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.shop .say { margin: 4px 0 8px; font-weight: 800; font-size: 17px; min-height: 1.4em; color: #FFF4C9 }
+.items { display: grid; row-gap: 14px; grid-template-columns: repeat(5, minmax(0, 1fr)) }
+.item { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0;
+  padding: 2px 2px 10px; border: 0; border-bottom: 9px solid #9C6B43; border-radius: 0; background: none; color: inherit;
+  cursor: pointer; touch-action: manipulation; font: inherit; min-height: 44px; box-shadow: 0 3px 0 #5E3D22 }
+.item .pic { width: 100%; max-width: 96px; aspect-ratio: 1; overflow: visible }
+.item:active .pic { transform: translateY(2px) }
+.item .tag { display: inline-flex; align-items: center; gap: 3px; margin-top: -4px; padding: 3px 9px 3px 7px; font: 800 15px/1 var(--font-body);
+  color: #2A2238; background: #FFF7E3; border: 2px solid #2A2238; border-radius: 4px 10px 10px 4px; transform: rotate(-4deg) }
+.item .tag svg { width: 16px; height: 16px }
+.item .nm { font: 800 15px/1.1 var(--font-body); color: #FFF4C9; margin-top: -2px }
+
+/* The snowy world: a framed window onto the dressed-up world */
+.scenery .item { width: 100% }
+.item.backdrop { padding: 0; overflow: hidden; min-height: 170px; justify-content: flex-end; border: 6px solid #9C6B43; border-radius: 16px;
+  box-shadow: 0 4px 0 var(--line), inset 0 0 0 3px #5E3D22; background: #A9DBF5 }
+.item.backdrop .scene { position: absolute; inset: 0; width: 100%; height: 100% }
+.item.backdrop .tag { position: relative; margin: 8px; font-size: 17px; padding: 6px 12px }
+.item.backdrop:not(.own) .scene { filter: saturate(.5) brightness(.9) }
+
+/* This week: a note pinned to the wall */
+.week { background: #FFFBEF; color: #2A2238; border: 3px solid var(--line); border-radius: 6px; box-shadow: 0 5px 0 var(--line); padding: 16px 18px 14px;
+  position: relative; transform: rotate(-1deg) }
+.week::before { content: ""; position: absolute; top: -9px; left: 50%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%;
+  background: #E23B3B; border: 3px solid var(--line) }
+.week h2 { margin: 0; font: 800 24px/1.1 var(--font-display) }
+.week .sum { margin: 8px 0 0; font-weight: 700; font-size: 17px; line-height: 1.45 }
+.week .sum strong { font: 800 22px/1 var(--font-display); color: #C2412D }
+.week h3 { margin: 12px 0 4px; font: 800 14px/1 var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: #5A5472 }
+.met { display: flex; flex-wrap: wrap; gap: 4px; min-height: 48px; align-items: center }
+.met svg { width: 46px; height: 46px; overflow: visible }
+.met .none, .last, .private { margin: 0; font-weight: 700; font-size: 14px; color: #5A5472 }
+.last { margin-top: 8px }
+.private { margin-top: 6px; font-size: 12px; opacity: .85 }
+
+.hop { transform-box: fill-box; transform-origin: 50% 100% }
+.hop.go { animation: hop .5s cubic-bezier(.3,1.6,.5,1) }
+.item.got .pic { animation: got .7s cubic-bezier(.3,1.6,.5,1) }
+.item.no .pic { animation: shake .35s }
+@keyframes hop { 40% { transform: translateY(-14%) } }
+@keyframes got { 0% { transform: scale(.6) rotate(-8deg) } 60% { transform: scale(1.12) rotate(4deg) } 100% { transform: scale(1) } }
+@keyframes shake { 25% { transform: translateX(-6px) rotate(-4deg) } 75% { transform: translateX(6px) rotate(4deg) } }
+@media (prefers-reduced-motion: reduce) { .hop.go, .item.got .pic, .item.no .pic { animation: none } }
+
+/* iPad on its side: everything on one screen, this week and the snowy world beside the shelves */
+@media (min-width: 900px) and (orientation: landscape) {
+  .board { grid-template-columns: 290px 1fr; grid-template-rows: auto 1fr; align-items: start }
+  .week { grid-column: 1; grid-row: 1; order: 0 }
+  .scenery { grid-column: 1; grid-row: 2; align-self: stretch; display: flex; order: 0 }
+  .shop { grid-column: 2; grid-row: 1 / 3; order: 0 }
+  .item .pic { max-width: 84px }
+  .item.backdrop { min-height: 150px }
+}
+/* iPad upright: shelves across the top, the snowy world and this week side by side below */
+@media (min-width: 700px) and (orientation: portrait) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .shop { grid-column: 1 / -1 }
+  .scenery { display: flex }
+  .item.backdrop { min-height: 200px }
+}
+@media (max-width: 560px) {
+  .balance { padding: 4px 12px 4px 8px; font-size: 14px }
+  .balance strong { font-size: 22px }
+  .shop { padding: 26px 8px 12px }
+  .shop-head .seg button { padding: 0 10px }
+  .items { row-gap: 10px }
+  .item { padding-bottom: 8px; border-bottom-width: 7px }
+  .item .tag { font-size: 12px; padding: 2px 5px; gap: 1px }
+  .item .tag svg { width: 12px; height: 12px }
+  .item .nm { font-size: 12px }
+}

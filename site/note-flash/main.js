@@ -11,7 +11,8 @@ import { charSVG } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
 import { staffMarkup, noteMarkup, homeMarkup, burst, besideX } from '../kit/staff.js';
 import { nextNote } from '../kit/logic.js';
-import { $, hasKeyboard, stickers, replay, randomFromLink } from '../kit/ui.js';
+import { $, hasKeyboard, stickers, starTally, replay, randomFromLink } from '../kit/ui.js';
+import { load, save, recordRound, recordGame, weightOf } from '../kit/rewards.js';
 import { setup } from '../kit/setup.js';
 import { pianoKeys } from '../kit/settings.js';
 import { enableOffline } from '../kit/offline.js';
@@ -19,9 +20,11 @@ import { countFinishedGame } from '../kit/plays.js';
 
 const ROUNDS = 10;
 const rand = randomFromLink();
+/** A ?seed link deals a fixed practice set, so only an ordinary game brings missed friends back more often. */
+const seeded = rand !== Math.random;
 
 const state = {
-  round: 0, target: -1, last: -1, misses: 0, locked: true,
+  round: 0, target: -1, last: -1, misses: 0, locked: true, askedAt: 0, gained: 0,
   /** @type {{ i: number, first: boolean }[]} */ results: [],
 };
 
@@ -73,15 +76,16 @@ function showMode() {
 /* ---------- Rounds ---------- */
 function newGame() {
   clearTimers();
-  state.round = 0; state.results = []; state.last = -1;
+  state.round = 0; state.results = []; state.last = -1; state.gained = 0;
   $('#finish').hidden = true;
+  starTally.show(load().stars);
   stickers.build($('#slots'), ROUNDS);
   buildPiano();
   nextCard();
 }
 
 function nextCard() {
-  state.target = nextNote(pool(), state.last, rand);
+  state.target = nextNote(pool(), state.last, rand, seeded ? undefined : weightOf(load()));
   state.last = state.target; state.misses = 0; state.locked = false;
   const n = NOTES[state.target], x = spatialX(n.step);
   $('#noteG').innerHTML = noteMarkup(n.step, x);
@@ -94,6 +98,7 @@ function nextCard() {
   document.querySelectorAll('.pk').forEach(k => { k.classList.remove('ok', 'no'); k.querySelector('.mini')?.remove(); });
   stage.dataset.target = String(state.target);
   stage.dataset.phase = 'ask';
+  state.askedAt = performance.now();
 }
 
 /**
@@ -129,6 +134,10 @@ function win(n) {
   const firstTry = state.misses === 0;
   state.results.push({ i: state.target, first: firstTry });
   stickers.fill($('#slots'), state.round, [n], firstTry);
+  const done = recordRound(load(), { friends: [n.id], missed: firstTry ? [] : [n.id], firstTry, ms: performance.now() - state.askedAt });
+  save(done.r);
+  state.gained += done.stars;
+  starTally.show(done.r.stars, done.stars > 0);
   stage.dataset.phase = 'done';
   later(advance, 1700);
 }
@@ -167,6 +176,9 @@ function finish() {
   stage.dataset.phase = 'finished';
   Sound.cheer();
   countFinishedGame();
+  const r = recordGame(load());
+  save(r);
+  starTally.finish(state.gained, r.stars);
 }
 
 /* ---------- Input ---------- */

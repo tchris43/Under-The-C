@@ -10,6 +10,7 @@ import { Sound } from '../kit/sound.js';
 import { $, radioGroup, memory, hasKeyboard, reducedMotion, replay } from '../kit/ui.js';
 import { enableOffline } from '../kit/offline.js';
 import { worldMarkup } from '../kit/world.js';
+import '../kit/rewards.js'; // dresses the friends and the world in this kid's Christmas pack
 
 const INK = '#2A2238';
 // AUDIT: BLEED must exceed the widest letterbox gap; 2000 drawing units covers any screen we target.
