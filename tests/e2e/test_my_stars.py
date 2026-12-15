@@ -136,38 +136,39 @@ def test_a_new_week_starts_fresh_and_shows_last_week(page, base_url):
     assert page.locator("#balance strong").inner_text() == "5"
 
 
-def coco_count(page, base_url, misses_coco):
-    """Play three Level 1 games on the left hand. Returns how often Coco came up.
-    The page's random numbers are made repeatable for the test only, so both runs below roll the same dice."""
-    page.add_init_script("{ let a = 7; Math.random = () => { a = (a * 16807) % 2147483647; return (a - 1) / 2147483646; }; }")
-    seed(page, base_url)
+def first_note(browser_setup, base_url, miss):
+    """The first note of a left-hand game on a device with these tricky friends saved. The page's dice are fixed at
+    0.3 for the test only, so the only difference between two runs is the saved record."""
+    browser, options = browser_setup
+    context = browser.new_context(**options)
+    page = context.new_page()
+    page.add_init_script("Math.random = () => 0.3")
+    seed(page, base_url, miss=miss)
     page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,goldie,annie,benny,charlie')")
-    fast_timers(page)
     start_who(page, base_url)
-    seen = []
-    for _ in range(3):
-        for _ in range(10):
-            skip(page, 4000)  # not quick, so the game stays on Level 1
-            page.wait_for_selector('#stage[data-phase="id"]')
-            target = page.get_attribute("#stage", "data-target")
-            if target == "0" and misses_coco:  # Coco: this kid picks someone else first, every time
-                page.locator('.choice:not([data-i="0"])').first.click()
-            page.click(f'.choice[data-i="{target}"]')
-            seen.append(int(target))
-            skip(page)
-        page.click("#againBtn")
-    return seen.count(0)
+    note = int(page.get_attribute("#stage", "data-target"))
+    context.close()
+    return note
 
 
 def test_a_missed_friend_comes_back_more_often(browser_setup, base_url):
-    browser, options = browser_setup
-    counts = []
-    for misses_coco in (False, True):
-        context = browser.new_context(**options)
-        counts.append(coco_count(context.new_page(), base_url, misses_coco))
-        context.close()
-    plain, tricky = counts
-    assert tricky >= 1.5 * plain and tricky > plain, f"Coco came up {tricky} times in 30 when missed, {plain} when named right"
+    # Same dice: a plain pick of eight lands on Eddie, but Coco, missed often (counting five times), takes the pick.
+    # How much more often over many games is unit tested in tests/unit/rewards.test.js.
+    assert first_note(browser_setup, base_url, {}) == 2
+    assert first_note(browser_setup, base_url, {"coco": 4}) == 0
+
+
+def test_missing_a_friend_makes_it_tricky_and_naming_it_right_eases_it(page, base_url):
+    fast_timers(page)
+    page.goto(base_url + "parents/")
+    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,goldie,annie,benny,charlie')")
+    start_who(page, base_url)
+    target = page.get_attribute("#stage", "data-target")
+    page.locator(f'.choice:not([data-i="{target}"])').first.click()
+    page.click(f'.choice[data-i="{target}"]')
+    skip(page)
+    name = ["coco", "daisy", "eddie", "finn", "goldie", "annie", "benny", "charlie"][int(target)]
+    assert saved(page)["miss"] == {name: 2}
 
 
 def test_a_seed_link_ignores_tricky_friends(page, base_url):
