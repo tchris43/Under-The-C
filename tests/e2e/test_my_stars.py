@@ -90,7 +90,7 @@ def test_stars_buy_an_outfit_that_the_friend_then_wears_in_every_game(page, base
     assert page.locator('#friends .fr[data-i="7"] .outfit').count() == 2
     assert page.locator('#friends .fr[data-i="8"] .outfit').count() == 0, "Donna is not dressed yet"
     page.goto(base_url)
-    assert page.locator("#myStarsN").inner_text() == "15 stars"
+    assert page.locator("#myStarsN").inner_text() == "15"
     clean(page)
 
 

@@ -13,5 +13,5 @@ if (install) install.hidden = isInstalled();
 // The way to the Christmas shop shows how many stars there are to spend
 const stars = load().stars;
 const n = document.getElementById('myStarsN');
-if (n && stars > 0) n.textContent = `${stars} stars`;
+if (n) n.textContent = String(stars);
 enableOffline();
