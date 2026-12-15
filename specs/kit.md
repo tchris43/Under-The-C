@@ -118,3 +118,10 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 52. The beta copy (/beta/) shows every game and no teaser. The two looks come from one page: a tiny plain script tags
     the page with its copy before it is drawn, so neither copy flickers. Note Flash, kept off the public home, still opens
     from its own link (old bookmarks and home-screen icons keep working).
+
+## Sound wakes up on the first tap (kit/sound.js) — tests/e2e/test_sound.py
+53. iPad Safari keeps sound off until a tap. The first tap or key press anywhere (usually Play) switches it on, with
+    the silent blip iPad Safari needs, so it is ready before the first note.
+54. A note asked for while sound is still switching on waits and plays as soon as it is on, instead of being lost.
+    So the first right answer in Who Lives Here? and Note Flash is always heard. A note that waited over 1.5 s is dropped.
+55. When iPad pauses sound (screen recording starts, a call comes in), the next tap switches it back on.
