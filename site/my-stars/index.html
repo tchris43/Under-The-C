@@ -23,7 +23,7 @@
   <header class="top">
     <div class="brand">
       <a class="btn home" href="../" aria-label="All games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
-      <div><h1>My Stars</h1><p>Play to earn stars. Spend them on Christmas outfits!</p></div>
+      <div><h1>My Stars</h1><p>Play to earn stars, then open Christmas presents!</p></div>
     </div>
     <p class="balance" id="balance" role="status"></p>
   </header>
@@ -31,11 +31,7 @@
   <div class="board">
     <section class="week card" aria-labelledby="weekTitle">
       <h2 id="weekTitle">This week</h2>
-      <div class="facts">
-        <p class="fact"><strong id="weekNotes">0</strong><span>notes named</span></p>
-        <p class="fact"><strong id="weekGames">0</strong><span>games</span></p>
-        <p class="fact"><strong id="weekStars">0</strong><span>stars</span></p>
-      </div>
+      <p class="sum">You named <strong id="weekNotes">0</strong> notes in <strong id="weekGames">0</strong> games and earned <strong id="weekStars">0</strong> stars.</p>
       <h3>New friends</h3>
       <div class="met" id="weekFresh"></div>
       <p class="last" id="lastWeek"></p>
@@ -52,7 +48,7 @@
           <button type="button" role="radio" data-v="off" aria-checked="false">Off</button>
         </div>
       </div>
-      <p class="say" id="say" aria-live="polite">Tap a friend to dress them up!</p>
+      <p class="say" id="say" aria-live="polite">Open a present to see what your friend will wear!</p>
       <div class="items" id="items"></div>
     </section>
   </div>

@@ -11,8 +11,8 @@ accounts. Tests: `tests/unit/rewards.test.js`, `tests/e2e/test_my_stars.py`.
 3. The "You did it!" card says how many stars the game earned and has a "Spend your N stars" button to My Stars.
 
 ## The Christmas shop (My Stars page)
-4. My Stars opens from the star button on the home page (both copies; it shows the number of stars once there are some)
-   and from the "You did it!" card. Its header shows the stars there are to spend.
+4. My Stars opens from the star button on the beta home page (showing the stars to spend; the public home keeps its
+   landing until beta goes to main) and from the "You did it!" card. Its header shows the stars there are to spend.
 5. Every one of the fifteen friends has a Christmas outfit (10 stars each), and there is a snowy Christmas backdrop
    (30 stars). A wrapped item shows its price; tapping it with enough stars unlocks it with a cheer, without enough it
    shakes and says how many more stars are needed. Tapping an unlocked friend plays its note and makes it hop.

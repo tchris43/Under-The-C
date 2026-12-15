@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NOTES, HANDS } from '../../site/kit/notes.js';
 import { nextNote, weightedPick, seededRandom } from '../../site/kit/logic.js';
-import { charSVG, FIT } from '../../site/kit/characters.js';
+import { charSVG, OUTFITS } from '../../site/kit/characters.js';
 import {
   fresh, parse, starsFor, recordRound, recordGame, buy, costOf, weekStart, rollWeek, weightOf, earnedLevelUp,
   dressed, FAST_MS, COST, MISS_MAX, LEVEL_UP_RUN,
@@ -106,13 +106,15 @@ test('only unlocked items are worn, and the switch turns them all off', () => {
   assert.deepEqual(dressed({ ...r, wear: false }), { friends: [], backdrop: false });
 });
 
-test('every friend has a Christmas outfit from the one template, inside its 88 x 88 box', () => {
+test('every friend has its own Christmas outfit, layered on its everyday drawing', () => {
+  const looks = new Set();
   for (const n of NOTES) {
-    assert.ok(FIT[n.id], `${n.id} has a fit`);
-    const svg = charSVG(n.id, true);
-    assert.equal((svg.match(/class="outfit"/g) || []).length, 2, `${n.id}: a hat and a scarf`);
-    assert.ok(!charSVG(n.id, false).includes('outfit'));
-    const [x, y, , k] = FIT[n.id].hat;
-    assert.ok(y - 24 * k > -44 && Math.abs(x) + 25 * k < 44, `${n.id}'s hat stays in the box`);
+    assert.ok(OUTFITS[n.id], `${n.id} has an outfit`);
+    const plain = charSVG(n.id, false), dressed = charSVG(n.id, true);
+    assert.ok(!plain.includes('outfit'));
+    assert.ok(dressed.includes(plain), `${n.id} still looks like itself underneath`);
+    assert.ok(dressed.includes('class="outfit"'));
+    looks.add(OUTFITS[n.id]().front);
   }
+  assert.equal(looks.size, NOTES.length, 'no two friends wear the same thing');
 });

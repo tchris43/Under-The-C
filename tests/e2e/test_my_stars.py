@@ -78,19 +78,19 @@ def test_note_flash_earns_stars_too(page, base_url):
     assert "+20 stars" in page.locator("#earned").inner_text()
 
 
-def test_stars_buy_an_outfit_that_the_friend_then_wears_in_every_game(page, base_url):
+def test_stars_buy_an_outfit_that_the_friend_then_wears_in_every_game(page, base_url, beta_url):
     seed(page, base_url, stars=25)
     page.goto(base_url + "my-stars/")
     page.click('.item[data-item="charlie"]')
     assert page.locator('.item[data-item="charlie"].own').count() == 1
-    assert page.locator('.item[data-item="charlie"] .outfit').count() == 2, "a hat and a scarf"
+    assert page.locator('.item[data-item="charlie"] .outfit').count() >= 1, "Charlie is dressed"
     assert page.locator("#balance strong").inner_text() == "15"
     assert "Merry Christmas, Charlie Cat" in page.locator("#say").inner_text()
     page.goto(base_url + "who-lives-here/")
-    assert page.locator('#friends .fr[data-i="7"] .outfit').count() == 2
+    assert page.locator('#friends .fr[data-i="7"] .outfit').count() >= 1
     assert page.locator('#friends .fr[data-i="8"] .outfit').count() == 0, "Donna is not dressed yet"
     page.goto(base_url)
-    assert page.locator("#myStarsN").inner_text() == "15"
+    assert not page.locator("#myStars").is_visible(), "the public home keeps its landing until beta goes to main"
     clean(page)
 
 
@@ -224,3 +224,31 @@ def test_on_a_phone_the_finish_card_still_fits_the_stars_and_buttons(phone, base
     for sel in ["#earned .got", "#shopLink", "#againBtn", "#changeBtn", "#finishMsg"]:
         box = phone.locator(sel).bounding_box()
         assert box["y"] >= card["y"] - 1 and box["y"] + box["height"] <= card["y"] + card["height"] + 1, f"{sel} is inside the card"
+
+
+def test_the_beta_home_has_a_star_button_with_the_stars_to_spend(page, beta_url):
+    page.goto(beta_url + "parents/")
+    page.evaluate("localStorage.setItem('under-the-c-beta:rewards', JSON.stringify({ stars: 15 }))")
+    page.goto(beta_url)
+    assert page.locator("#myStarsN").inner_text() == "15"
+    assert page.get_attribute("#myStars", "href") == "my-stars/"
+
+
+def test_every_outfit_stays_inside_its_friends_box(page, base_url):
+    page.goto(base_url + "my-stars/")
+    boxes = page.evaluate("""async () => {
+        const { charSVG } = await import('../kit/characters.js');
+        const { NOTES } = await import('../kit/notes.js');
+        return NOTES.map(n => {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '-44 -44 88 88'); svg.style.width = '88px'; svg.style.height = '88px';
+            // A friend's own drawing may already reach the edge (Goldie's tail); the outfit must not reach further
+            svg.innerHTML = '<g>' + charSVG(n.id, true) + '</g><g>' + charSVG(n.id, false) + '</g>';
+            document.body.appendChild(svg);
+            const [d, p] = [...svg.children].map(g => g.getBBox()); svg.remove();
+            return [n.id, d.x - Math.min(0, p.x + 44), d.y - Math.min(0, p.y + 44),
+                    d.x + d.width - Math.max(0, p.x + p.width - 44), d.y + d.height - Math.max(0, p.y + p.height - 44)];
+        });
+    }""")
+    outside = [f"{name} {x0:.0f},{y0:.0f} to {x1:.0f},{y1:.0f}" for name, x0, y0, x1, y1 in boxes if min(x0, y0) < -44 or max(x1, y1) > 44]
+    assert outside == [], outside
