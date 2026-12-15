@@ -253,3 +253,24 @@ def test_every_outfit_stays_inside_its_friends_box(page, base_url):
     }""")
     outside = [f"{name} {x0:.0f},{y0:.0f} to {x1:.0f},{y1:.0f}" for name, x0, y0, x1, y1 in boxes if min(x0, y0) < -44 or max(x1, y1) > 44]
     assert outside == [], outside
+
+
+def test_dressed_friends_still_sit_on_their_own_line_or_space(page, base_url):
+    # Every friend dressed: in Meet the Friends (Everyone) each friend's own face is still centred on its note's line
+    # or space, exactly where it sits undressed; the outfit is only drawn around it.
+    ids = ["coco", "daisy", "eddie", "finn", "goldie", "annie", "benny", "charlie", "donna", "ellie", "felix", "gracie", "archie", "bella", "carl"]
+    steps = list(range(-7, 8))
+    spots = {}
+    for owned in ([], ids):
+        seed(page, base_url, owned=owned)
+        page.goto(base_url + "under-the-sea/")
+        page.click('[data-v="all"]')
+        dressed = page.locator("#world .char").evaluate_all("els => els.filter(e => e.querySelector('.outfit')).length")
+        assert dressed == len(owned)
+        spots[bool(owned)] = page.locator("#world .char").evaluate_all("""els => els.map(e => {
+            const m = /translate\\(([-\\d.]+)[ ,]+([-\\d.]+)\\)/.exec(e.getAttribute('transform'));
+            return [Number(e.dataset.i), Number(m[1]), Number(m[2])];
+        })""")
+    assert spots[True] == spots[False], "dressing a friend never moves it"
+    for i, _, y in spots[True]:
+        assert y == 320 - steps[i] * 20, f"{ids[i]} sits on its own line or space"

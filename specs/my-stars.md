@@ -28,6 +28,8 @@ accounts. Tests: `tests/unit/rewards.test.js`, `tests/e2e/test_my_stars.py`.
    scarf with red stripes behind it (it peeks out under the chin and never covers the face). The sea friends have no
    chin, so their scarf wraps round the body just behind the head. A friend's `FIT` line only places the pieces; a new
    friend needs a `FIT` line and nothing else. Every piece stays inside the friend's 88 x 88 box.
+   (Now one surprise outfit per friend, `OUTFITS`, from one shared palette and set of pieces.) A dressed friend sits
+   exactly where it sits undressed, centred on its own line or space.
 
 ## This week
 10. My Stars shows this week (from Monday, by this device's calendar): notes named, games finished, stars earned, and
