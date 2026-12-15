@@ -1,0 +1,226 @@
+"""My Stars and the Christmas pack (specs/my-stars.md): stars from playing, the Christmas shop, this week's progress,
+tricky friends coming back, and the automatic level up. Everything stays in this device's storage."""
+import json
+
+from helpers import answer_flash, answer_who, clean, fast_timers, play, skip
+
+KEY = "under-the-c:rewards"
+
+
+def seed(page, base_url, **record):
+    """Give this device a saved record before any page loads (plus the right hand, so Level 2 is possible)."""
+    page.goto(base_url + "parents/")
+    page.evaluate("([k, v]) => { localStorage.setItem(k, v); localStorage.setItem('under-the-c:friends', 'charlie,donna,ellie,felix,gracie,archie,bella,carl') }",
+                  [KEY, json.dumps(record)])
+
+
+def saved(page):
+    return json.loads(page.evaluate(f"localStorage.getItem('{KEY}')") or "{}")
+
+
+def start_who(page, base_url, query=""):
+    page.goto(base_url + "who-lives-here/" + query)
+    page.click("#playBtn")
+    page.wait_for_selector('#stage[data-phase="id"]')
+
+
+def test_a_new_device_has_no_stars_and_every_outfit_is_wrapped(page, base_url):
+    page.goto(base_url + "my-stars/")
+    assert page.locator("#balance strong").inner_text() == "0"
+    assert page.locator("#items .item").count() == 15
+    assert page.locator(".item.own").count() == 0
+    assert page.locator("#weekNotes").inner_text() == "0"
+    assert "Play a game" in page.locator("#weekFresh").inner_text()
+    page.click('.item[data-item="charlie"]')
+    assert "10 more stars" in page.locator("#say").inner_text()
+    assert page.locator(".item.own").count() == 0, "nothing is bought without enough stars"
+    clean(page)
+
+
+def test_a_quick_perfect_game_earns_two_stars_a_round(page, base_url):
+    fast_timers(page)
+    start_who(page, base_url)
+    assert page.locator("#starCount").inner_text().strip() == "0"
+    answer_who(page)
+    skip(page)
+    assert page.locator("#starCount").inner_text().strip() == "2"
+    play(page, answer_who, 9)
+    page.wait_for_selector("#finish:not([hidden])")
+    assert "+20 stars" in page.locator("#earned").inner_text()
+    assert "Spend your 20 stars" in page.locator("#shopLink").inner_text()
+    assert page.get_attribute("#shopLink", "href") == "../my-stars/"
+    r = saved(page)
+    assert r["stars"] == 20 and r["week"]["notes"] == 10 and r["week"]["games"] == 1
+    clean(page)
+
+
+def test_a_slow_answer_earns_one_star_and_a_miss_none(page, base_url):
+    fast_timers(page)
+    start_who(page, base_url)
+    skip(page, 4000)  # thinking for four seconds
+    answer_who(page)
+    skip(page)
+    assert page.locator("#starCount").inner_text().strip() == "1"
+    page.wait_for_selector('#stage[data-phase="id"]')
+    target = page.get_attribute("#stage", "data-target")
+    page.locator(f'.choice:not([data-i="{target}"])').first.click()
+    page.click(f'.choice[data-i="{target}"]')
+    skip(page)
+    assert page.locator("#starCount").inner_text().strip() == "1"
+
+
+def test_note_flash_earns_stars_too(page, base_url):
+    fast_timers(page)
+    page.goto(base_url + "note-flash/")
+    page.click("#playBtn")
+    play(page, answer_flash, 10)
+    page.wait_for_selector("#finish:not([hidden])")
+    assert "+20 stars" in page.locator("#earned").inner_text()
+
+
+def test_stars_buy_an_outfit_that_the_friend_then_wears_in_every_game(page, base_url):
+    seed(page, base_url, stars=25)
+    page.goto(base_url + "my-stars/")
+    page.click('.item[data-item="charlie"]')
+    assert page.locator('.item[data-item="charlie"].own').count() == 1
+    assert page.locator('.item[data-item="charlie"] .outfit').count() == 2, "a hat and a scarf"
+    assert page.locator("#balance strong").inner_text() == "15"
+    assert "Merry Christmas, Charlie Cat" in page.locator("#say").inner_text()
+    page.goto(base_url + "who-lives-here/")
+    assert page.locator('#friends .fr[data-i="7"] .outfit').count() == 2
+    assert page.locator('#friends .fr[data-i="8"] .outfit').count() == 0, "Donna is not dressed yet"
+    page.goto(base_url)
+    assert page.locator("#myStarsN").inner_text() == "15 stars"
+    clean(page)
+
+
+def test_the_backdrop_dresses_the_world_and_the_switch_takes_it_all_off(page, base_url):
+    seed(page, base_url, stars=40, owned=["ellie"])
+    page.goto(base_url + "my-stars/")
+    page.click('.item[data-item="backdrop"]')
+    assert page.locator('.item[data-item="backdrop"].own').count() == 1
+    assert page.locator("#balance strong").inner_text() == "10"
+    start_who(page, base_url)
+    assert page.locator("#staff .world .xmas").count() == 1
+    assert page.locator("#staff .world .xmas .flake").count() > 10
+    page.goto(base_url + "under-the-sea/")
+    page.click('[data-v="right"]')
+    assert page.locator("#world .tree .trim").count() == 1, "the big tree is trimmed"
+    page.goto(base_url + "my-stars/")
+    page.click('#wearSeg [data-v="off"]')
+    start_who(page, base_url)
+    assert page.locator("#staff .world .xmas").count() == 0
+    assert page.locator(".outfit").count() == 0
+    assert saved(page)["owned"] == ["ellie", "backdrop"], "turning it off keeps what was bought"
+
+
+def test_this_week_shows_notes_games_and_new_friends(page, base_url):
+    fast_timers(page)
+    start_who(page, base_url)
+    play(page, answer_who, 10)
+    page.wait_for_selector("#finish:not([hidden])")
+    page.goto(base_url + "my-stars/")
+    assert page.locator("#weekNotes").inner_text() == "10"
+    assert page.locator("#weekGames").inner_text() == "1"
+    assert page.locator("#weekStars").inner_text() == "20"
+    assert page.locator("#weekFresh svg").count() >= 2
+    assert "Nothing is sent" in page.locator(".private").inner_text()
+    clean(page)
+
+
+def test_a_new_week_starts_fresh_and_shows_last_week(page, base_url):
+    seed(page, base_url, stars=5, week={"start": "2020-01-06", "notes": 30, "games": 3, "stars": 40, "fresh": ["charlie"]})
+    page.goto(base_url + "my-stars/")
+    assert page.locator("#weekNotes").inner_text() == "0"
+    assert page.locator("#lastWeek").inner_text() == "Last week: 30 notes in 3 games"
+    assert page.locator("#balance strong").inner_text() == "5"
+
+
+def coco_count(page, base_url, misses_coco):
+    """Play three Level 1 games on the left hand. Returns how often Coco came up.
+    The page's random numbers are made repeatable for the test only, so both runs below roll the same dice."""
+    page.add_init_script("{ let a = 7; Math.random = () => { a = (a * 16807) % 2147483647; return (a - 1) / 2147483646; }; }")
+    seed(page, base_url)
+    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,goldie,annie,benny,charlie')")
+    fast_timers(page)
+    start_who(page, base_url)
+    seen = []
+    for _ in range(3):
+        for _ in range(10):
+            skip(page, 4000)  # not quick, so the game stays on Level 1
+            page.wait_for_selector('#stage[data-phase="id"]')
+            target = page.get_attribute("#stage", "data-target")
+            if target == "0" and misses_coco:  # Coco: this kid picks someone else first, every time
+                page.locator('.choice:not([data-i="0"])').first.click()
+            page.click(f'.choice[data-i="{target}"]')
+            seen.append(int(target))
+            skip(page)
+        page.click("#againBtn")
+    return seen.count(0)
+
+
+def test_a_missed_friend_comes_back_more_often(browser_setup, base_url):
+    browser, options = browser_setup
+    counts = []
+    for misses_coco in (False, True):
+        context = browser.new_context(**options)
+        counts.append(coco_count(context.new_page(), base_url, misses_coco))
+        context.close()
+    plain, tricky = counts
+    assert tricky >= 1.5 * plain and tricky > plain, f"Coco came up {tricky} times in 30 when missed, {plain} when named right"
+
+
+def test_a_seed_link_ignores_tricky_friends(page, base_url):
+    fast_timers(page)
+    start_who(page, base_url, "?seed=6")
+    plain = [answer_who(page) for _ in range(1)] + play(page, answer_who, 4)
+    seed(page, base_url, miss={"coco": 4, "eddie": 4})
+    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,goldie,annie,benny,charlie')")
+    start_who(page, base_url, "?seed=6")
+    again = [answer_who(page) for _ in range(1)] + play(page, answer_who, 4)
+    assert again == plain
+
+
+def test_quick_answers_move_up_to_level_2_and_the_kid_can_still_choose(page, base_url):
+    seed(page, base_url)
+    fast_timers(page)
+    start_who(page, base_url)
+    play(page, answer_who, 10)
+    page.wait_for_selector("#finish:not([hidden])")
+    assert page.locator("#levelUp").is_visible()
+    page.click("#againBtn")
+    page.wait_for_selector('#stage[data-level="2"][data-phase="id"]')
+    page.click("#settingsBtn")
+    assert page.get_attribute('#levelSeg [data-v="2"]', "aria-checked") == "true"
+    page.click('#levelSeg [data-v="1"]')
+    page.click("#playBtn")
+    page.wait_for_selector('#stage[data-level="1"][data-phase="id"]')
+
+
+def test_slow_answers_stay_on_level_1(page, base_url):
+    seed(page, base_url)
+    fast_timers(page)
+    start_who(page, base_url)
+    for _ in range(10):
+        skip(page, 4000)
+        answer_who(page)
+        skip(page)
+    page.wait_for_selector("#finish:not([hidden])")
+    assert not page.locator("#levelUp").is_visible()
+
+
+def test_the_beta_copy_keeps_its_own_stars(page, base_url, beta_url):
+    seed(page, base_url, stars=50)
+    page.goto(beta_url + "my-stars/")
+    assert page.locator("#balance strong").inner_text() == "0"
+
+
+def test_on_a_phone_the_finish_card_still_fits_the_stars_and_buttons(phone, base_url):
+    fast_timers(phone)
+    start_who(phone, base_url)
+    play(phone, answer_who, 10)
+    phone.wait_for_selector("#finish:not([hidden])")
+    card = phone.locator("#finish").bounding_box()
+    for sel in ["#earned .got", "#shopLink", "#againBtn", "#changeBtn", "#finishMsg"]:
+        box = phone.locator(sel).bounding_box()
+        assert box["y"] >= card["y"] - 1 and box["y"] + box["height"] <= card["y"] + card["height"] + 1, f"{sel} is inside the card"

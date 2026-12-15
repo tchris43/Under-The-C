@@ -183,7 +183,68 @@ function chameleon() {
   ${eyes(-9, 9, -6, 3.6)}${smile(0, 6, 6)}${cheeks(14, 6)}`;
 }
 
-export function charSVG(id) {
+/* --- The Christmas pack: one outfit template for every friend ---
+ * Every friend wears the same two pieces, drawn once here: a Santa hat with a holly sprig (in front of the friend)
+ * and a green scarf with red stripes (behind the friend, so it peeks out under the chin and never covers the face).
+ * FIT says where each piece sits on that friend, in the friend's own -44 -44 88 88 box: [x, y, turn, size].
+ * A new friend gets a FIT line and nothing else, so every outfit matches.
+ */
+function santaHat() {
+  return `<path d="M-15 0 C-14 -12 -5 -21 7 -22 C13 -22.5 18 -19 20 -13 C15 -15 12 -14 10.5 -11 C12 -7 14 -3 15 0Z" fill="#E23B3B" ${O}/>
+  <circle cx="20" cy="-13" r="4.6" fill="#FFFFFF" ${O}/>
+  <rect x="-18" y="-4.5" width="36" height="9" rx="4.5" fill="#FFFFFF" ${O}/>
+  <path d="M-12 -1 Q-17 -6 -20 -2 Q-16 2 -12 -1Z M-12 -1 Q-8 -7 -4 -3 Q-8 1 -12 -1Z" fill="#3E9A3A" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="-13.5" cy="-1.5" r="2.2" fill="#E23B3B" stroke="${INK}" stroke-width="1.2"/><circle cx="-10.5" cy="1" r="2.2" fill="#E23B3B" stroke="${INK}" stroke-width="1.2"/>`;
+}
+function scarf() {
+  const band = 'M-20 -6 Q0 4 20 -6 L20 3 Q0 13 -20 3Z';
+  return `<path d="M5 2 L4 19 Q8 21 12 19 L13 1Z" fill="#2E9E5B" ${O}/>
+  <path d="M4.3 13 L12.4 13" stroke="#E23B3B" stroke-width="3"/>
+  <path d="${band}" fill="#2E9E5B"/>
+  <path d="M-10 -1.4 L-10 7.6 M0 0 L0 9 M10 -1.4 L10 7.6" stroke="#E23B3B" stroke-width="3.2"/>
+  <path d="${band}" fill="none" ${O}/>`;
+}
+/** @typedef {[number, number, number, number]} Place  x, y, turn (degrees), size */
+/** front: the sea friends have no chin, so their scarf wraps round the body just behind the head instead. */
+/** @type {Record<string, { hat: Place, scarf: Place, front?: boolean }>} */
+export const FIT = {
+  coco:    { hat: [3, -20, -6, .78],  scarf: [-3, 1, 84, .82], front: true },
+  daisy:   { hat: [16, -14, 18, .68], scarf: [3, -1, 80, .72], front: true },
+  eddie:   { hat: [25, -16, 10, .66], scarf: [11, -4, 72, .55], front: true },
+  finn:    { hat: [16, -16, 12, .7],  scarf: [-3, 0, 88, .86], front: true },
+  goldie:  { hat: [10, -17, 14, .76], scarf: [-3, 1, 84, .82], front: true },
+  annie:   { hat: [3, -21, 10, .76],  scarf: [0, 22, 0, 1.05] },
+  benny:   { hat: [0, -21, -6, .8],  scarf: [0, 22, 0, 1.1] },
+  charlie: { hat: [0, -16, -6, .94],  scarf: [0, 18, 0, 1] },
+  donna:   { hat: [0, -16, -6, .94],  scarf: [0, 18, 0, 1] },
+  ellie:   { hat: [0, -19, -6, .94],  scarf: [0, 15, 0, 1] },
+  felix:   { hat: [0, -16, -6, .94],  scarf: [0, 18, 0, 1] },
+  gracie:  { hat: [-2, -17, -8, .9],  scarf: [0, 18, 0, 1] },
+  archie:  { hat: [0, -19, -6, .96],  scarf: [0, 20, 0, 1.08] },
+  bella:   { hat: [0, -15, -6, .9],   scarf: [0, 17, 0, .95] },
+  carl:    { hat: [0, -16, -6, .94],  scarf: [0, 18, 0, 1] },
+};
+const place = (/** @type {Place} */ [x, y, r, k], /** @type {string} */ art) => `<g class="outfit" transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${art}</g>`;
+
+/** Friends wearing their Christmas outfit right now (set from the kid's wardrobe by kit/rewards.js). */
+let wearing = new Set();
+/** Dress these friends (ids) in their Christmas outfits everywhere they are drawn. @param {Iterable<string>} ids */
+export function wear(ids) { wearing = new Set(ids); }
+
+/**
+ * A friend's drawing. In the Christmas pack the outfit is layered on: the scarf behind, the hat in front.
+ * @param {string} id  @param {boolean} [dressed]  defaults to whether the kid has dressed this friend
+ */
+export function charSVG(id, dressed = wearing.has(id)) {
+  const art = baseSVG(id);
+  const fit = FIT[id];
+  if (!art || !dressed || !fit) return art;
+  const sc = place(fit.scarf, scarf());
+  return `${fit.front ? '' : sc}${art}${fit.front ? sc : ''}${place(fit.hat, santaHat())}`;
+}
+
+/** @param {string} id */
+function baseSVG(id) {
   switch (id) {
     case 'gracie':  return giraffe();
     case 'felix':   return fox();

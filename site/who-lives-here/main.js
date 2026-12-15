@@ -12,7 +12,9 @@ import { charSVG } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
 import { staffMarkup, noteMarkup, homeMarkup, burst } from '../kit/staff.js';
 import { nextNote, nextPair, animalChoices, pick } from '../kit/logic.js';
-import { $, hasKeyboard, reducedMotion, stickers, randomFromLink } from '../kit/ui.js';
+import { $, hasKeyboard, reducedMotion, stickers, starTally, randomFromLink } from '../kit/ui.js';
+import { load, save, recordRound, recordGame, weightOf, earnedLevelUp } from '../kit/rewards.js';
+import { hasStepOrSkip } from '../kit/settings.js';
 import { setup } from '../kit/setup.js';
 import { enableOffline } from '../kit/offline.js';
 import { countFinishedGame } from '../kit/plays.js';
@@ -20,6 +22,8 @@ import { countFinishedGame } from '../kit/plays.js';
 const ROUNDS = 10;
 const CHOICES = 3;
 const rand = randomFromLink();
+/** A ?seed link deals a fixed practice set, so only an ordinary game brings missed friends back more often. */
+const seeded = rand !== Math.random;
 const PRAISE = ['Yes!', 'You got it!', 'Great job!', 'Hooray!', 'That’s right!'];
 
 const state = {
@@ -34,6 +38,13 @@ const state = {
   locked: false,
   last: -1,
   lastPair: '',
+  /** When the current question was asked, and the thinking time so far this round (ms) */
+  askedAt: 0,
+  think: 0,
+  /** Friends the kid picked wrongly for this round's note(s) */
+  /** @type {Set<string>} */ missed: new Set(),
+  /** @type {{ first: boolean, ms: number }[]} */ timed: [],
+  gained: 0,
 };
 
 const staff = /** @type {SVGSVGElement} */ (/** @type {unknown} */ ($('#staff')));
@@ -86,8 +97,9 @@ function showTagline() {
 /* ---------- Rounds ---------- */
 function newGame() {
   clearTimers();
-  state.round = 0; state.results = []; state.last = -1; state.lastPair = '';
+  state.round = 0; state.results = []; state.last = -1; state.lastPair = ''; state.timed = []; state.gained = 0;
   $('#finish').hidden = true;
+  starTally.show(load().stars);
   showTagline();
   stickers.build($('#slots'), ROUNDS);
   nextRound();
@@ -95,13 +107,13 @@ function newGame() {
 
 function nextRound() {
   if (state.level === 1) {
-    state.notes = [nextNote(pool(), state.last, rand)];
+    state.notes = [nextNote(pool(), state.last, rand, seeded ? undefined : weightOf(load()))];
     state.last = state.notes[0];
   } else {
     state.notes = nextPair(pool(), state.lastPair, rand);
     state.lastPair = state.notes.join();
   }
-  state.idx = 0; state.phase = 'id'; state.misses = 0;
+  state.idx = 0; state.phase = 'id'; state.misses = 0; state.think = 0; state.missed = new Set();
   const xs = xsFor();
   $('#noteG').innerHTML = state.notes.map((i, k) => noteMarkup(NOTES[i].step, xs[k], `note${k}`)).join('');
   $('#revealG').innerHTML = ''; $('#arcG').innerHTML = ''; $('#homes').innerHTML = '';
@@ -125,6 +137,7 @@ function askAnimal() {
   state.tries = 0; state.locked = false; state.phase = 'id';
   const target = state.notes[state.idx];
   const options = animalChoices(target, pool(), CHOICES, rand);
+  state.askedAt = performance.now();
   say(state.level === 1 ? 'Who lives here?' : state.idx === 0 ? 'Who lives on the first note?' : 'Who lives on the second note?');
   markCurrent();
   const ch = $('#choices');
@@ -148,6 +161,7 @@ const SKIP_ICON = `<svg viewBox="0 0 170 104" aria-hidden="true"><g stroke="#272
 function askInterval() {
   state.phase = 'interval'; state.tries = 0; state.locked = false;
   markCurrent();
+  state.askedAt = performance.now();
   say('Step or skip?');
   const ch = $('#choices');
   ch.className = 'choices two';
@@ -164,6 +178,7 @@ function chooseAnimal(i, el) {
   state.tries++;
   if (i === target) {
     state.locked = true;
+    state.think += performance.now() - state.askedAt;
     stage.dataset.phase = 'wait';
     if (state.tries > 1) state.misses++;
     Sound.play(n.midi);
@@ -183,6 +198,7 @@ function chooseAnimal(i, el) {
     else if (state.idx === 0) later(() => { state.idx = 1; askAnimal(); }, 1500);
     else later(askInterval, 1300);
   } else {
+    state.missed.add(NOTES[target].id);
     // Gentle miss: play that friend's own note and show where it really lives
     Sound.play(n.midi, 0, .7);
     el.classList.add('no');
@@ -203,6 +219,7 @@ function chooseInterval(kind, el) {
   state.tries++;
   if (kind === answer) {
     state.locked = true;
+    state.think += performance.now() - state.askedAt;
     if (state.tries > 1) state.misses++;
     el.classList.add('yes'); $('#choices').classList.add('done');
     Sound.play(a.midi, 0); Sound.play(b.midi, 0.38);
@@ -238,6 +255,13 @@ function chooseInterval(kind, el) {
 function finishRound(delay) {
   const firstTry = state.misses === 0;
   state.results.push({ notes: state.notes.slice(), first: firstTry });
+  // Stars: one for right first try, two when quick. Level 2 asks three questions a round, so it gets three times as long.
+  const ms = state.think / (state.level === 1 ? 1 : 3);
+  state.timed.push({ first: firstTry, ms });
+  const done = recordRound(load(), { friends: state.notes.map(i => NOTES[i].id), missed: [...state.missed], firstTry, ms });
+  save(done.r);
+  state.gained += done.stars;
+  starTally.show(done.r.stars, done.stars > 0);
   stickers.fill($('#slots'), state.round, state.notes.map(i => NOTES[i]), firstTry);
   state.phase = 'done';
   syncStage();
@@ -283,6 +307,13 @@ function finish() {
   stickers.markCurrent($('#slots'), -1);
   state.phase = 'done';
   countFinishedGame();
+  const r = recordGame(load());
+  save(r);
+  starTally.finish(state.gained, r.stars);
+  // A run of quick first-try answers moves Level 1 up to Level 2 for the next game; the setup screen can still choose.
+  const up = state.level === 1 && earnedLevelUp(state.timed) && hasStepOrSkip(pool());
+  $('#levelUp').hidden = !up;
+  if (up) { state.level = 2; screen.setLevel(2); }
   syncStage();
   Sound.cheer();
 }

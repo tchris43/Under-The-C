@@ -32,7 +32,7 @@ const PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
 
 /**
  * @param {{ game: string, options: Option[], onPlay: (s: Settings) => void, onOpen?: () => void, onResume?: () => void }} config
- * @returns {{ open: () => void, settings: Settings }}
+ * @returns {{ open: () => void, settings: Settings, setLevel: (level: 1 | 2) => void }}
  */
 export function setup({ game, options, onPlay, onOpen, onResume }) {
   const s = loadSettings(game, memory);
@@ -88,7 +88,7 @@ export function setup({ game, options, onPlay, onOpen, onResume }) {
     else { s.pool = [...s.pool, i].sort((a, c) => a - c); Sound.play(NOTES[i].midi, 0, .6); }
     refresh();
   });
-  if (has('level')) radioGroup($('#levelSeg'), v => { s.level = v === '2' ? 2 : 1; refresh(); }, String(s.level));
+  const markLevel = has('level') ? radioGroup($('#levelSeg'), v => { s.level = v === '2' ? 2 : 1; refresh(); }, String(s.level)) : () => {};
   if (has('mode')) radioGroup($('#modeSeg'), v => { s.mode = v === 'piano' ? 'piano' : 'pad'; refresh(); }, s.mode);
   if (has('letters')) radioGroup($('#lettersSeg'), v => { s.letters = v === 'on'; }, s.letters ? 'on' : 'off');
 
@@ -122,5 +122,12 @@ export function setup({ game, options, onPlay, onOpen, onResume }) {
   $('#backBtn').addEventListener('click', back);
   gear.addEventListener('click', open);
 
-  return { open, settings: s };
+  /** The game moved the level itself (a level up): remember it, and show it on the setup screen. @param {1 | 2} level */
+  function setLevel(level) {
+    s.level = level; before.level = level;
+    saveSettings(game, s, memory, ['level']);
+    markLevel(String(level));
+  }
+
+  return { open, settings: s, setLevel };
 }

@@ -50,6 +50,29 @@ export const hasKeyboard = () => matchMedia('(hover: hover) and (pointer: fine)'
 
 const STAR = `<svg class="star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -10 L3 -3 L10 -3 L4.5 1.5 L6.5 9 L0 4.5 L-6.5 9 L-4.5 1.5 L-10 -3 L-3 -3Z" fill="#FFD65C" stroke="#2A2238" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 
+/** The star tally in a game's progress row, and the stars line on the "You did it!" card. */
+export const starTally = {
+  /** @param {number} n  @param {boolean} [pop] */
+  show(n, pop = false) {
+    const el = document.getElementById('starCount');
+    if (!el) return;
+    el.innerHTML = `${STAR}<span>${Math.max(0, Math.floor(n))}</span>`;
+    el.setAttribute('aria-label', `${Math.floor(n)} stars`);
+    if (pop) replay(el, 'pop');
+  },
+  /**
+   * The finish card: stars earned this game, the stars there are to spend, and the way to the Christmas shop.
+   * @param {number} gained  @param {number} balance
+   */
+  finish(gained, balance) {
+    const el = document.getElementById('earned');
+    if (!el) return;
+    el.innerHTML = `<span class="got">${STAR}+${Math.floor(gained)} stars</span>
+      <a class="btn shop" id="shopLink" href="../my-stars/">${TREE}<span>Spend<span class="your"> your</span> ${Math.floor(balance)} stars</span></a>`;
+  },
+};
+const TREE = `<svg viewBox="-12 -13 24 26" aria-hidden="true"><path d="M0 -11 L7 -2 L4 -2 L9 5 L-9 5 L-4 -2 L-7 -2Z" fill="#3E9A3A" stroke="#2A2238" stroke-width="1.6" stroke-linejoin="round"/><rect x="-2" y="5" width="4" height="5" fill="#8B5A34"/><circle cx="0" cy="-11" r="2.4" fill="#FFD65C"/></svg>`;
+
 /** Sticker row: one empty circle per round. */
 export const stickers = {
   /** @param {HTMLElement} el  @param {number} rounds */

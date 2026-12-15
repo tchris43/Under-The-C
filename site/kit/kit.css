@@ -178,6 +178,25 @@ body:not(.kb) .kbtip { display: none }
 .play.btn { min-height: 60px; font-size: 22px; padding: 0 28px }
 .play.btn svg { width: 26px; height: 26px }
 .game { display: flex; flex-direction: column; gap: 16px }
+.star-count { display: inline-flex; align-items: center; gap: 4px; flex: none; font: 800 18px/1 var(--font-display); font-variant-numeric: tabular-nums }
+.star-count .star { width: 26px; height: 26px }
+.star-count.pop { animation: cheer .5s cubic-bezier(.3,1.6,.5,1) }
+.finish .earned { display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap }
+.finish .earned .got { display: inline-flex; align-items: center; gap: 6px; font: 800 clamp(18px, min(3.4cqw, 3.4cqh), 30px)/1 var(--font-display); color: var(--sheet-ink) }
+.finish .earned .got .star { width: 1.3em; height: 1.3em }
+.finish .shop { background: #3E9A3A; color: #fff }
+.finish .levelup { color: #2E7D32 }
+@media (prefers-reduced-motion: reduce) { .star-count.pop { animation: none } }
+/* A short card (a phone): the stars and the buttons share rows, so everything still fits with no scrolling */
+@media (max-width: 560px) { .finish { gap: 6px; padding: 6px } }
+@container (max-height: 520px) {
+  .finish p { font-size: 15px }
+  .finish .earned { flex-wrap: nowrap; gap: 8px }
+  .finish .earned .got { font-size: 17px; white-space: nowrap }
+  .finish .earned .your { display: none }
+  .finish .btn { min-height: 44px; padding: 0 12px; font-size: 15px }
+  .finish-btns { flex-wrap: nowrap }
+}
 .finish-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
 /* The settings button shares the header row with the Games button and title, also on a phone */
 .top:has(.gear) { flex-wrap: nowrap }
@@ -244,4 +263,9 @@ body[data-screen="play"] .stage .staff { margin-top: 0 }
 .weed { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 3.6s ease-in-out infinite alternate; animation-delay: var(--dl) }
 @keyframes rise { 0% { transform: translateY(0); opacity: 0 } 12% { opacity: .75 } 85% { opacity: .55 } 100% { transform: translateY(-190px); opacity: 0 } }
 @keyframes sway { from { transform: rotate(-6deg) } to { transform: rotate(6deg) } }
-@media (prefers-reduced-motion: reduce) { .bubble, .weed { animation: none !important } .bubble { display: none } }
+/* The Christmas backdrop (kit/world.js): snow drifting down, the lights twinkling */
+.flake { animation: snowfall var(--t) linear infinite; animation-delay: var(--dl) }
+@keyframes snowfall { from { transform: translate(0, -30px); opacity: 0 } 15% { opacity: .95 } 50% { transform: translate(8px, 0) } 85% { opacity: .95 } to { transform: translate(0, 30px); opacity: 0 } }
+.bulb { animation: twinkle 1.8s ease-in-out infinite alternate; animation-delay: var(--dl) }
+@keyframes twinkle { from { opacity: 1 } to { opacity: .55 } }
+@media (prefers-reduced-motion: reduce) { .bubble, .weed, .flake, .bulb { animation: none !important } .bubble { display: none } }

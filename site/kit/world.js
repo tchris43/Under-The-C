@@ -15,6 +15,55 @@ export const WATER = 336;
 /** The flat ground's top: the rim of Donna's hole, just under the treble staff. */
 export const LAND_TOP = 312;
 
+/** The scene the world is dressed for: '' (every day) or 'christmas' (the Christmas pack's backdrop). */
+let scene = '';
+/** Dress the world for a season (set from the kid's wardrobe by kit/rewards.js). @param {'' | 'christmas'} name */
+export function setScene(name) { scene = name; }
+
+const BULBS = ['#E23B3B', '#FFD65C', '#3E9A3A', '#4C8FE0', '#FF8FB2'];
+/**
+ * The Christmas backdrop, drawn over the sky, land and sand but behind the staff and every friend:
+ * a string of lights across the top of the sky, falling snow above the sea, a snowy blanket on the land and
+ * presents on the sand. Like the rest of the quiz world it is only the look: nothing in it marks a line or space.
+ * @param {number} W  @param {number} H  @param {number} landX  where the land starts (0: no land shown)
+ * @param {number} bleed  how far past the drawing the scene is painted
+ */
+function christmasMarkup(W, H, landX, bleed) {
+  const sag = 16, span = 120, top = 88;
+  const x0 = -Math.ceil(Math.min(bleed, 1200) / span) * span, n = Math.ceil((W + Math.min(bleed, 1200) - x0) / span);
+  const wire = Array.from({ length: n }, (_, i) => `Q${x0 + i * span + span / 2} ${top + sag * 2} ${x0 + (i + 1) * span} ${top}`).join(' ');
+  const bulbs = Array.from({ length: n * 4 }, (_, k) => {
+    const t = (k % 4 + .5) / 4, x = x0 + Math.floor(k / 4) * span + t * span, y = top + sag * 2 * 2 * t * (1 - t);
+    return `<g transform="translate(${x.toFixed(1)} ${(y + 3).toFixed(1)})"><rect x="-2.6" y="-3" width="5.2" height="4" rx="1" fill="${INK}"/><ellipse cy="5.5" rx="4.4" ry="6.4" fill="${BULBS[k % BULBS.length]}" stroke="${INK}" stroke-width="1.6" class="bulb" style="--dl:${(-(k % 5) * .4).toFixed(1)}s"/></g>`;
+  }).join('');
+  const flakes = Array.from({ length: 22 }, (_, k) => {
+    const x = ((k * 97 + 31) % 1000) / 1000 * W, y = 20 + (k * 53) % (WATER - 40), r = 2 + (k % 3);
+    return `<circle class="flake" cx="${x.toFixed(1)}" cy="${y}" r="${r}" style="--t:${(7 + (k % 5)).toFixed(1)}s;--dl:${(-k * .8).toFixed(1)}s"/>`;
+  }).join('');
+  const R = W + Math.min(bleed, 1200);
+  // A snowy blanket on the land: a soft wavy top, and a wavy hem where the grass shows through below it
+  const bumps = Math.ceil((R - landX) / 40), E = landX + 16 + bumps * 40;
+  const topEdge = Array.from({ length: bumps }, (_, i) => `Q${landX + 36 + i * 40} ${LAND_TOP - 9 + (i % 2) * 3} ${landX + 56 + i * 40} ${LAND_TOP - 6}`).join(' ');
+  const hem = Array.from({ length: bumps }, (_, i) => `Q${E - 20 - i * 40} ${LAND_TOP + (i % 2 ? 11 : 7)} ${E - 40 - i * 40} ${LAND_TOP + 4}`).join(' ');
+  const snow = landX ? `<path d="M${landX - 4} ${LAND_TOP + 3} Q${landX} ${LAND_TOP - 7} ${landX + 16} ${LAND_TOP - 6} ${topEdge} L${E} ${LAND_TOP + 4} ${hem} L${landX - 4} ${LAND_TOP + 3}Z" fill="#FFFFFF" stroke="#CFE6F2" stroke-width="2"/>` : '';
+  const gift = (/** @type {number} */ x, /** @type {string} */ box, /** @type {string} */ ribbon, /** @type {number} */ w) =>
+    `<g transform="translate(${(x * W).toFixed(1)} ${H - 24})"><rect x="${-w / 2}" y="-13" width="${w}" height="13" rx="2" fill="${box}" stroke="${INK}" stroke-width="2"/>
+      <path d="M0 -13 V0 M${-w / 2} -7 H${w / 2}" stroke="${ribbon}" stroke-width="3"/>
+      <path d="M0 -13 C-7 -21 -10 -13 0 -13 C10 -13 7 -21 0 -13Z" fill="${ribbon}" stroke="${INK}" stroke-width="1.6"/></g>`;
+  return `<g class="xmas">${snow}
+    <g class="snowfall" fill="#FFFFFF">${flakes}</g>
+    <path d="M${x0} ${top} ${wire}" fill="none" stroke="${INK}" stroke-width="2" opacity=".7"/>${bulbs}
+    ${gift(.06, '#E23B3B', '#FFD65C', 22)}${gift(.21, '#3E9A3A', '#FFFFFF', 18)}${gift(.79, '#4C8FE0', '#E23B3B', 20)}${gift(.94, '#FFD65C', '#3E9A3A', 22)}</g>`;
+}
+
+/** The big tree's Christmas trim: baubles round the edge of its leaves and a star on top, clear of the friends in it.
+ * @param {number} cx  @param {number} x0  @param {number} x1 */
+function treeTrim(cx, x0, x1) {
+  const spots = [[cx - 88, 176], [cx - 40, 132], [cx + 40, 128], [cx + 84, 172], [x0 - 34, 236], [x1 + 34, 206], [cx - 20, 252], [cx + 36, 246]];
+  return `<g class="trim">${spots.map(([x, y], k) => `<circle cx="${x}" cy="${y}" r="6" fill="${BULBS[k % BULBS.length]}" stroke="${INK}" stroke-width="1.8"/>`).join('')}
+    <path transform="translate(${cx} 112)" d="M0 -14 L4 -4.5 L14 -4.5 L6 2 L9 12 L0 6 L-9 12 L-6 2 L-14 -4.5 L-4 -4.5Z" fill="#FFD65C" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+}
+
 /**
  * Where the land friends stand: the x of each one past the shore. GUESS (Taylor asked for flat ground): the land is
  * one flat grassy shelf at the rim of Donna's hole, from the shore just past Charlie Cat to the right edge.
@@ -38,10 +87,11 @@ function landSpots(X, has, s) {
  * @param {number} o.s  how big the friends are drawn; their homes match
  * @param {number} [o.bleed]  sky, sea and sand are painted this far past the drawing, so a stretched scene has no empty strip
  * @param {number} [o.skyY]  moves the sun and clouds up (negative) or down
+ * @param {'' | 'christmas'} [o.season]  dress the world for this season instead of the kid's own choice (the shop's preview)
  * @param {boolean} [o.homes]  draw each friend's home (the tree, Donna's hole, ...). The quiz games leave them out:
  *   there the world is only the look, never a clue to the answer.
  */
-export function worldMarkup({ W, H, X, s, bleed = 2000, skyY = 0, homes = true }) {
+export function worldMarkup({ W, H, X, s, bleed = 2000, skyY = 0, homes = true, season = scene }) {
   const BLEED = bleed;
   const has = (/** @type {string} */ id) => X(id) !== undefined;
   const at = (/** @type {string} */ id) => /** @type {number} */ (X(id));
@@ -88,6 +138,7 @@ export function worldMarkup({ W, H, X, s, bleed = 2000, skyY = 0, homes = true }
     <g fill="var(--flower)">${land.xs.map((x, k) => k % 2 ? '' : `<circle cx="${x + 34 * s}" cy="${top + 12}" r="3.2"/>`).join('')}</g>
     <g stroke="var(--grass-edge)" stroke-width="3" stroke-linecap="round" fill="none">${land.xs.map(x => `<path d="M${x - 30 * s} ${top + 14} l-3 -8 M${x - 30 * s} ${top + 14} l3 -9"/>`).join('')}</g></g>`;
   }
+  if (season === 'christmas') h += christmasMarkup(W, H, land.xs.length ? land.shore : 0, BLEED);
   if (!homes) return h;
   if (has('archie')) {
     // The big tree (same style as Gracie Gorilla's old tree): one trunk, leaves round Archie, Bella and Carl
@@ -95,7 +146,8 @@ export function worldMarkup({ W, H, X, s, bleed = 2000, skyY = 0, homes = true }
     h += `<g class="tree"><rect x="${cx - 10}" y="230" width="20" height="${LAND_TOP + 8 - 230}" rx="5" fill="var(--trunk)"/>
     <path d="M${cx} 262 L${x0 + 6} 238" stroke="var(--trunk)" stroke-width="9" stroke-linecap="round"/>
     <g fill="var(--leaf)"><circle cx="${cx}" cy="200" r="58"/><circle cx="${x0}" cy="222" r="40"/><circle cx="${x1}" cy="194" r="40"/>
-      <circle cx="${cx - 58}" cy="168" r="36"/><circle cx="${cx + 56}" cy="162" r="34"/><circle cx="${cx}" cy="150" r="34"/></g></g>`;
+      <circle cx="${cx - 58}" cy="168" r="36"/><circle cx="${cx + 56}" cy="162" r="34"/><circle cx="${cx}" cy="150" r="34"/></g>
+    ${season === 'christmas' ? treeTrim(cx, x0, x1) : ''}</g>`;
   }
   if (has('felix')) h += `<g transform="translate(${at('felix')} ${272}) scale(${.55 * s / .9})"><rect x="-38" y="-12" width="76" height="24" rx="12" fill="#A0673A" stroke="${INK}" stroke-width="2.6"/><ellipse cx="34" cy="0" rx="7" ry="12" fill="#D9A06A" stroke="${INK}" stroke-width="2.6"/></g>`;
   if (has('donna')) h += `<g transform="translate(${at('donna')} 314)"><ellipse rx="${40 * s}" ry="8" fill="#5B3A22"/><path d="M${-46 * s} 4 C${-42 * s} -8 ${-30 * s} -9 ${-26 * s} 2Z M${26 * s} 2 C${30 * s} -10 ${44 * s} -8 ${48 * s} 4Z" fill="#9C6B43"/></g>`;

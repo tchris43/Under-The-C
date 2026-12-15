@@ -30,6 +30,7 @@ const FILES = [
   'kit/notes.js',
   'kit/offline.js',
   'kit/plays.js',
+  'kit/rewards.js',
   'kit/settings.js',
   'kit/setup.js',
   'kit/sound.js',
@@ -53,6 +54,10 @@ const FILES = [
   'parents/main.js',
   'parents/style.css',
   'parents/shot.png',
+  'my-stars/',
+  'my-stars/index.html',
+  'my-stars/main.js',
+  'my-stars/style.css',
 ];
 
 self.addEventListener('install', event => {

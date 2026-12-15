@@ -1,0 +1,92 @@
+/* My Stars: the star balance in the header, this week's progress, and the Christmas shop. */
+.stars-page { min-height: 100vh; min-height: 100dvh;
+  background: linear-gradient(180deg, color-mix(in srgb, #3E9A3A 10%, var(--paper)), var(--paper) 40%) }
+.stars-page .app { gap: 12px; padding-bottom: 16px }
+
+.balance { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 16px 6px 10px; border: 3px solid var(--line);
+  border-radius: 999px; background: var(--surface); box-shadow: 0 4px 0 var(--line); font-weight: 800; font-size: 17px }
+.balance .star { width: 34px; height: 34px }
+.balance strong { font: 800 28px/1 var(--font-display); font-variant-numeric: tabular-nums }
+
+.card { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; box-shadow: 0 5px 0 var(--line); padding: 14px 16px }
+.card h2 { margin: 0; font: 800 24px/1.1 var(--font-display) }
+.card h3 { margin: 12px 0 4px; font: 800 15px/1 var(--font-body); text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft) }
+
+.board { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) }
+.board > * { min-width: 0 }
+/* Upright and on a phone the shop comes first, then the snowy world, then this week */
+.shop { order: 1 } .scenery { order: 2 } .week { order: 3 }
+@media (min-width: 900px) and (orientation: landscape) { .board { grid-template-columns: 290px 1fr; align-items: start } }
+
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px }
+.fact { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 14px;
+  background: color-mix(in srgb, #FFD65C 22%, var(--surface)) }
+.fact strong { font: 800 30px/1 var(--font-display); font-variant-numeric: tabular-nums }
+.fact span { font-weight: 700; font-size: 13px; color: var(--ink-soft) }
+.met { display: flex; flex-wrap: wrap; gap: 4px; min-height: 48px; align-items: center }
+.met svg { width: 46px; height: 46px; overflow: visible }
+.met .none, .last, .private { margin: 0; font-weight: 700; font-size: 14px; color: var(--ink-soft) }
+.last { margin-top: 8px }
+.private { margin-top: 6px; font-size: 12px; opacity: .8 }
+
+.shop-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.shop .say { margin: 6px 0 10px; font-weight: 800; font-size: 17px; min-height: 1.4em }
+.items { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)) }
+.item { min-width: 0 }
+.item { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px; padding: 6px 4px 8px;
+  border: 3px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--c, #3E9A3A) 14%, var(--surface)); color: var(--ink);
+  box-shadow: 0 4px 0 var(--line); cursor: pointer; touch-action: manipulation; font: inherit; min-height: 44px }
+.item:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line) }
+.item .pic { width: 100%; max-width: 88px; aspect-ratio: 1; overflow: visible }
+.item:not(.own) .pic { filter: saturate(.7) }
+.item .tag { display: inline-flex; align-items: center; gap: 3px; font: 800 15px/1 var(--font-body); padding: 4px 8px; border-radius: 999px;
+  background: var(--surface); border: 2px solid var(--line); white-space: nowrap }
+.item .tag svg { width: 18px; height: 18px }
+.item.own { background: color-mix(in srgb, #E23B3B 14%, var(--surface)) }
+.item.own .tag { background: #3E9A3A; color: #fff }
+.scenery .item { width: 100% }
+.item.backdrop { padding: 0; overflow: hidden; min-height: 170px; justify-content: flex-end; --c: #4C8FE0 }
+.item.backdrop .scene { position: absolute; inset: 0; width: 100%; height: 100% }
+.item.backdrop .tag { position: relative; margin: 8px; font-size: 17px; padding: 6px 12px }
+.item.backdrop:not(.own) .scene { filter: saturate(.55) brightness(.92) }
+
+.hop { transform-box: fill-box; transform-origin: 50% 100% }
+.hop.go { animation: hop .5s cubic-bezier(.3,1.6,.5,1) }
+.item.got { animation: got .7s cubic-bezier(.3,1.6,.5,1) }
+.item.no { animation: shake .35s }
+@keyframes hop { 40% { transform: translateY(-14%) } }
+@keyframes got { 0% { transform: scale(.85) } 60% { transform: scale(1.08) } 100% { transform: scale(1) } }
+@keyframes shake { 25% { transform: translateX(-6px) } 75% { transform: translateX(6px) } }
+@media (prefers-reduced-motion: reduce) { .hop.go, .item.got, .item.no { animation: none } }
+
+/* iPad on its side: everything on one screen */
+@media (min-width: 900px) and (orientation: landscape) {
+  .items { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  .item .pic { max-width: 76px }
+  .shop, .scenery, .week { order: 0 }
+  .board { grid-template-rows: auto 1fr }
+  .week { grid-column: 1; grid-row: 1 }
+  .scenery { grid-column: 1; grid-row: 2; align-self: stretch; display: flex }
+  .shop { grid-column: 2; grid-row: 1 / 3 }
+  .item.backdrop { min-height: 150px }
+}
+/* iPad upright: friends in five columns, bigger */
+@media (min-width: 700px) and (orientation: portrait) {
+  .items { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .shop { grid-column: 1 / -1 }
+  .scenery { display: flex }
+  .item.backdrop { min-height: 200px }
+}
+@media (max-width: 560px) {
+  .balance { padding: 4px 12px 4px 8px; font-size: 14px }
+  .balance strong { font-size: 22px }
+  .items { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px }
+  .card { padding: 12px 10px }
+  .shop-head .seg button { padding: 0 10px }
+  .fact strong { font-size: 24px }
+  .item { border-radius: 14px; padding: 4px 2px 6px }
+  .item .tag { font-size: 12px; padding: 3px 5px; gap: 1px }
+  .item .tag svg { width: 13px; height: 13px }
+  .item .tag .gift { display: none }
+}
