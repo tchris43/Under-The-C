@@ -1,45 +1,55 @@
 // @ts-check
 /**
- * NOTE MAZE (test page, not linked from home): the first quest of the story map.
- * A path of notes is written across the staff. The kid reads the glowing note and plays it; that note's own friend
- * hops onto it (a friend only ever sits on its own line or space) and a dotted trail marks the step or skip.
- * Three paths make the quest: 1) the friends show the way, 2) on your own, 3) beat your time.
- * Answer on the screen piano (thumb on middle C, fingers 1 to 5) or on a real piano through the microphone.
+ * NOTE MAZE (test page, not linked from home): a real maze, seen from above, in the friends' garden.
+ * Charlie Cat stands at a fork. Every way out has a sign with one note on a little staff. The kid reads the signs,
+ * picks a way and plays that note (screen piano or real piano); Charlie walks that way to the next fork.
+ * Dead ends hide stars, the way home is somewhere, and the notes on the signs are dealt again at every fork, so the
+ * route can't be learned by heart: only reading works.
  */
-import { NOTES, yOf, intervalKind } from '../kit/notes.js';
+import { NOTES } from '../kit/notes.js';
 import { charSVG } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
-import { noteMarkup, burst } from '../kit/staff.js';
-import { worldMarkup } from '../kit/world.js';
-import { nextNote } from '../kit/logic.js';
-import { $, hasKeyboard, memory, randomFromLink, replay } from '../kit/ui.js';
+import { burst } from '../kit/staff.js';
+import { shuffle } from '../kit/logic.js';
+import { $, hasKeyboard, randomFromLink, replay } from '../kit/ui.js';
 import { listen } from '../kit/listen.js';
 import { enableOffline } from '../kit/offline.js';
 
-/** Charlie (middle C), Donna (D), Ellie (E): the first three notes under the right hand. */
+/** Charlie (middle C), Donna (D), Ellie (E): the notes on the signs. */
 const POOL = [7, 8, 9];
 /** The screen piano: middle C to G, one key per finger of the right hand. */
 const KEYS = [7, 8, 9, 10, 11];
-/** A phone held upright gets a shorter path, so the notes stay big enough to read. */
-const compact = () => innerWidth < 600;
-let STEPS = 6, W = 800;
-const PATHS = [
-  { tag: 'The friends show the way' },
-  { tag: 'On your own' },
-  { tag: 'Beat your time' },
-];
-const X0 = 170, DX = 116;
-const xAt = (/** @type {number} */ k) => X0 + k * DX;
 const LETTER_TO_MIDI = { C: 60, D: 62, E: 64, F: 65, G: 67 };
+const INK = '#2A2238';
 const rand = randomFromLink();
 
+/* ---------- The maze: forks (nodes) joined by paths ---------- */
+const P = (/** @type {number} */ c, /** @type {number} */ r) => ({ x: 70 + c * 120, y: 60 + r * 120 });
+const NODES = [P(0, 3), P(0, 1), P(2, 3), P(0, 0), P(2, 1), P(4, 3), P(4, 1), P(4, 0), P(5, 0), P(5, 2)];
+const START = 0, HOME = 8;
+/** [from, to, corner?]: paths run straight, or turn once at the corner. */
+const EDGES = /** @type {[number, number, {x:number,y:number}?][]} */ ([
+  [0, 1], [0, 2], [1, 3], [1, 4], [2, 5], [2, 4], [4, 6], [6, 7], [7, 8], [6, 9, P(5, 1)],
+]);
+/** Stars hidden at the end of the dead ends. */
+const STARS = [3, 5, 9];
+
+/** The ways out of a fork: [next fork, points walked]. */
+function exits(/** @type {number} */ n) {
+  /** @type {{ to: number, pts: {x:number,y:number}[] }[]} */
+  const out = [];
+  for (const [a, b, c] of EDGES) {
+    if (a === n) out.push({ to: b, pts: c ? [NODES[a], c, NODES[b]] : [NODES[a], NODES[b]] });
+    if (b === n) out.push({ to: a, pts: c ? [NODES[b], c, NODES[a]] : [NODES[b], NODES[a]] });
+  }
+  return out;
+}
+
 const state = {
-  path: 0, k: 0, misses: 0, locked: true, startedAt: 0,
-  /** @type {number[]} */ notes: [],
-  /** @type {number[]} */ times: [],
+  at: START, misses: 0, locked: true, found: /** @type {Set<number>} */ (new Set()),
+  /** @type {{ to: number, pts: {x:number,y:number}[], note: number }[]} */ signs: [],
   mic: /** @type {null | (() => void)} */ (null),
 };
-
 /** @type {number[]} */
 let timers = [];
 const later = (/** @type {() => void} */ fn, /** @type {number} */ ms) => { timers.push(window.setTimeout(fn, ms)); };
@@ -47,118 +57,107 @@ const say = (/** @type {string} */ text) => { $('#ask').textContent = text; };
 const stage = $('#stage');
 
 /* ---------- Drawing ---------- */
-const TREBLE = [2, 4, 6, 8, 10];
-const LEFT = 24;
-function sceneMarkup() {
-  const RIGHT = W - 24;
-  const world = worldMarkup({ W, H: 430, X: () => undefined, s: .8, bleed: 1200, skyY: 40, homes: false });
-  return `<g aria-hidden="true">${world}</g>
-    <g stroke="var(--sheet-ink)" stroke-width="2.4" stroke-linecap="round">${TREBLE.map(s => `<line x1="${LEFT}" x2="${RIGHT}" y1="${yOf(s)}" y2="${yOf(s)}"/>`).join('')}
-      <line x1="${LEFT}" x2="${LEFT}" y1="120" y2="280" stroke-width="3"/><line x1="${RIGHT}" x2="${RIGHT}" y1="120" y2="280" stroke-width="3"/></g>
-    <g fill="none" stroke="var(--sheet-ink)" stroke-linecap="round" stroke-linejoin="round" transform="translate(${LEFT + 10} 0)">
-      <path d="M47 262 C28 263 25 236 45 230 C66 224 76 250 57 268 C38 286 14 262 20 232 C25 204 60 186 62 150 C64 118 45 110 42 132 C38 162 50 240 55 300 C57 322 42 332 33 320" stroke-width="6"/>
-      <circle cx="36" cy="316" r="7" fill="var(--sheet-ink)" stroke="none"/></g>
-    <g id="obstG"></g><g id="trailG"></g><g id="noteG"></g><g id="hintG"></g><g id="friendG"></g><g id="fx"></g>`;
+function mazeMarkup() {
+  const path = (/** @type {[number, number, {x:number,y:number}?]} */ [a, b, c]) =>
+    `M${NODES[a].x} ${NODES[a].y}${c ? ` L${c.x} ${c.y}` : ''} L${NODES[b].x} ${NODES[b].y}`;
+  const all = EDGES.map(path).join(' ');
+  // Hedges: little round bushes over the grass; the sandy paths are drawn on top of them
+  let bushes = '';
+  for (let r = 0; r < 11; r++) for (let c = 0; c < 16; c++) {
+    const x = 10 + c * 50 + (r % 2) * 25, y = 12 + r * 50;
+    bushes += `<circle cx="${x}" cy="${y}" r="${17 + ((r * 7 + c * 3) % 3) * 2}"/>`;
+  }
+  const home = NODES[HOME];
+  return `<rect x="-200" y="-200" width="1020" height="820" fill="var(--grass)"/>
+    <g fill="#8CCB6A" stroke="#5FA347" stroke-width="2">${bushes}</g>
+    <path d="${all}" fill="none" stroke="#5FA347" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${all}" fill="none" stroke="var(--sand)" stroke-width="50" stroke-linecap="round" stroke-linejoin="round"/>
+    <g id="walkedG"></g>
+    <g transform="translate(${home.x} ${home.y})">${houseMarkup()}</g>
+    <g id="starG">${STARS.map(n => `<g id="star${n}" transform="translate(${NODES[n].x} ${NODES[n].y})">${starMarkup()}</g>`).join('')}</g>
+    <g id="signG"></g><g id="walker"></g><g id="fx"></g>`;
 }
 
-/** Little obstacles that block the trail between notes; playing the next note right clears one away.
- *  Each sits where the trail will pass, drawn in colour and never as an oval, so it can't be mistaken for a note. */
-const INK = '#2A2238';
-const OBSTACLES = [
-  `<path d="M-17 9 Q-20 -5 -7 -12 Q7 -17 15 -5 Q21 6 13 10Z" fill="#A99E90" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/><path d="M-3 -9 L1 -2 L-2 4" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>`,
-  `<g fill="#4F9A47" stroke="${INK}" stroke-width="2.4"><circle cx="-8" cy="2" r="9"/><circle cx="8" cy="2" r="9"/><circle cx="0" cy="-7" r="9"/></g><g fill="#E84B3C"><circle cx="-6" cy="-6" r="2.4"/><circle cx="6" cy="0" r="2.4"/><circle cx="-2" cy="5" r="2.4"/></g>`,
-  `<rect x="-19" y="-7" width="38" height="14" rx="7" fill="#A0673A" stroke="${INK}" stroke-width="2.6"/><ellipse cx="15" cy="0" rx="4" ry="7" fill="#D9A06A" stroke="${INK}" stroke-width="2.2"/>`,
-];
-const obstacleY = (/** @type {number} */ k) => Math.min(yOf(NOTES[state.notes[k - 1]].step), yOf(NOTES[state.notes[k]].step)) - 62;
+const houseMarkup = () => `<g transform="translate(0 -4)"><rect x="-22" y="-8" width="44" height="32" rx="3" fill="#FFE7C2" stroke="${INK}" stroke-width="2.6"/>
+  <path d="M-30 -6 L0 -32 L30 -6Z" fill="#E84B3C" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+  <rect x="-7" y="6" width="14" height="18" rx="3" fill="#8B5A34" stroke="${INK}" stroke-width="2.2"/>
+  <circle cx="13" cy="4" r="5" fill="#A9DBF5" stroke="${INK}" stroke-width="2"/></g>`;
+const starMarkup = () => `<path class="treat" d="M0 -16 L4.7 -5 L16 -5 L7 2.4 L10.4 14 L0 7 L-10.4 14 L-7 2.4 L-16 -5 L-4.7 -5Z" fill="#FFD65C" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>`;
 
-function drawPath() {
-  $('#obstG').innerHTML = state.notes.slice(1).map((_, j) => {
-    const k = j + 1;
-    return `<g transform="translate(${(xAt(k - 1) + xAt(k)) / 2} ${obstacleY(k)})"><g class="obst" id="o${k}">${OBSTACLES[k % OBSTACLES.length]}</g></g>`;
+/**
+ * A sign: one note on a little treble staff (five lines, middle C on its ledger line), like the big staff in the games.
+ * @param {number} i  note index  @param {boolean} hint  show the friend who lives there, faintly, beside the note
+ */
+function signMarkup(i, hint) {
+  const n = NOTES[i], gap = 9, bottom = 10;               // bottom staff line (E) at y=10, lines 9 apart
+  const y = bottom - (n.step - 2) * gap / 2;              // E (step 2) sits on the bottom line
+  const lines = [0, 1, 2, 3, 4].map(k => `<line x1="-30" x2="30" y1="${bottom - k * gap}" y2="${bottom - k * gap}"/>`).join('');
+  const ledger = n.step === 0 ? `<line x1="-12" x2="12" y1="${y}" y2="${y}" stroke-width="2.2"/>` : '';
+  return `<rect x="-38" y="-38" width="76" height="66" rx="12" fill="#FFFDF6" stroke="${INK}" stroke-width="2.6"/>
+    <g stroke="${INK}" stroke-width="1.6" stroke-linecap="round">${lines}${ledger}
+      <line x1="6.6" y1="${y - 2}" x2="6.6" y2="${y - 30}" stroke-width="2.2"/></g>
+    <ellipse cx="0" cy="${y}" rx="7.6" ry="5.4" fill="${INK}" transform="rotate(-22 0 ${y})"/>
+    ${hint ? `<g transform="translate(22 ${y}) scale(.22)" opacity=".55">${charSVG(n.id)}</g>` : ''}`;
+}
+
+/** Signs a little way along each way out of the fork Charlie stands at. */
+function drawSigns() {
+  const hint = state.misses >= 2;
+  $('#signG').innerHTML = state.signs.map((s, k) => {
+    const a = s.pts[0], b = s.pts[1], len = Math.hypot(b.x - a.x, b.y - a.y);
+    const d = 68, x = a.x + (b.x - a.x) / len * d, y = a.y + (b.y - a.y) / len * d;
+    return `<g transform="translate(${x} ${y})"><g class="sign" id="sign${k}" data-note="${s.note}" data-to="${s.to}">${signMarkup(s.note, hint)}</g></g>`;
   }).join('');
-  $('#noteG').innerHTML = state.notes.map((i, k) => noteMarkup(NOTES[i].step, xAt(k), `n${k}`)).join('');
-  $('#trailG').innerHTML = ''; $('#friendG').innerHTML = ''; $('#hintG').innerHTML = '';
-  $('#paths').innerHTML = PATHS.map((p, k) => `<span class="path-dot${k < state.path ? ' done' : k === state.path ? ' now' : ''}">${k + 1}</span>`).join('');
 }
 
-/** A faint friend between this note and the next, on the note's own line or space: a hint that never covers the note. */
-function showHint() {
-  const n = NOTES[state.notes[state.k]];
-  const x = state.k < STEPS - 1 ? xAt(state.k) + DX / 2 : xAt(state.k) - DX / 2;   // the last note's hint goes on its left
-  $('#hintG').innerHTML = `<g transform="translate(${x} ${yOf(n.step)}) scale(.55)" opacity=".5">${charSVG(n.id)}</g>`;
+function placeWalker(/** @type {{x:number,y:number}} */ p) {
+  $('#walker').setAttribute('transform', `translate(${p.x} ${p.y})`);
 }
 
-function markCurrent() {
-  document.querySelectorAll('#noteG .note').forEach((el, k) => {
-    el.classList.toggle('now', k === state.k);
-    el.classList.toggle('later', k > state.k);
-  });
-  const n = NOTES[state.notes[state.k]], x = xAt(state.k), y = yOf(n.step);
-  const old = document.getElementById('ring'); if (old) old.remove();
-  $('#noteG').insertAdjacentHTML('afterbegin', `<circle id="ring" class="cur-ring" cx="${x}" cy="${y}" r="36"/>`);
-  $('#hintG').innerHTML = '';
-  if (state.path === 0) showHint();
-  stage.dataset.target = String(state.notes[state.k]);
+/* ---------- Playing ---------- */
+function arrive(/** @type {number} */ n) {
+  state.at = n; state.misses = 0;
+  if (STARS.includes(n) && !state.found.has(n)) {
+    state.found.add(n);
+    document.getElementById(`star${n}`)?.remove();
+    burst(document.getElementById('fx'), NODES[n].x, NODES[n].y, '#FFD65C');
+    Sound.cheer();
+    drawTreats();
+  }
+  if (n === HOME) { finish(); return; }
+  const outs = exits(n), notes = shuffle(POOL, rand);
+  state.signs = outs.map((o, k) => ({ ...o, note: notes[k] }));
+  drawSigns();
+  say(outs.length === 1 ? (STARS.includes(n) ? 'A star! Now play the note to go back.' : 'Dead end! Play the note to go back.') : 'Which way? Play the note on a sign.');
   stage.dataset.phase = 'ask';
-}
-
-/* ---------- The quest ---------- */
-function newQuest() {
-  timers.forEach(clearTimeout); timers = [];
-  state.path = 0; state.times = [];
-  $('#finish').hidden = true;
-  STEPS = compact() ? 4 : 6; W = compact() ? 590 : 800;
-  stage.dataset.compact = compact() ? 'yes' : '';
-  $('#staff').setAttribute('viewBox', `0 90 ${W} 340`);
-  $('#staff').innerHTML = sceneMarkup();
-  startPath();
-}
-
-function startPath() {
-  state.k = 0; state.misses = 0;
-  let last = -1;
-  state.notes = Array.from({ length: STEPS }, () => (last = nextNote(POOL, last, rand)));
-  $('#tagline').textContent = `Path ${state.path + 1} of 3 · ${PATHS[state.path].tag}`;
-  stage.dataset.path = String(state.path + 1);
-  drawPath();
-  markCurrent();
-  say(state.path === 2 ? 'Go! Play each note as fast as you can.' : 'Play the glowing note!');
+  stage.dataset.at = String(n);
   state.locked = false;
-  state.startedAt = performance.now();
 }
 
 /** @param {number} midi  the key played, on screen or on the real piano */
 function play(midi) {
   if (state.locked) return;
-  const i = state.notes[state.k], n = NOTES[i];
   // On a real piano any octave counts for now: the iPad mic can mistake an octave, and kids often pick another C.
-  const right = state.mic ? midi % 12 === n.midi % 12 : midi === n.midi;
-  if (right) step(n); else miss(midi);
+  const same = (/** @type {number} */ i) => (state.mic ? midi % 12 === NOTES[i].midi % 12 : midi === NOTES[i].midi);
+  const k = state.signs.findIndex(s => same(s.note));
+  if (k < 0) { miss(midi); return; }
+  const s = state.signs[k];
+  if (!state.mic) Sound.play(NOTES[s.note].midi);   // a real piano makes its own sound
+  lightKey(NOTES[s.note].midi, 'ok');
+  replay($(`#sign${k}`), 'chosen');
+  walk(s);
 }
 
-/** @param {typeof NOTES[number]} n */
-function step(n) {
-  const k = state.k, x = xAt(k), y = yOf(n.step);
-  if (!state.mic) Sound.play(n.midi);   // a real piano makes its own sound
-  document.getElementById('ring')?.remove();
-  $(`#n${k}`).classList.add('gone');
-  $('#hintG').innerHTML = '';
-  $('#friendG').insertAdjacentHTML('beforeend', `<g transform="translate(${x} ${y}) scale(.9)"><g class="pop">${charSVG(n.id)}</g></g>`);
-  burst(document.getElementById('fx'), x, y, n.color);
-  if (k > 0) { $(`#o${k}`).classList.add('cleared'); trail(state.notes[k - 1], state.notes[k], k); }
-  lightKey(n.midi, 'ok');
-  state.k++; state.misses = 0;
-  if (state.k < STEPS) { markCurrent(); return; }
-  endPath();
-}
-
-/** The dotted trail from the last note to this one, labelled step or skip, so kids see the shape. */
-function trail(/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ k) {
-  const x1 = xAt(k - 1), x2 = xAt(k), y1 = yOf(NOTES[a].step), y2 = yOf(NOTES[b].step);
-  const top = Math.min(y1, y2) - 62, kind = intervalKind(a, b);
-  const word = kind === 'step' ? 'step' : kind === 'skip' ? 'skip' : '';
-  $('#trailG').insertAdjacentHTML('beforeend', `<path class="arc trail" d="M${x1 + 26} ${y1 - 30} Q${(x1 + x2) / 2} ${top} ${x2 - 26} ${y2 - 30}"/>
-    ${word ? `<text class="trail-word" x="${(x1 + x2) / 2}" y="${top + 14}">${word}</text>` : ''}`);
+/** Charlie walks the path, corner by corner, leaving footprints. */
+function walk(/** @type {{ to: number, pts: {x:number,y:number}[] }} */ s) {
+  state.locked = true;
+  stage.dataset.phase = 'walk';
+  later(() => {
+    $('#signG').innerHTML = '';
+    $('#walkedG').insertAdjacentHTML('beforeend', `<path class="walked" d="M${s.pts.map(p => `${p.x} ${p.y}`).join(' L')}"/>`);
+    s.pts.slice(1).forEach((p, k) => later(() => placeWalker(p), k * 420));
+    later(() => arrive(s.to), (s.pts.length - 1) * 420 + 80);
+  }, 250);
 }
 
 /** @param {number} midi */
@@ -166,35 +165,36 @@ function miss(midi) {
   state.misses++;
   if (!state.mic) Sound.buzz();
   lightKey(midi, 'no');
-  const note = document.getElementById(`n${state.k}`);
-  if (note) replay(note, 'wiggle');
-  const n = NOTES[state.notes[state.k]];
-  if (state.misses >= 2) { showHint(); say(`That's ${n.name}'s home. Find the ${n.letter}!`); }
-  else say('Almost! Look again.');
+  document.querySelectorAll('.sign').forEach(el => replay(el, 'wiggle'));
+  if (state.misses === 2) { drawSigns(); say('The friends came to help. Whose note is on each sign?'); }
+  else if (state.misses < 2) say('No sign has that note. Look again!');
 }
 
-function endPath() {
-  state.locked = true;
-  const secs = (performance.now() - state.startedAt) / 1000;
-  state.times.push(secs);
-  stage.dataset.phase = 'done';
-  if (state.path < 2) {
-    say(state.path === 0 ? 'Path 1 done! Now on your own.' : 'Path 2 done! Now beat your time.');
-    later(() => { state.path++; startPath(); }, 1600);
-    return;
-  }
-  Sound.cheer();
-  later(finish, 900);
+function drawTreats() {
+  $('#treats').innerHTML = STARS.map(n => `<svg viewBox="-18 -18 36 36" class="${state.found.has(n) ? 'got' : ''}" aria-hidden="true">${starMarkup()}</svg>`).join('')
+    + `<span>${state.found.size} of ${STARS.length} stars</span>`;
 }
 
 function finish() {
-  const t = state.times[2], best = Number(memory.get('maze-best', '0')) || 0;
-  const newBest = !best || t < best;
-  if (newBest) memory.set('maze-best', t.toFixed(1));
-  $('#finishRow').innerHTML = POOL.map((i, k) => `<svg viewBox="-44 -44 88 88" style="--k:${k}" aria-hidden="true">${charSVG(NOTES[i].id)}</svg>`).join('');
-  $('#finishMsg').textContent = `Last path: ${t.toFixed(1)} seconds${newBest ? ', your best yet!' : ` (best ${best.toFixed(1)})`} Now find C, D and E on a real piano.`;
-  $('#finish').hidden = false;
+  state.locked = true;
+  Sound.cheer();
   stage.dataset.phase = 'finished';
+  later(() => {
+    $('#finishRow').innerHTML = POOL.map((i, k) => `<svg viewBox="-44 -44 88 88" style="--k:${k}" aria-hidden="true">${charSVG(NOTES[i].id)}</svg>`).join('');
+    $('#finishMsg').textContent = `You found ${state.found.size} of ${STARS.length} stars. Now find C, D and E on a real piano!`;
+    $('#finish').hidden = false;
+  }, 700);
+}
+
+function newGame() {
+  timers.forEach(clearTimeout); timers = [];
+  state.found = new Set();
+  $('#finish').hidden = true;
+  $('#staff').innerHTML = mazeMarkup();
+  $('#walker').innerHTML = `<g class="charlie" transform="scale(.62)">${charSVG('charlie')}</g>`;
+  placeWalker(NODES[START]);
+  drawTreats();
+  arrive(START);
 }
 
 /* ---------- Screen piano ---------- */
@@ -217,8 +217,8 @@ piano.addEventListener('pointerdown', e => {
   if (!key) return;
   e.preventDefault();
   const midi = Number(key.dataset.midi);
-  if (key.classList.contains('bk')) { Sound.play(midi); return; }   // not in this quest: just its sound
-  if (state.locked) Sound.play(midi); else play(midi);
+  if (key.classList.contains('bk') || state.locked) { Sound.play(midi); return; }   // black keys: just their sound
+  play(midi);
 });
 
 document.addEventListener('keydown', e => {
@@ -243,7 +243,7 @@ $('#micBtn').addEventListener('click', async () => {
     $('#micLabel').textContent = 'Listening';
     $('#heard').hidden = false; $('#micNote').hidden = false;
     $('#heard').textContent = 'Listening…';
-    say('Play the glowing note on your piano!');
+    say('Pick a sign and play its note on your piano!');
   } catch {
     state.mic = null;
     $('#micLabel').textContent = 'Real piano';
@@ -258,8 +258,7 @@ function stopMic() {
 }
 if (!navigator.mediaDevices?.getUserMedia) $('#micBtn').hidden = true;
 
-$('#againBtn').addEventListener('click', newQuest);
+$('#againBtn').addEventListener('click', newGame);
 if (hasKeyboard()) document.body.classList.add('kb');
-newQuest();
+newGame();
 enableOffline();
-

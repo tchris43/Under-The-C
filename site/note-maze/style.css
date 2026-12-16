@@ -5,25 +5,25 @@
 .mic.btn svg { width: 22px; height: 22px }
 .mic.btn[aria-pressed="true"] { background: #E9F7EC; border-color: #2E7D32; color: #1D5A22; box-shadow: 0 4px 0 #2E7D32 }
 
-/* The three paths of the quest */
-.paths { display: flex; justify-content: center; align-items: center; gap: 0 }
-.path-dot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; border: 3px solid var(--line);
-  background: var(--slot); color: var(--ink-soft); font: 800 18px/1 var(--font-display) }
-.path-dot + .path-dot { margin-left: 34px; position: relative }
-.path-dot + .path-dot::before { content: ""; position: absolute; right: 100%; top: 50%; width: 34px; border-top: 4px dotted var(--ink-soft); margin-right: 3px }
-.path-dot.now { background: var(--accent); color: var(--on-accent) }
-.path-dot.done { background: var(--good); color: #fff }
+/* Stars found in the maze */
+.treats { display: flex; justify-content: center; align-items: center; gap: 6px; font: 800 17px/1 var(--font-display); color: var(--ink-soft) }
+.treats svg { width: 30px; height: 30px; opacity: .25; filter: grayscale(1) }
+.treats svg.got { opacity: 1; filter: none; animation: cheer .5s cubic-bezier(.3,1.6,.5,1) }
+.treats span { margin-left: 6px }
 
-/* The path on the staff */
-.note.gone { opacity: 0 }
-.obst { transform-box: fill-box; transform-origin: 50% 50% }
-.obst.cleared { animation: clear .45s ease-in forwards }
-@keyframes clear { 30% { transform: translateY(-8px) scale(1.15) } 100% { transform: translateY(-26px) scale(0) rotate(50deg); opacity: 0 } }
-.note.wiggle { transform-box: fill-box; transform-origin: 50% 50%; animation: shake .35s }
-.trail { fill: none; stroke: var(--sheet-ink); stroke-width: 3.5; stroke-dasharray: 2 9; stroke-linecap: round; animation: none; opacity: .75 }
-.trail-word { font: 800 17px/1 var(--font-display); fill: var(--sheet-ink); text-anchor: middle; paint-order: stroke; stroke: var(--note-halo); stroke-width: 4px }
+/* The maze */
+.stage > .sheet:has(> .staff) { background: var(--grass) }
+.ask { background: rgba(255,253,246,.92); border: 3px solid var(--line); border-radius: 14px; padding: 8px 12px; right: auto; max-width: calc(100% - 180px) }
+#walker { transition: transform .4s ease-in-out }
+#walker .charlie { animation: bob 1.4s ease-in-out infinite }
+.walked { fill: none; stroke: #C9A866; stroke-width: 5; stroke-dasharray: 1 12; stroke-linecap: round }
+.sign { transform-box: fill-box; transform-origin: 50% 50% }
+.sign.wiggle { animation: shake .35s }
+.sign.chosen { animation: cheer .4s cubic-bezier(.3,1.6,.5,1) }
 .heard { position: absolute; right: 14px; top: 12px; padding: 8px 12px; border-radius: 14px; border: 3px solid var(--line); background: #fff;
   color: #27213D; font: 800 17px/1 var(--font-display) }
+@keyframes bob { 0%, 100% { transform: scale(.62) translateY(0) } 50% { transform: scale(.62) translateY(-4px) } }
+@media (prefers-reduced-motion: reduce) { #walker .charlie { animation: none } #walker { transition: none } }
 
 /* The screen piano: middle C to G, finger numbers like a typing home row */
 .answer-area { flex: none }
@@ -54,6 +54,5 @@
   .top .brand h1 { font-size: 24px }
   .top .btn.home { padding: 0 10px; font-size: 0; gap: 0 }
   .top .btn.home svg { width: 22px; height: 22px }
-  .path-dot + .path-dot { margin-left: 22px }
-  .path-dot + .path-dot::before { width: 22px }
+  .ask { max-width: calc(100% - 110px); font-size: 16px }
 }
