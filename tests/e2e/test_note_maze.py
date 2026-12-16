@@ -1,7 +1,7 @@
 """Note Maze test page (specs/note-maze.md)."""
 from helpers import clean, fast_timers, skip
 
-MIDI = {7: 60, 8: 62, 9: 64}
+MIDI = {7: 60, 8: 62, 9: 64, 10: 65, 11: 67, 12: 69, 13: 71, 14: 72}
 
 
 def at_fork(page):
@@ -10,47 +10,64 @@ def at_fork(page):
 
 
 def sign_notes(page):
-    return [int(n) for n in page.eval_on_selector_all(".sign", "els => els.map(e => e.dataset.note)")]
+    return [int(n) for n in page.eval_on_selector_all(".mnote.sign", "els => els.map(e => e.dataset.note)")]
 
 
-def test_every_way_out_has_a_sign_with_a_different_note_from_c_d_e(page, base_url):
-    page.goto(base_url + "note-maze/?seed=5")
-    at_fork(page)
-    notes = sign_notes(page)
-    assert len(notes) == 2                       # the start has two ways out
-    assert len(set(notes)) == len(notes)
-    assert set(notes) <= {7, 8, 9}
-    clean(page)
+def go(page, to):
+    note = int(page.get_attribute(f'.mnote.sign[data-to="{to}"]', "data-note"))
+    page.click(f'.pk[data-midi="{MIDI[note]}"]')
 
 
-def test_playing_a_signs_note_walks_charlie_to_the_next_fork(page, base_url):
+def test_the_glowing_notes_are_the_ways_out_and_all_different(page, base_url):
     fast_timers(page)
-    page.goto(base_url + "note-maze/?seed=5")
-    start = at_fork(page)
-    page.click(f'.pk[data-midi="{MIDI[sign_notes(page)[0]]}"]')
-    skip(page, 2000)
-    assert at_fork(page) != start
-    assert page.locator(".walked").count() == 1
+    page.goto(base_url + "note-maze/")
+    assert at_fork(page) == 0
+    assert len(sign_notes(page)) == 1             # the start has one way on
+    go(page, 1)
+    skip(page, 1000)
+    assert at_fork(page) == 1
+    notes = sign_notes(page)
+    assert len(notes) == 3 and len(set(notes)) == 3
+    assert set(notes) <= set(range(7, 15))
     clean(page)
 
 
-def test_a_note_on_no_sign_wiggles_and_two_misses_bring_the_friends_to_help(page, base_url):
-    page.goto(base_url + "note-maze/?seed=5")
+def test_every_fork_sits_on_its_own_column_so_no_two_notes_look_like_a_chord(page, base_url):
+    page.goto(base_url + "note-maze/")
+    xs = page.eval_on_selector_all(".mnote ellipse", "els => els.map(e => e.getAttribute('cx'))")
+    assert len(xs) == len(set(xs))
+
+
+def test_playing_a_glowing_note_walks_there_and_its_friend_stands_on_it(page, base_url):
+    fast_timers(page)
+    page.goto(base_url + "note-maze/")
     at_fork(page)
-    page.click('.pk[data-midi="67"]')            # G is never on a sign
+    go(page, 1)
+    skip(page, 1000)
+    assert at_fork(page) == 1
+    assert page.locator(".walked").count() == 1
+    assert page.locator("#m1.here").count() == 1
+    clean(page)
+
+
+def test_a_note_that_is_no_way_out_wiggles_and_two_misses_bring_the_friends_to_help(page, base_url):
+    page.goto(base_url + "note-maze/")
+    at_fork(page)
+    page.click('.pk[data-midi="67"]')            # G is not a way out of the start
     assert "Look again" in page.inner_text("#ask")
     page.click('.pk[data-midi="67"]')
     assert "friends came to help" in page.inner_text("#ask")
+    assert page.locator(".hint").count() == 1
 
 
 def test_reaching_home_shows_the_finish_card_and_play_again(page, base_url):
     fast_timers(page)
-    page.goto(base_url + "note-maze/?seed=5")
-    for nxt in [1, 3, 1, 4, 6, 7, 8]:              # up, a dead end with a star, back, then the way home
+    page.goto(base_url + "note-maze/")
+    for nxt in [1, 3, 1, 2, 5, 7, 8, 9]:          # a dead end with a star, back, then the way home
         at_fork(page)
-        note = int(page.get_attribute(f'.sign[data-to="{nxt}"]', "data-note"))
-        page.click(f'.pk[data-midi="{MIDI[note]}"]')
-        skip(page, 2000)
+        go(page, nxt)
+        skip(page, 1000)
+    skip(page, 1000)
     page.wait_for_selector("#finish:not([hidden])")
     assert "1 of 3 stars" in page.inner_text("#finishMsg")
     page.click("#againBtn")
@@ -58,13 +75,13 @@ def test_reaching_home_shows_the_finish_card_and_play_again(page, base_url):
     clean(page)
 
 
-def test_laptop_letters_play_the_keys(page, base_url):
+def test_laptop_letters_walk_to_the_glowing_note_with_that_letter(page, base_url):
     fast_timers(page)
-    page.goto(base_url + "note-maze/?seed=5")
+    page.goto(base_url + "note-maze/")
     at_fork(page)
-    page.keyboard.press("cde"[sign_notes(page)[0] - 7])
-    skip(page, 2000)
-    assert page.locator(".walked").count() == 1
+    page.keyboard.press("e")
+    skip(page, 1000)
+    assert at_fork(page) == 1
 
 
 def test_real_piano_button_and_privacy_line(page, base_url):

@@ -23,7 +23,7 @@
   <header class="top">
     <div class="brand">
       <a class="btn home" href="../" aria-label="All games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
-      <div><h1>Note Maze</h1><p id="tagline">Help Charlie get home</p></div>
+      <div><h1>Note Maze</h1><p id="tagline">Walk the notes to get home</p></div>
     </div>
     <button type="button" class="btn soft mic" id="micBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel">Real piano</span></button>
   </header>
@@ -33,12 +33,12 @@
 
     <section class="stage" id="stage" data-phase="wait">
       <div class="sheet">
-        <svg class="staff" id="staff" viewBox="0 0 740 470" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A maze with a note on each way out"></svg>
-        <div class="ask" id="ask" aria-live="polite">Which way? Play the note on a sign.</div>
+        <svg class="staff" id="staff" viewBox="0 40 920 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A maze on a staff: each fork is a note"></svg>
+        <div class="ask" id="ask" aria-live="polite">Which way? Play one of the glowing notes.</div>
         <div class="heard" id="heard" hidden></div>
       </div>
       <div class="finish" id="finish" hidden>
-        <h2>Charlie is home!</h2>
+        <h2>You made it home!</h2>
         <div class="row" id="finishRow"></div>
         <p id="finishMsg"></p>
         <div class="finish-btns">
@@ -50,7 +50,7 @@
     <section class="answer-area" aria-label="Piano">
       <div class="piano" id="piano"></div>
     </section>
-    <p class="kbtip">Laptop: type <kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd>.</p>
+    <p class="kbtip">Laptop: type the letter <kbd>A</kbd>–<kbd>G</kbd>.</p>
     <p class="mic-note" id="micNote" hidden>The microphone only listens for notes on this device. Nothing is recorded or sent.</p>
   </div>
 </main>
