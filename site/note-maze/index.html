@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://under-the-c.goatcounter.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Note Maze · Note Friends</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="theme-color" content="#2F86B9">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Note Friends">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="../kit/kit.css">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body data-screen="play">
+<main class="app">
+  <header class="top">
+    <div class="brand">
+      <a class="btn home" href="../" aria-label="All games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
+      <div><h1>Note Maze</h1><p id="tagline">Path 1 of 3 · The friends show the way</p></div>
+    </div>
+    <button type="button" class="btn soft mic" id="micBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLabel">Real piano</span></button>
+  </header>
+
+  <div class="game" id="game">
+    <div class="paths" id="paths" aria-label="Paths"></div>
+
+    <section class="stage" id="stage" data-phase="wait">
+      <div class="sheet">
+        <svg class="staff" id="staff" viewBox="0 90 800 340" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A path of notes on the staff"></svg>
+        <div class="ask" id="ask" aria-live="polite">Play the glowing note!</div>
+        <div class="heard" id="heard" hidden></div>
+      </div>
+      <div class="finish" id="finish" hidden>
+        <h2>You made it!</h2>
+        <div class="row" id="finishRow"></div>
+        <p id="finishMsg"></p>
+        <div class="finish-btns">
+          <button type="button" class="btn" id="againBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>Play again</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="answer-area" aria-label="Piano">
+      <div class="piano" id="piano"></div>
+    </section>
+    <p class="kbtip">Laptop: type <kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd>.</p>
+    <p class="mic-note" id="micNote" hidden>The microphone only listens for notes on this device. Nothing is recorded or sent.</p>
+  </div>
+</main>
+</body>
+</html>
