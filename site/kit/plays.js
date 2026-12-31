@@ -30,14 +30,30 @@ export function playEvent(n, installed) {
 export const shouldSend = ({ code, host, channel, n }) =>
   code !== '' && host === PUBLIC_HOST && channel === 'stable' && n >= 1 && n <= CAP;
 
+/** @param {string} event  Send one anonymous event name; nothing else goes with it. */
+function send(event) {
+  const path = encodeURIComponent(`/${event}`);
+  fetch(`https://${COUNTER_CODE}.goatcounter.com/count?p=${path}&e=true`, {
+    mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true,
+  }).catch(() => { /* offline or blocked: this one just isn't counted */ });
+}
+
+/**
+ * Call when someone taps a locked or coming-up topic (kit/unlock.js). Counted once per topic per device, as
+ * "want-steps", "want-intervals" ..., from the public site only. @param {string} topic
+ */
+export function countWanted(topic) {
+  const seen = memory.get('wanted', '').split(',').filter(Boolean);
+  if (seen.includes(topic)) return;
+  memory.set('wanted', [...seen, topic].join(','));
+  if (shouldSend({ code: COUNTER_CODE, host: location.hostname, channel: CHANNEL, n: 1 })) send(`want-${topic}`);
+}
+
 /** Call when a kid finishes a whole game. Returns this device's finished-game count. */
 export function countFinishedGame() {
   const n = (Number(memory.get('gamesFinished', '0')) || 0) + 1;
   memory.set('gamesFinished', String(n));
   if (typeof location === 'undefined' || !shouldSend({ code: COUNTER_CODE, host: location.hostname, channel: CHANNEL, n })) return n;
-  const path = encodeURIComponent(`/${playEvent(n, isInstalled())}`);
-  fetch(`https://${COUNTER_CODE}.goatcounter.com/count?p=${path}&e=true`, {
-    mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true,
-  }).catch(() => { /* offline or blocked: this play just isn't counted */ });
+  send(playEvent(n, isInstalled()));
   return n;
 }

@@ -16,6 +16,7 @@ import { NOTES, HANDS } from './notes.js';
 import { charSVG } from './characters.js';
 import { Sound } from './sound.js';
 import { $, radioGroup, memory } from './ui.js';
+import { LOCK, PRICE } from './unlock.js';
 import { loadSettings, saveSettings, sameSettings, checkSettings, handOf } from './settings.js';
 
 /** @typedef {import('./settings.js').Settings} Settings */
@@ -31,11 +32,13 @@ const LEVEL_HINT = { 1: 'Name the friend who lives on the note', 2: 'Name two fr
 const PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>`;
 
 /**
- * @param {{ game: string, options: Option[], onPlay: (s: Settings) => void, onOpen?: () => void, onResume?: () => void }} config
+ * `onLocked` puts Level 2 behind a priced lock: only Level 1 can be played, and tapping the lock calls it.
+ * @param {{ game: string, options: Option[], onLocked?: () => void, onPlay: (s: Settings) => void, onOpen?: () => void, onResume?: () => void }} config
  * @returns {{ open: () => void, settings: Settings, setLevel: (level: 1 | 2) => void }}
  */
-export function setup({ game, options, onPlay, onOpen, onResume }) {
+export function setup({ game, options, onPlay, onOpen, onResume, onLocked }) {
   const s = loadSettings(game, memory);
+  if (onLocked) s.level = 1; // a device that saved Level 2 before the lock goes back to Level 1
   let started = false;
   /** @type {Settings} */ let before = { ...s, pool: [...s.pool] };
   const has = (/** @type {Option} */ o) => options.includes(o);
@@ -49,7 +52,9 @@ export function setup({ game, options, onPlay, onOpen, onResume }) {
       <div class="friends" id="friends" role="group" aria-label="Friends to practise">${NOTES.map((n, i) =>
         `<button type="button" class="fr${n.step === 0 ? ' midc' : ''}" data-i="${i}" style="--c:${n.color}" aria-pressed="false" aria-label="${n.name}, ${n.letter}${n.step === 0 ? ', middle C' : ''}"><svg viewBox="-44 -44 88 88" aria-hidden="true">${charSVG(n.id)}</svg>${n.letter}</button>`).join('')}</div>
     </div>
-    ${has('level') ? `<div class="field"><h3>Level</h3>${seg('levelSeg', 'Level', [['1', 'Level 1'], ['2', 'Level 2']])}<p class="hint" id="levelHint"></p></div>` : ''}
+    ${has('level') ? `<div class="field"><h3>Level</h3>${onLocked
+      ? `<div class="level-row">${seg('levelSeg', 'Level', [['1', 'Level 1']])}<button type="button" class="btn soft" id="unlockBtn">${LOCK}Unlock steps and skips, ${PRICE}</button></div>`
+      : `${seg('levelSeg', 'Level', [['1', 'Level 1'], ['2', 'Level 2']])}<p class="hint" id="levelHint"></p>`}</div>` : ''}
     ${has('mode') ? `<div class="field"><h3>How to answer</h3>${seg('modeSeg', 'How to answer', [['pad', 'Letter Pad'], ['piano', 'Piano Keys']])}</div>` : ''}
     ${has('letters') ? `<div class="field" id="lettersField"><h3>Letters on the piano keys</h3>${seg('lettersSeg', 'Letters on the keys', [['on', 'Letters on keys'], ['off', 'No letters']])}</div>` : ''}
     <div class="play-bar">
@@ -74,7 +79,7 @@ export function setup({ game, options, onPlay, onOpen, onResume }) {
     hint.classList.toggle('warn', why !== '');
     /** @type {HTMLButtonElement} */ ($('#playBtn')).disabled = why !== '';
     if (has('letters')) $('#lettersField').hidden = s.mode !== 'piano';
-    if (has('level')) $('#levelHint').textContent = LEVEL_HINT[s.level];
+    if (has('level') && !onLocked) $('#levelHint').textContent = LEVEL_HINT[s.level];
   }
 
   const markHand = radioGroup($('#handSeg'), v => {
@@ -89,6 +94,7 @@ export function setup({ game, options, onPlay, onOpen, onResume }) {
     refresh();
   });
   const markLevel = has('level') ? radioGroup($('#levelSeg'), v => { s.level = v === '2' ? 2 : 1; refresh(); }, String(s.level)) : () => {};
+  if (onLocked && has('level')) $('#unlockBtn').addEventListener('click', onLocked);
   if (has('mode')) radioGroup($('#modeSeg'), v => { s.mode = v === 'piano' ? 'piano' : 'pad'; refresh(); }, s.mode);
   if (has('letters')) radioGroup($('#lettersSeg'), v => { s.letters = v === 'on'; }, s.letters ? 'on' : 'off');
 

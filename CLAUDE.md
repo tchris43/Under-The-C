@@ -7,7 +7,8 @@ space) comes from her; the specs in `specs/` say what each game does in plain wo
 ## Hard rules (kid safety)
 - Static site only, served by GitHub Pages from `site/`. No server code, accounts, cookies, ads,
   third-party scripts, CDNs or web fonts. No network requests at runtime, with one exception:
-  `site/kit/plays.js` sends anonymous finished-game milestones (`home-play-4`, no id, no referrer) to
+  `site/kit/plays.js` sends anonymous finished-game milestones (`home-play-4`) and one tap per locked or
+  coming-up topic (`want-steps`), with no id and no referrer, to
   `under-the-c.goatcounter.com`, from the public site only. Never add identifiers or other data to it.
 - No runtime dependencies. Don't add npm packages to the site. Test tools live in `requirements-dev.txt`.
 - Every page keeps the Content-Security-Policy and referrer meta tags exactly as they are (the only outside

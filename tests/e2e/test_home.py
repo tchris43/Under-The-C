@@ -82,7 +82,7 @@ def test_home_lists_whats_coming_up_and_links_out_to_the_sign_up_form(page, base
     page.goto(base_url)
     soon = page.locator(".soon")
     assert soon.locator(".chip").inner_text().lower() == "coming up"
-    for topic in ["Intervals", "sharps and flats", "loud and soft", "allegro", "composers"]:
+    for topic in ["Intervals", "Sharps and flats", "Loud and soft", "Music words like allegro", "Famous composers"]:
         assert topic in soon.inner_text()
     link = soon.get_by_role("link", name="Get the early link")
     assert link.get_attribute("href") == FORM

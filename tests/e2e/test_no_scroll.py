@@ -34,7 +34,7 @@ def note_flash(page, base_url, mode):
 def who_lives_here(page, base_url, level):
     if level == "2":
         fast_timers(page)  # skip the pauses between the two friends and the Step / Skip question
-    page.goto(base_url + "who-lives-here/")
+    page.goto(base_url + ("beta/" if level == "2" else "") + "who-lives-here/")  # Level 2 is locked on the public copy
     page.click(f'#levelSeg button[data-v="{level}"]')
     page.click("#playBtn")
     page.wait_for_selector('#stage[data-phase="id"]')
