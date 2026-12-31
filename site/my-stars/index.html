@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://under-the-c.goatcounter.com; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>My Stars · Note Friends</title>
+<title>Friends' Shop · Note Friends</title>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
@@ -23,33 +23,37 @@
   <header class="top">
     <div class="brand">
       <a class="btn home" href="../" aria-label="All games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
-      <div><h1>My Stars</h1><p>Play to earn stars, then open Christmas presents!</p></div>
+      <div><h1>Friends' Shop</h1><p>Play games to earn stars, then spend them here!</p></div>
     </div>
     <p class="balance" id="balance" role="status"></p>
   </header>
 
   <div class="board">
-    <section class="week card" aria-labelledby="weekTitle">
-      <h2 id="weekTitle">This week</h2>
-      <p class="sum">You named <strong id="weekNotes">0</strong> notes in <strong id="weekGames">0</strong> games and earned <strong id="weekStars">0</strong> stars.</p>
-      <h3>New friends</h3>
-      <div class="met" id="weekFresh"></div>
-      <p class="last" id="lastWeek"></p>
-      <p class="private">Only on this device. Nothing is sent anywhere.</p>
-    </section>
-
-    <section class="scenery" id="backdrop" aria-label="Christmas backdrop"></section>
-
-    <section class="shop card" aria-labelledby="shopTitle">
-      <div class="shop-head">
-        <h2 id="shopTitle">Christmas shop</h2>
-        <div class="seg" id="wearSeg" role="radiogroup" aria-label="Christmas outfits">
-          <button type="button" role="radio" data-v="on" aria-checked="true">Outfits on</button>
-          <button type="button" role="radio" data-v="off" aria-checked="false">Off</button>
+    <section class="mirror" aria-label="Dress a friend">
+      <div class="stand">
+        <svg class="model" id="model" viewBox="-60 -50 120 116" role="img"></svg>
+        <div class="deal">
+          <h2 id="modelName"></h2>
+          <p class="say" id="say" aria-live="polite"></p>
+          <button type="button" class="btn buy" id="buyBtn" hidden></button>
         </div>
       </div>
-      <p class="say" id="say" aria-live="polite">Open a present to see what your friend will wear!</p>
+      <div class="friends" id="friends" role="group" aria-label="Pick a friend"></div>
+    </section>
+
+    <section class="shop" aria-label="Things to buy">
+      <div class="awning" aria-hidden="true"></div>
       <div class="items" id="items"></div>
+    </section>
+
+    <section class="week" aria-labelledby="weekTitle">
+      <h2 id="weekTitle">This week</h2>
+      <div>
+        <p class="sum">You named <strong id="weekNotes">0</strong> notes in <strong id="weekGames">0</strong> games and earned <strong id="weekStars">0</strong> stars.</p>
+        <p class="last" id="lastWeek"></p>
+        <p class="private">Only on this device. Nothing is sent anywhere.</p>
+      </div>
+      <div class="new"><h3>New friends</h3><div class="met" id="weekFresh"></div></div>
     </section>
   </div>
 </main>

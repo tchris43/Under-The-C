@@ -1,12 +1,13 @@
-// Stars, the Christmas pack, this week's progress and tricky friends: all kept on the device (specs/my-stars.md).
+// Stars, the friends' shop, this week's progress and tricky friends: all kept on the device (specs/my-stars.md).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NOTES, HANDS } from '../../site/kit/notes.js';
 import { nextNote, weightedPick, seededRandom } from '../../site/kit/logic.js';
-import { charSVG, OUTFITS } from '../../site/kit/characters.js';
+import { charSVG } from '../../site/kit/characters.js';
+import { THINGS, FIT } from '../../site/kit/wardrobe.js';
 import {
-  fresh, parse, starsFor, recordRound, recordGame, buy, costOf, weekStart, rollWeek, weightOf, earnedLevelUp,
-  dressed, FAST_MS, COST, MISS_MAX, LEVEL_UP_RUN,
+  fresh, parse, starsFor, recordRound, recordGame, buy, toggle, weekStart, rollWeek, weightOf, earnedLevelUp,
+  FAST_MS, MISS_MAX, LEVEL_UP_RUN,
 } from '../../site/kit/rewards.js';
 
 const MON = new Date(2026, 11, 14, 10);   // Monday 14 December 2026
@@ -45,24 +46,45 @@ test('a new week starts fresh and keeps last week to compare; met friends are no
   assert.equal(rollWeek(r, NEXT), r, 'nothing changes inside the same week');
 });
 
-test('Christmas items cost stars, and nothing changes without enough of them', () => {
-  const r = { ...fresh(MON), stars: 35 };
-  const a = buy(r, 'charlie');
-  assert.ok(a.ok); assert.equal(a.r.stars, 35 - COST.friend); assert.deepEqual(a.r.owned, ['charlie']);
-  assert.equal(buy(a.r, 'charlie').ok, false, 'already dressed');
-  const b = buy(a.r, 'backdrop');
-  assert.equal(b.ok, false); assert.equal(b.short, COST.backdrop - 25); assert.equal(b.r, a.r);
-  assert.equal(buy(r, 'nobody').ok, false);
-  assert.equal(costOf('backdrop'), COST.backdrop); assert.equal(costOf('ellie'), COST.friend);
+test('things cost stars, and nothing changes without enough of them', () => {
+  const r = { ...fresh(MON), stars: 15 };
+  const a = buy(r, 'fries');
+  assert.ok(a.ok); assert.equal(a.r.stars, 5); assert.deepEqual(a.r.owned, ['fries']);
+  assert.equal(buy(a.r, 'fries').ok, false, 'already bought');
+  const b = buy(a.r, 'teddy');
+  assert.equal(b.ok, false); assert.equal(b.short, 15); assert.equal(b.r, a.r);
+  assert.equal(buy(r, 'nothing').ok, false);
+});
+
+test('a bought thing fits any friend, one thing per place, and comes off again', () => {
+  let r = { ...fresh(MON), owned: ['cap', 'crown', 'fries'] };
+  for (const id of ['cap', 'fries']) r = toggle(r, 'charlie', id);
+  r = toggle(r, 'coco', 'fries');
+  assert.deepEqual(r.looks, { charlie: { head: 'cap', hand: 'fries' }, coco: { hand: 'fries' } });
+  r = toggle(r, 'charlie', 'crown');
+  assert.deepEqual(r.looks.charlie, { head: 'crown', hand: 'fries' }, 'the crown takes the place of the cap');
+  r = toggle(r, 'charlie', 'crown');
+  assert.deepEqual(r.looks.charlie, { hand: 'fries' });
+  assert.equal(toggle(r, 'charlie', 'teddy'), r, 'not bought');
+  assert.equal(toggle(r, 'nobody', 'cap'), r);
+});
+
+test('a Christmas save gives its stars back once, and the outfits are only put away', () => {
+  const old = JSON.stringify({ stars: 7, owned: ['charlie', 'ellie', 'backdrop'], wear: true });
+  const r = parse(old, MON);
+  assert.equal(r.stars, 7 + 10 + 10 + 30);
+  assert.deepEqual(r.owned, []); assert.deepEqual(r.looks, {});
+  assert.deepEqual(r.xmas, ['charlie', 'ellie', 'backdrop']);
+  assert.deepEqual(parse(JSON.stringify(r), MON), r, 'reading the new save again adds nothing');
 });
 
 test('a broken or tampered save falls back safely', () => {
   assert.deepEqual(parse('not json', MON), fresh(MON));
-  const r = parse(JSON.stringify({ stars: -5, owned: ['charlie', 'charlie', '<b>x</b>', 'backdrop'], miss: { coco: 99, x: 3 }, wear: false, week: { start: 'nope' } }), MON);
+  const r = parse(JSON.stringify({ stars: -5, owned: ['cap', 'cap', '<b>x</b>'], looks: { charlie: { head: 'cap', hand: 'teddy' }, ellie: { hand: 'cap' }, donna: 5, x: { head: 'cap' } }, miss: { coco: 99, x: 3 }, week: { start: 'nope' } }), MON);
   assert.equal(r.stars, 0);
-  assert.deepEqual(r.owned, ['charlie', 'backdrop']);
+  assert.deepEqual(r.owned, ['cap']);
+  assert.deepEqual(r.looks, { charlie: { head: 'cap' }, ellie: { head: 'cap' } }, 'only owned things, each in its own place');
   assert.deepEqual(r.miss, { coco: MISS_MAX });
-  assert.equal(r.wear, false);
   assert.equal(r.week.start, '2026-12-14');
 });
 
@@ -100,21 +122,17 @@ test(`a run of ${LEVEL_UP_RUN} quick first-try rounds levels up; a slow or misse
   assert.equal(earnedLevelUp([missed, ...Array(LEVEL_UP_RUN).fill(quick)]), true);
 });
 
-test('only unlocked items are worn, and the switch turns them all off', () => {
-  const r = { ...fresh(MON), owned: ['charlie', 'backdrop'] };
-  assert.deepEqual(dressed(r), { friends: ['charlie'], backdrop: true });
-  assert.deepEqual(dressed({ ...r, wear: false }), { friends: [], backdrop: false });
-});
-
-test('every friend has its own Christmas outfit, layered on its everyday drawing', () => {
-  const looks = new Set();
+test('every thing in the shop fits every friend, drawn round its everyday self', () => {
+  assert.equal(new Set(THINGS.map(t => t.id)).size, THINGS.length);
   for (const n of NOTES) {
-    assert.ok(OUTFITS[n.id], `${n.id} has an outfit`);
-    const plain = charSVG(n.id, false), dressed = charSVG(n.id, true);
+    assert.ok(FIT[n.id], `${n.id} has a fit`);
+    const plain = charSVG(n.id, {});
     assert.ok(!plain.includes('outfit'));
-    assert.ok(dressed.includes(plain), `${n.id} still looks like itself underneath`);
-    assert.ok(dressed.includes('class="outfit"'));
-    looks.add(OUTFITS[n.id]().front);
+    for (const t of THINGS) {
+      const dressed = charSVG(n.id, { [t.place]: t.id });
+      assert.ok(dressed.includes(`data-thing="${t.id}"`), `${n.id} wears ${t.id}`);
+      // Coco's own little party hat comes off under another hat
+      if (n.id !== 'coco' || t.place !== 'head') assert.ok(dressed.includes(plain), `${n.id} still looks like itself with ${t.id}`);
+    }
   }
-  assert.equal(looks.size, NOTES.length, 'no two friends wear the same thing');
 });

@@ -1,17 +1,18 @@
 // @ts-check
 /**
- * Stars, the Christmas pack, this week's progress and the friends a kid finds tricky, all kept on this device only
+ * Stars, what the kid bought in the friends' shop, this week's progress and the friends a kid finds tricky, all kept on this device only
  * (one small saved value, `rewards`, through `memory` in kit/ui.js). Nothing here is ever sent anywhere.
  *
  * The rules are pure functions of a plain record, so they are unit tested (tests/unit/rewards.test.js).
- * Importing this file also dresses the friends and the world in whatever the kid has unlocked, so every page that
- * imports it draws them the same way.
+ * Importing this file also dresses the friends in what the kid chose, so every page that imports it draws them
+ * the same way.
  *
  * @typedef {{
  *   stars: number,            // stars to spend
  *   earned: number,           // every star ever earned
- *   owned: string[],          // unlocked Christmas items: friend ids, and 'backdrop'
- *   wear: boolean,            // the Christmas pack is switched on (the kid can turn it off after Christmas)
+ *   owned: string[],          // things bought in the shop (ids from kit/wardrobe.js); any friend can wear them
+ *   looks: Record<string, Look>,  // what each friend has on, by friend id
+ *   xmas: string[],           // Christmas 2026 outfits (friend ids, 'backdrop'): put away, their stars given back
  *   met: string[],            // every friend this kid has named right, ever
  *   miss: Record<string, number>,  // how tricky each friend is right now: 0 (fine) to MISS_MAX
  *   week: Week,
@@ -19,19 +20,20 @@
  * }} Rewards
  * @typedef {{ start: string, notes: number, games: number, stars: number, fresh: string[] }} Week
  *   start: the Monday the week began (YYYY-MM-DD, this device's own calendar); fresh: friends met for the first time
+ * @typedef {import('./wardrobe.js').Look} Look
  * @typedef {{ get(key: string, fallback: string): string, set(key: string, value: string): void }} Store
  */
 import { NOTES } from './notes.js';
 import { wear } from './characters.js';
-import { setScene } from './world.js';
+import { THINGS, thing } from './wardrobe.js';
 import { memory } from './ui.js';
 
 /** An answer this quick (on the first try) earns a second star. Measured from when the question is asked. */
 export const FAST_MS = 3000;
 /** Who Lives Here? moves up to Level 2 after this many fast first-try rounds in a row. */
 export const LEVEL_UP_RUN = 6;
-/** What each Christmas item costs. A game of ten rounds earns 10 to 20 stars, so about one outfit a game. */
-export const COST = Object.freeze({ friend: 10, backdrop: 30 });
+/** What the Christmas 2026 pack cost: these stars go back to the kid when a save from then is read. */
+export const XMAS_COST = Object.freeze({ friend: 10, backdrop: 30 });
 /** A friend missed often comes up more: its chance is 1 + its miss score (so at most 1 + MISS_MAX times as often). */
 export const MISS_MAX = 4;
 
@@ -50,16 +52,34 @@ const newWeek = now => ({ start: weekStart(now), notes: 0, games: 0, stars: 0, f
 
 /** A brand new kid's record. @param {Date} [now]  @returns {Rewards} */
 export function fresh(now = new Date()) {
-  return { stars: 0, earned: 0, owned: [], wear: true, met: [], miss: {}, week: newWeek(now), lastWeek: null };
+  return { stars: 0, earned: 0, owned: [], looks: {}, xmas: [], met: [], miss: {}, week: newWeek(now), lastWeek: null };
 }
 
 const IDS = new Set(NOTES.map(n => n.id));
-const ITEMS = new Set([...IDS, 'backdrop']);
+const THING_IDS = new Set(THINGS.map(t => t.id));
+const XMAS_IDS = new Set([...IDS, 'backdrop']);
 const count = (/** @type {unknown} */ v) => (Number.isInteger(v) && /** @type {number} */ (v) >= 0 ? /** @type {number} */ (v) : 0);
 const ids = (/** @type {unknown} */ v, /** @type {Set<string>} */ ok) => (Array.isArray(v) ? [...new Set(v.filter(x => ok.has(x)))] : []);
 /** @param {any} w  @returns {Week | null} */
 const readWeek = w => (w && typeof w.start === 'string' && /^\d{4}-\d\d-\d\d$/.test(w.start)
   ? { start: w.start, notes: count(w.notes), games: count(w.games), stars: count(w.stars), fresh: ids(w.fresh, IDS) } : null);
+
+/** Only friends we know, wearing things the kid owns, each in its own place. @param {any} raw  @param {string[]} owned */
+function readLooks(raw, owned) {
+  /** @type {Record<string, Look>} */
+  const looks = {};
+  if (!raw || typeof raw !== 'object') return looks;
+  for (const id of IDS) {
+    /** @type {Look} */
+    const look = {};
+    for (const v of Object.values(raw[id] || {})) {
+      const t = owned.includes(/** @type {string} */ (v)) ? thing(/** @type {string} */ (v)) : undefined;
+      if (t) look[t.place] = t.id;
+    }
+    if (Object.keys(look).length) looks[id] = look;
+  }
+  return looks;
+}
 
 /**
  * Read a saved record. Anything missing or broken falls back to a fresh value, so a bad save never breaks a game.
@@ -72,8 +92,14 @@ export function parse(text, now = new Date()) {
   /** @type {Record<string, number>} */
   const miss = {};
   if (raw.miss && typeof raw.miss === 'object') for (const id of IDS) if (count(raw.miss[id])) miss[id] = Math.min(MISS_MAX, count(raw.miss[id]));
+  // A save from the Christmas shop lists friends and the backdrop as bought: put them away and give the stars back.
+  // Once saved again they are only in `xmas`, so this happens exactly once.
+  const old = ids(raw.owned, XMAS_IDS);
+  const back = old.reduce((n, id) => n + (id === 'backdrop' ? XMAS_COST.backdrop : XMAS_COST.friend), 0);
+  const owned = ids(raw.owned, THING_IDS);
   const r = {
-    stars: count(raw.stars), earned: count(raw.earned), owned: ids(raw.owned, ITEMS), wear: raw.wear !== false,
+    stars: count(raw.stars) + back, earned: count(raw.earned), owned, looks: readLooks(raw.looks, owned),
+    xmas: [...new Set([...ids(raw.xmas, XMAS_IDS), ...old])],
     met: ids(raw.met, IDS), miss, week: readWeek(raw.week) || newWeek(now), lastWeek: readWeek(raw.lastWeek),
   };
   return rollWeek(r, now);
@@ -124,19 +150,34 @@ export function recordGame(r, now = new Date()) {
   return { ...next, week: { ...next.week, games: next.week.games + 1 } };
 }
 
-/** What an item costs: 'backdrop' or a friend's id. @param {string} item */
-export const costOf = item => (item === 'backdrop' ? COST.backdrop : COST.friend);
-
 /**
- * Spend stars on a Christmas item. Nothing changes when it is already owned or there aren't enough stars.
- * @param {Rewards} r  @param {string} item
+ * Buy a thing from the shop. Nothing changes when it is already owned or there aren't enough stars.
+ * @param {Rewards} r  @param {string} id
  * @returns {{ r: Rewards, ok: boolean, short: number }}  short: how many more stars are needed
  */
-export function buy(r, item) {
-  if (!ITEMS.has(item) || r.owned.includes(item)) return { r, ok: false, short: 0 };
-  const cost = costOf(item);
-  if (r.stars < cost) return { r, ok: false, short: cost - r.stars };
-  return { r: { ...r, stars: r.stars - cost, owned: [...r.owned, item], wear: true }, ok: true, short: 0 };
+export function buy(r, id) {
+  const t = thing(id);
+  if (!t || r.owned.includes(id)) return { r, ok: false, short: 0 };
+  if (r.stars < t.cost) return { r, ok: false, short: t.cost - r.stars };
+  return { r: { ...r, stars: r.stars - t.cost, owned: [...r.owned, id] }, ok: true, short: 0 };
+}
+
+/** A look with this thing added; it replaces whatever was in the same place. @param {Look} look  @param {string} id  @returns {Look} */
+export function withThing(look, id) {
+  const t = thing(id);
+  return t ? { ...look, [t.place]: id } : look;
+}
+
+/**
+ * Put an owned thing on a friend, or take it off when the friend already has it on.
+ * @param {Rewards} r  @param {string} friend  @param {string} id  @returns {Rewards}
+ */
+export function toggle(r, friend, id) {
+  const t = thing(id);
+  if (!t || !IDS.has(friend) || !r.owned.includes(id)) return r;
+  const now = r.looks[friend] || {};
+  const { [t.place]: worn, ...rest } = now;
+  return { ...r, looks: { ...r.looks, [friend]: worn === id ? rest : withThing(now, id) } };
 }
 
 /** How likely each note is to come up: 1, plus the friend's miss score. @param {Rewards} r */
@@ -155,11 +196,6 @@ export function earnedLevelUp(rounds) {
   return false;
 }
 
-/** The friends dressed right now, and whether the Christmas backdrop is up. @param {Rewards} r */
-export function dressed(r) {
-  return { friends: r.wear ? r.owned.filter(id => IDS.has(id)) : [], backdrop: r.wear && r.owned.includes('backdrop') };
-}
-
 /* ---------- This device's saved record ---------- */
 
 /** @param {Store} [store]  @returns {Rewards} */
@@ -169,11 +205,7 @@ export function save(r, store = memory) {
   store.set(KEY, JSON.stringify(r));
   apply(r);
 }
-/** Dress the friends and the world in what this kid has unlocked. @param {Rewards} r */
-export function apply(r) {
-  const d = dressed(r);
-  wear(d.friends);
-  setScene(d.backdrop ? 'christmas' : '');
-}
+/** Dress the friends in what this kid chose. @param {Rewards} r */
+export const apply = r => wear(r.looks);
 
 apply(load());
