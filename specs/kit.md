@@ -102,22 +102,15 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     side, with big friends. The sea, a sand beach and the land's grass run along the bottom edge.
 47. On a phone each tile's three friends sit in one row, and its label is a snug pill, not a bar across the card.
 48. The very bottom of the page is left free for a small link.
-    (46 to 48 describe the beta home, which shows every game. The public home is below.)
 
-## Public home: a landing with two steps (index.html, home.css, kit/channel-tag.js) — tests/e2e/test_home.py
-49. The public site's home shows two steps: "Step 1 · Start here" Meet the Friends (so a child meets the friends
-    first), then "Step 2 · Free to play" Who Lives Here?, the bigger tile (the game in the promo video), with the line
-    "Every line and space has a friend. Kids remember a friend more easily than a letter, and then the letters
-    follow." and a Play button. Side by side on an iPad on its side, stacked when upright or on a phone. Everything
-    is on the first screen with no scrolling, at every size in 37. Note Flash is not shown.
-50. Under them, a "More games coming" card: "Story Mode is next: your child unlocks a new Note Friend for every note
-    they learn." with a "Get the early link" button that opens the sign-up form on Google Forms in a new tab and
-    passes nothing to it (no referrer). Nothing from Google is on our page.
-51. The heading, tagline, privacy note, For parents link and copyright stay as on the beta home. The iPad offline
-    tip shows on an iPad or laptop, not on a phone.
-52. The beta copy (/beta/) shows every game and no teaser. The two looks come from one page: a tiny plain script tags
-    the page with its copy before it is drawn, so neither copy flickers. Note Flash, kept off the public home, still opens
-    from its own link (old bookmarks and home-screen icons keep working).
+## One home page, and what is coming up (index.html, home.css) — tests/e2e/test_home.py
+49. The public site and the beta copy (/beta/) show the same home page: "Start here" Meet the Friends, "Levels 1 and 2"
+    Who Lives Here? (its line mentions steps and skips) and "Level 3" Note Flash.
+50. Under them, a "Coming up" card with the same list as the ad: "Intervals, sharps and flats, loud and soft, music
+    words like allegro, and famous composers." with a "Get the early link" button that opens the sign-up form on
+    Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
+51. Everything is on the first screen with no scrolling, at every size in 37.
+52. The iPad offline tip shows on an iPad or laptop, not on a phone.
 
 ## Stars, outfits and this week (kit/rewards.js) — specs/my-stars.md
 53. Stars, what was bought in the friends' shop, this week's progress and tricky friends are kept on the device only, in
