@@ -1,4 +1,4 @@
-/* For parents: the headline and "Try it free" first, the picture beside them (below on a phone), then Story Mode. */
+/* For parents: the headline and "Try it free" first, the picture beside them (below on a phone), then what's free and what's coming. */
 .parents { gap: 22px }
 .mark { display: flex; align-items: center; gap: 10px; margin: 0; font: 800 20px/1 var(--font-display) }
 .mark svg { width: 40px; height: 40px; overflow: visible }
@@ -15,10 +15,8 @@
 .soon .cast { display: flex; flex: none }
 .soon .cast svg { width: 64px; height: 64px; overflow: visible }
 .soon .cast svg + svg { margin-left: -10px }
-.soon .chip { display: inline-block; margin: 0; font: 800 13px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase;
-  padding: 6px 10px; border-radius: 999px; background: var(--surface); border: 2px solid var(--line) }
-.soon h2 { margin: 8px 0 4px; font: 800 28px/1.1 var(--font-display) }
-.soon p:not(.chip) { margin: 0 0 14px; font-weight: 700; font-size: 17px; line-height: 1.45; max-width: 46ch }
+.soon h2 { margin: 0 0 4px; font: 800 28px/1.1 var(--font-display) }
+.soon p { margin: 0 0 12px; font-weight: 700; font-size: 17px; line-height: 1.45; max-width: 46ch }
 
 .privacy { max-width: 46rem; margin: 0; font-size: 13px; line-height: 1.45; opacity: .7 }
 
