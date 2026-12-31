@@ -96,3 +96,25 @@ def test_once_audio_is_on_notes_play_right_away(page, base_url):
     answer_who(page)
     assert notes(page) and all(n == "note:running" for n in notes(page))
     clean(page)
+
+
+FAKE_SESSION = """
+window.__session = { type: 'auto' };
+Object.defineProperty(navigator, 'audioSession', { value: window.__session, configurable: true });
+"""
+
+
+def test_notes_are_heard_when_the_ipad_is_on_silent(page, base_url):
+    page.add_init_script(FAKE_SESSION)
+    open_game(page, base_url, "who-lives-here")
+    assert page.evaluate("window.__session.type") == "playback"  # what iPad Safari needs to ignore silent mode
+    clean(page)
+
+
+def test_sound_still_works_where_browsers_have_no_silent_setting(page, base_url):
+    page.add_init_script("Object.defineProperty(navigator, 'audioSession', { value: undefined, configurable: true })")
+    open_game(page, base_url, "who-lives-here")
+    page.evaluate("window.__wake()")
+    answer_who(page)
+    assert notes(page)
+    clean(page)

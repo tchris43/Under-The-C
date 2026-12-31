@@ -13,10 +13,18 @@ export const Sound = (() => {
   /** Notes asked for while audio is waking up, with when they were asked for. @type {{ fn: (a: AudioContext) => void, at: number }[]} */
   let waiting = [];
   const STALE_MS = 1500; // a note that waited longer than this is dropped, so a late wake-up never plays a pile of old notes
+  /** Tell iPad Safari this is "playback" (like a video), so notes are heard with the iPad on silent.
+   *  Only Safari 16.4 and later has this; everywhere else nothing changes. The volume buttons always work. */
+  function playOnSilent() {
+    const session = /** @type {any} */ (navigator).audioSession;
+    if (!session) return;
+    try { session.type = 'playback'; } catch { /* not allowed here: sound just follows the silent switch */ }
+  }
   function ensure() {
     if (!ctx) {
       const AC = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
       if (!AC) return null;
+      playOnSilent();
       ctx = /** @type {AudioContext} */ (new AC({ latencyHint: 'interactive' }));
       const comp = ctx.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4;

@@ -123,3 +123,5 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 55. A note asked for while sound is still switching on waits and plays as soon as it is on, instead of being lost.
     So the first right answer in Who Lives Here? and Note Flash is always heard. A note that waited over 1.5 s is dropped.
 56. When iPad pauses sound (screen recording starts, a call comes in), the next tap switches it back on.
+56a. Notes are heard even when the iPad is on silent, the way a video is (Safari 16.4 and later). The volume buttons
+    still turn it down. On older iPads sound follows the silent switch.
