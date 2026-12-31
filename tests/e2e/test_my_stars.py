@@ -181,7 +181,7 @@ def first_note(browser_setup, base_url, miss):
     page = context.new_page()
     page.add_init_script("Math.random = () => 0.3")
     seed(page, base_url, miss=miss)
-    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,goldie,annie,benny,charlie')")
+    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,gary,annie,benny,charlie')")
     start_who(page, base_url)
     note = int(page.get_attribute("#stage", "data-target"))
     context.close()
@@ -198,13 +198,13 @@ def test_a_missed_friend_comes_back_more_often(browser_setup, base_url):
 def test_missing_a_friend_makes_it_tricky_and_naming_it_right_eases_it(page, base_url):
     fast_timers(page)
     page.goto(base_url + "parents/")
-    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,goldie,annie,benny,charlie')")
+    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,gary,annie,benny,charlie')")
     start_who(page, base_url)
     target = page.get_attribute("#stage", "data-target")
     page.locator(f'.choice:not([data-i="{target}"])').first.click()
     page.click(f'.choice[data-i="{target}"]')
     skip(page)
-    name = ["coco", "daisy", "eddie", "finn", "goldie", "annie", "benny", "charlie"][int(target)]
+    name = ["coco", "daisy", "eddie", "finn", "gary", "annie", "benny", "charlie"][int(target)]
     assert saved(page)["miss"] == {name: 2}
 
 
@@ -213,7 +213,7 @@ def test_a_seed_link_ignores_tricky_friends(page, base_url):
     start_who(page, base_url, "?seed=6")
     plain = [answer_who(page) for _ in range(1)] + play(page, answer_who, 4)
     seed(page, base_url, miss={"coco": 4, "eddie": 4})
-    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,goldie,annie,benny,charlie')")
+    page.evaluate("localStorage.setItem('under-the-c:friends', 'coco,daisy,eddie,finn,gary,annie,benny,charlie')")
     start_who(page, base_url, "?seed=6")
     again = [answer_who(page) for _ in range(1)] + play(page, answer_who, 4)
     assert again == plain
@@ -297,7 +297,7 @@ def test_every_thing_stays_inside_every_friends_box(page, base_url):
 def test_dressed_friends_still_sit_on_their_own_line_or_space(page, base_url):
     # Every friend dressed: in Meet the Friends (Everyone) each friend's own face is still centred on its note's line
     # or space, exactly where it sits undressed; the outfit is only drawn around it.
-    ids = ["coco", "daisy", "eddie", "finn", "goldie", "annie", "benny", "charlie", "donna", "ellie", "felix", "gracie", "archie", "bella", "carl"]
+    ids = ["coco", "daisy", "eddie", "finn", "gary", "annie", "benny", "charlie", "donna", "ellie", "felix", "gracie", "archie", "bella", "carl"]
     steps = list(range(-7, 8))
     spots = {}
     outfit = {"head": "crown", "face": "glasses", "neck": "scarf", "hand": "teddy"}

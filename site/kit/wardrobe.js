@@ -106,7 +106,7 @@ export const FIT = {
   daisy:   { head: [19, -15, 22, .62], neck: [17, 9, -22, .65],  hand: [28, 26, 0, .95], eyes: [[17, -8]], lens: 6 },
   eddie:   { head: [25, -17, 4, .68],  neck: [18, 6, 10, .6],    hand: HAND, eyes: [[21, -11], [31, -11]], lens: 4.8 },
   finn:    { head: [13, -16, 14, .7],  neck: [13, 18, -10, .75], hand: [29, 27, 0, .95], eyes: [[11, -10], [21.4, -6]], lens: 5.6 },
-  goldie:  { head: [8, -16, 10, .8],   neck: [10, 17, -14, .75], hand: HAND, eyes: [[11.6, -4]], lens: 8 },
+  gary:    { head: [0, -17, 0, .9],    neck: [0, 24, 0, .95],    hand: HAND, eyes: pair(8, -6), lens: 6.8 },
   annie:   { head: [0, -23, 0, .78],   neck: [0, 24, 0, .85],    hand: HAND, eyes: pair(7, 7), lens: 6, scarf: [0, 22, 0, .9], scarfOver: true },
   benny:   { head: [0, -23, 0, .78],   neck: [0, 30, 0, .7],     hand: HAND, eyes: pair(12, -9), lens: 8, scarf: [0, 24, 0, 1.08] },
   charlie: { head: [0, -17, 0, .8],    neck: [0, 20, 0, 1],      hand: HAND, eyes: pair(8, -4), lens: 6.8 },

@@ -23,18 +23,6 @@ function gorilla(body, face, bow) {
   ${smile(0, 12, 6)}${cheeks(12, 9)}
   ${bow ? `<g transform="translate(13 -23) rotate(18)"><path d="M0 0 L-11 -7 L-11 7Z M0 0 L11 -7 L11 7Z" fill="#FFD2E1" ${O}/><circle r="3.6" fill="#FF8FB2" ${O}/></g>` : ''}`;
 }
-function fish(body, fin, stripes, fancy) {
-  const tail = fancy
-    ? `<path d="M-20 0 C-30 -22 -44 -22 -41 -6 C-46 -2 -46 2 -41 6 C-44 22 -30 22 -20 0Z" fill="${fin}" ${O}/>`
-    : `<path d="M-20 0 L-37 -15 Q-31 0 -37 15Z" fill="${fin}" ${O}/>`;
-  return `${tail}
-  <path d="M-8 -16 Q2 -31 15 -14Z" fill="${fin}" ${O}/>
-  <ellipse rx="25" ry="18" fill="${body}" ${O}/>
-  ${stripes ? `<path d="M-7 -16 Q-12 0 -7 16 M-15 -12 Q-19 0 -15 12" fill="none" stroke="${fin}" stroke-width="4" stroke-linecap="round"/>` : `<path d="M-2 4 Q4 12 12 6" fill="none" stroke="${fin}" stroke-width="3" stroke-linecap="round"/>`}
-  <circle cx="11" cy="-4" r="6.4" fill="#fff" ${O}/><circle cx="12.5" cy="-4" r="3.4" fill="${INK}"/><circle cx="13.6" cy="-5.2" r="1.1" fill="#fff"/>
-  <path d="M15 7 Q19 10 22 5" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-  <ellipse cx="6" cy="7" rx="3.6" ry="2.4" fill="#FF7F9E" opacity=".5"/>`;
-}
 function elephant() {
   const b = '#A3ACB9';
   return `<circle cx="-22" cy="-3" r="16" fill="${b}" ${O}/><circle cx="22" cy="-3" r="16" fill="${b}" ${O}/>
@@ -83,9 +71,16 @@ function anemone() {
   <ellipse cx="0" cy="-4" rx="20.5" ry="5.5" fill="#B48AE8" ${O}/>
   ${eyes(-7, 7, 7, 3.2)}${smile(0, 14, 5)}${cheeks(12, 12)}`;
 }
-function goldfish() {
-  return `${fish('#F5A31A', '#E8701A', false, true)}
-  <circle cx="30" cy="-20" r="3.4" fill="none" stroke="#7FD3EF" stroke-width="2"/><circle cx="36" cy="-30" r="2.4" fill="none" stroke="#7FD3EF" stroke-width="2"/>`;
+function shark() {
+  const g = '#7D93AD', d = '#5F7590';
+  return `<path d="M-7 -17 C-6 -28 1 -36 11 -39 C8 -31 9 -24 13 -15Z" fill="${d}" ${O}/>
+  <path d="M-18 6 C-27 7 -34 13 -37 21 C-29 21 -20 19 -14 15Z M18 6 C27 7 34 13 37 21 C29 21 20 19 14 15Z" fill="${d}" ${O}/>
+  <circle r="21" fill="${g}" ${O}/>
+  <path d="M-19.2 3 C-12 -1 -6 1 0 1 C6 1 12 -1 19.2 3 C18 13.5 10 19.7 0 19.7 C-10 19.7 -18 13.5 -19.2 3Z" fill="#F4F8FB"/>
+  <path d="M-11.5 6.5 Q0 9.5 11.5 6.5 C10.5 13.5 5.5 16.5 0 16.5 C-5.5 16.5 -10.5 13.5 -11.5 6.5Z" fill="#B5445C" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M-10 7.4 L-7.4 11.4 L-5 8.3 L-2.5 12.2 L0 8.7 L2.5 12.2 L5 8.3 L7.4 11.4 L10 7.4 Q0 9.6 -10 7.4Z" fill="#fff" stroke="${INK}" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M-2.6 -1.5 L-2.4 -1.3 M2.6 -1.5 L2.4 -1.3" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+  ${eyes(-8, 8, -6)}${cheeks(15, 4)}`;
 }
 function flounder() {
   return `<path d="M-30 0 L-42 -11 L-39 0 L-42 11Z" fill="#B7894A" ${O}/>
@@ -232,9 +227,9 @@ export const OUTFITS = {
   // Finn Flounder: a gingerbread man, white icing round his edge and gumdrop buttons
   finn: () => ({ front: `<path d="${Array.from({ length: 24 }, (_, k) => { const a = k / 24 * Math.PI * 2, rr = k % 2 ? 1 : .9; return `${k ? 'L' : 'M'}${(Math.cos(a) * 30.5 * rr).toFixed(1)} ${(Math.sin(a) * 17 * rr).toFixed(1)}`; }).join(' ')}Z" fill="none" stroke="${XMAS.white}" stroke-width="2.4" stroke-linejoin="round"/>
     ${bauble(-19, -1, XMAS.red, 3)}${bauble(-9, 3, XMAS.green, 3)}${bauble(1, 6, XMAS.red, 3)}` }),
-  // Goldie Goldfish: jingle bells on a red ribbon
-  goldie: () => ({ front: `<path d="M-4 -17 C-1 -5 -1 7 -4 17" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-4 -17 C-1 -5 -1 7 -4 17" fill="none" stroke="${XMAS.red}" stroke-width="4" stroke-linecap="round"/>
-    ${[[-3, 21], [4, 23]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${XMAS.gold}" ${T}/><path d="M${x - 3.6} ${y} H${x + 3.6}" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y + 1.8}" r="1" fill="${INK}"/>`).join('')}` }),
+  // Gary the Great: jingle bells on a red ribbon under his chin
+  gary: () => ({ front: `<path d="M-16 15 Q0 27 16 15" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-16 15 Q0 27 16 15" fill="none" stroke="${XMAS.red}" stroke-width="4" stroke-linecap="round"/>
+    ${[[-6, 25], [6, 25]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${XMAS.gold}" ${T}/><path d="M${x - 3.6} ${y} H${x + 3.6}" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y + 1.8}" r="1" fill="${INK}"/>`).join('')}` }),
   // Annie Anemone: a Christmas tree, green arms with baubles and a star on top, in her pot
   annie: () => {
     const xs = [-17, -11, -5.5, 0, 5.5, 11, 17];
@@ -332,7 +327,7 @@ function baseSVG(id) {
     case 'charlie': return cat();
     case 'benny':   return blobfish();
     case 'annie':   return anemone();
-    case 'goldie':  return goldfish();
+    case 'gary':    return shark();
     case 'finn':    return flounder();
     case 'eddie':   return eel();
     case 'daisy':   return dolphin();

@@ -41,6 +41,10 @@ test('4. unknown or repeated friend names in saved data are dropped, and friends
   assert.deepEqual(notesFromIds(idsOf(BOTH)), BOTH);
 });
 
+test('4b. a save from when Goldie Goldfish had the G still means the whole left hand, now with Gary', () => {
+  assert.deepEqual(notesFromIds('coco,daisy,eddie,finn,goldie,annie,benny,charlie'), [...HANDS.left]);
+});
+
 test('5. broken saved data falls back to the defaults', () => {
   const store = fakeStore({ friends: 'nobody,<b>', 'flash-mode': 'banjo', 'flash-letters': '???', 'flash-level': '7' });
   assert.deepEqual(loadSettings('flash', store), { pool: LEFT, mode: 'pad', letters: true, level: 1 });

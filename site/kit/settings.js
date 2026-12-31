@@ -11,7 +11,7 @@
  * @typedef {{ pool: number[], mode: Mode, letters: boolean, level: 1 | 2 }} Settings
  * @typedef {{ get(key: string, fallback: string): string, set(key: string, value: string): void }} Store
  */
-import { NOTES, HANDS, MIDDLE_C, intervalKind } from './notes.js';
+import { NOTES, HANDS, MIDDLE_C, intervalKind, renameFriends } from './notes.js';
 
 /**
  * Note indexes for a saved list of friend ids ("coco,daisy"), low to high. Unknown and repeated ids are dropped.
@@ -19,7 +19,7 @@ import { NOTES, HANDS, MIDDLE_C, intervalKind } from './notes.js';
  * @returns {number[]}
  */
 export function notesFromIds(text) {
-  const ids = String(text || '').split(',').map(s => s.trim());
+  const ids = renameFriends(String(text || '')).split(',').map(s => s.trim());
   return NOTES.map((n, i) => (ids.includes(n.id) ? i : -1)).filter(i => i >= 0);
 }
 

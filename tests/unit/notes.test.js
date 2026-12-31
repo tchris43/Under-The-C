@@ -24,7 +24,7 @@ test('each friend lives where the story says', () => {
   assert.equal(where.charlie, 0, 'Charlie Cat is middle C');
   assert.equal(where.benny, -1, 'Benny Blobfish: space above the bass staff');
   assert.equal(where.annie, -2, 'Annie Anemone: top line of the bass staff');
-  assert.equal(where.goldie, -3, 'Goldie Goldfish: top space');
+  assert.equal(where.gary, -3, 'Gary the Great: top space');
   assert.equal(where.finn, -4, 'Finn Flounder: line between the bass clef dots');
   assert.equal(where.eddie, -5, 'Eddie Eel: 2nd space');
   assert.equal(where.daisy, -6, 'Daisy Dolphin: middle line');
@@ -44,7 +44,7 @@ test('ids and colours are unique', () => {
 });
 
 test('hands: left is low C to middle C, right is middle C to the C above, both is everyone', () => {
-  assert.deepEqual(HANDS.left.map(i => NOTES[i].id), ['coco', 'daisy', 'eddie', 'finn', 'goldie', 'annie', 'benny', 'charlie']);
+  assert.deepEqual(HANDS.left.map(i => NOTES[i].id), ['coco', 'daisy', 'eddie', 'finn', 'gary', 'annie', 'benny', 'charlie']);
   assert.deepEqual(HANDS.right.map(i => NOTES[i].id), ['charlie', 'donna', 'ellie', 'felix', 'gracie', 'archie', 'bella', 'carl']);
   assert.equal(HANDS.both.length, 15);
   assert.equal(NOTES[MIDDLE_C].id, 'charlie');
