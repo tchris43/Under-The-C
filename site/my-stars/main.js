@@ -1,110 +1,124 @@
 // @ts-check
 /**
- * MY STARS: the kid's stars, this week's progress, and the Christmas shop.
- * Stars come from playing (kit/rewards.js); here they buy a Christmas outfit for a friend or the Christmas backdrop.
- * Everything stays on this device. Markup comes only from constants, numbers and the friends table.
+ * THE FRIENDS' SHOP: pick a friend, try things on it, and buy them with stars.
+ * Stars come from playing (kit/rewards.js); the things and how they fit are in kit/wardrobe.js.
+ * A thing is bought once and then any friend can wear it. Everything stays on this device.
+ * Markup comes only from constants, numbers and the friends table.
  */
-import { NOTES, spatialX } from '../kit/notes.js';
+import { NOTES, MIDDLE_C } from '../kit/notes.js';
 import { charSVG } from '../kit/characters.js';
-import { worldMarkup } from '../kit/world.js';
+import { THINGS, thing, thingSVG } from '../kit/wardrobe.js';
 import { Sound } from '../kit/sound.js';
-import { $, radioGroup, replay } from '../kit/ui.js';
-import { load, save, buy, costOf } from '../kit/rewards.js';
+import { $, replay } from '../kit/ui.js';
+import { load, save, buy, toggle, withThing } from '../kit/rewards.js';
 import { enableOffline } from '../kit/offline.js';
 
 const STAR = `<svg class="star" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -10 L3 -3 L10 -3 L4.5 1.5 L6.5 9 L0 4.5 L-6.5 9 L-4.5 1.5 L-10 -3 L-3 -3Z" fill="#FFD65C" stroke="#2A2238" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-
-/** The backdrop's picture: the quiz world dressed for Christmas, with three dressed friends standing in the snow. */
-const PLACES = Object.fromEntries(NOTES.map(n => [n.id, spatialX(n.step)]));
-const preview = `<svg class="scene" viewBox="0 80 600 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  ${worldMarkup({ W: 600, H: 556, X: id => PLACES[id], s: .8, bleed: 300, skyY: -30, homes: false, season: 'christmas' })}
-  ${[['donna', 390], ['ellie', 470], ['gracie', 550]].map(([id, x]) => `<g transform="translate(${x} 290)">${charSVG(String(id), true)}</g>`).join('')}
-</svg>`;
-
-/**
- * A wrapped present with the friend peeking out of the top, still in its everyday look: what it will wear is the surprise.
- * @param {string} id  @param {string} color
- */
-function present(id, color) {
-  const ink = 'stroke="#2A2238" stroke-width="2.6" stroke-linejoin="round"';
-  return `<g transform="translate(0 -18) scale(.72)">${charSVG(id, false)}</g>
-    <rect x="-31" y="-2" width="62" height="42" rx="3" fill="${color}" ${ink}/>
-    <rect x="-35" y="-10" width="70" height="11" rx="3" fill="${color}" ${ink}/>
-    <path d="M0 -10 V40 M-31 19 H31" stroke="#FFC94D" stroke-width="6"/>
-    <rect x="-31" y="-2" width="62" height="42" rx="3" fill="none" ${ink}/>
-    <rect x="-35" y="-10" width="70" height="11" rx="3" fill="none" ${ink}/>`;
-}
+const stars = (/** @type {number} */ n) => `${n} ${n === 1 ? 'star' : 'stars'}`;
 
 let r = load();
+/** The friend in front of the mirror, and the thing it is trying on (not bought yet), if any. */
+let friend = NOTES[MIDDLE_C];
+let trying = '';
+
+const lookOf = (/** @type {string} */ id) => r.looks[id] || {};
+const say = (/** @type {string} */ t) => { $('#say').textContent = t; };
+
+/* Built once, so a tapped button keeps the keyboard's focus; draw() only updates them. */
+$('#friends').innerHTML = NOTES.map(n =>
+  `<button type="button" data-friend="${n.id}" style="--c:${n.color}" aria-label="${n.name}"><svg viewBox="-44 -44 88 88" aria-hidden="true"></svg></button>`).join('');
+$('#items').innerHTML = THINGS.map(t =>
+  `<button type="button" class="item" data-item="${t.id}"><svg class="pic" viewBox="-30 -30 60 60" aria-hidden="true">${thingSVG(t.id)}</svg><span class="tag"></span></button>`).join('');
 
 function draw() {
+  const look = trying ? withThing(lookOf(friend.id), trying) : lookOf(friend.id);
   $('#balance').innerHTML = `${STAR}<strong>${r.stars}</strong> <span>stars to spend</span>`;
+  $('#model').innerHTML = `<ellipse cy="50" rx="46" ry="11" fill="#6C5BD0" stroke="#2A2238" stroke-width="2.6"/><ellipse cy="49" rx="33" ry="6.6" fill="#8F82E6"/><g class="hop">${charSVG(friend.id, look)}</g>`;
+  $('#model').setAttribute('aria-label', friend.name);
+  $('#modelName').textContent = friend.name;
+
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#friends button'))) {
+    const id = b.dataset.friend || '';
+    b.setAttribute('aria-pressed', String(id === friend.id));
+    $('svg', b).innerHTML = charSVG(id, lookOf(id));
+  }
+  for (const b of /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('#items .item'))) {
+    const t = thing(b.dataset.item || '');
+    if (!t) continue;
+    const own = r.owned.includes(t.id), on = look[t.place] === t.id;
+    b.classList.toggle('own', own);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', `${t.name}, ${own ? 'yours' : stars(t.cost)}`);
+    $('.tag', b).innerHTML = own ? (on ? 'Wearing' : 'Yours') : `${STAR}${t.cost}`;
+    if (own && on && t.place === 'hand') $('.tag', b).textContent = 'Holding';
+  }
+
+  const t = thing(trying), btn = /** @type {HTMLButtonElement} */ ($('#buyBtn'));
+  btn.hidden = !t;
+  if (t) {
+    const short = t.cost - r.stars;
+    btn.disabled = short > 0;
+    btn.innerHTML = short > 0 ? `${STAR}<span>${short} more to go</span>` : `<span>Buy for</span>${STAR}<span>${t.cost}</span>`;
+  }
+
   $('#weekNotes').textContent = String(r.week.notes);
   $('#weekGames').textContent = String(r.week.games);
   $('#weekStars').textContent = String(r.week.stars);
   $('#weekFresh').innerHTML = r.week.fresh.length
-    ? r.week.fresh.map(id => NOTES.find(n => n.id === id)).map(n => n ? `<svg viewBox="-44 -44 88 88" role="img" aria-label="${n.name}">${charSVG(n.id)}</svg>` : '').join('')
+    ? NOTES.filter(n => r.week.fresh.includes(n.id)).map(n => `<svg viewBox="-44 -44 88 88" role="img" aria-label="${n.name}">${charSVG(n.id)}</svg>`).join('')
     : '<p class="none">Play a game to meet a friend!</p>';
   $('#lastWeek').textContent = r.lastWeek ? `Last week: ${r.lastWeek.notes} notes in ${r.lastWeek.games} games` : '';
-  $('#items').innerHTML = NOTES.map(n => {
-    const own = r.owned.includes(n.id);
-    return `<button type="button" class="item${own ? ' own' : ''}" data-item="${n.id}" style="--c:${n.color}" aria-label="${n.name}${own ? ', dressed for Christmas' : `, a present for ${costOf(n.id)} stars`}">
-      <svg class="pic" viewBox="-44 -44 88 88" aria-hidden="true"><g class="hop">${own ? charSVG(n.id, true) : present(n.id, n.color)}</g></svg>
-      ${own ? `<span class="nm">${n.name.split(' ')[0]}</span>` : `<span class="tag">${STAR}${costOf(n.id)}</span>`}</button>`;
-  }).join('');
-  $('#backdrop').innerHTML = (() => {
-    const own = r.owned.includes('backdrop');
-    return `<button type="button" class="item backdrop${own ? ' own' : ''}" data-item="backdrop" aria-label="Snowy world${own ? ', unlocked' : `, ${costOf('backdrop')} stars`}">
-      ${preview}<span class="tag">${own ? 'Snowy world' : `Snowy world ${STAR}${costOf('backdrop')}`}</span></button>`;
-  })();
-  markWear(r.wear ? 'on' : 'off');
 }
 
-const say = (/** @type {string} */ t) => { $('#say').textContent = t; };
+const hop = () => replay($('#model .hop'), 'go');
 
-/** @param {Event} e */
-function onTap(e) {
-  const b = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('.item'));
-  if (!b) return;
-  pickItem(b);
-}
-$('#items').addEventListener('click', onTap);
-$('#backdrop').addEventListener('click', onTap);
-
-/** @param {HTMLElement} b */
-function pickItem(b) {
-  const item = b.dataset.item || '';
-  const friend = NOTES.find(n => n.id === item);
-  if (r.owned.includes(item)) {
-    if (friend) Sound.play(friend.midi);
-    const hop = b.querySelector('.hop');
-    if (hop) replay(hop, 'go');
-    say(friend ? `${friend.name} loves the Christmas outfit!` : 'Your games are snowy now!');
-    return;
-  }
-  const res = buy(r, item);
-  if (!res.ok) {
-    replay(b, 'no');
-    Sound.buzz();
-    say(`You need ${res.short} more ${res.short === 1 ? 'star' : 'stars'}. Play a game to earn them!`);
-    return;
-  }
-  r = res.r;
-  save(r);
+$('#friends').addEventListener('click', e => {
+  const b = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('button'));
+  const n = NOTES.find(x => x.id === b?.dataset.friend);
+  if (!n) return;
+  friend = n;
+  trying = '';
   draw();
-  const now = document.querySelector(`.item[data-item="${item}"]`);
-  if (now) replay(now, 'got');
-  if (friend) Sound.play(friend.midi);
-  Sound.cheer();
-  say(friend ? `Surprise! Merry Christmas, ${friend.name}!` : 'Let it snow! Your games are dressed for Christmas.');
-}
-
-const markWear = radioGroup($('#wearSeg'), v => {
-  r = { ...load(), wear: v === 'on' };
-  save(r);
-  draw();
-  say(r.wear ? 'Outfits on!' : 'Outfits off. Turn them back on any time.');
+  hop();
+  Sound.play(n.midi);
+  say('Tap something to try it on!');
 });
 
+$('#items').addEventListener('click', e => {
+  const b = /** @type {HTMLElement | null} */ (/** @type {Element} */ (e.target).closest('.item'));
+  const t = thing(b?.dataset.item || '');
+  if (!t) return;
+  if (r.owned.includes(t.id)) {
+    const wasOn = !trying && lookOf(friend.id)[t.place] === t.id;
+    // Tapping back from something being tried on keeps the owned thing on, rather than taking it off
+    if (wasOn || lookOf(friend.id)[t.place] !== t.id) r = toggle(r, friend.id, t.id);
+    save(r);
+    trying = '';
+    say(wasOn ? 'All put away!' : 'Looking good!');
+  } else {
+    trying = trying === t.id ? '' : t.id;
+    const short = t.cost - r.stars;
+    say(!trying ? 'Tap something to try it on!' : short > 0 ? `${t.name}! Play a game to earn ${short} more ${short === 1 ? 'star' : 'stars'}.` : `${t.name}! Do you like it?`);
+  }
+  draw();
+  hop();
+  if (lookOf(friend.id)[t.place] === t.id || trying) Sound.play(friend.midi);
+});
+
+$('#buyBtn').addEventListener('click', () => {
+  const t = thing(trying), res = buy(r, trying);
+  if (!t || !res.ok) return;
+  r = toggle(res.r, friend.id, t.id);
+  save(r);
+  trying = '';
+  draw();
+  replay($('#model'), 'got');
+  Sound.cheer();
+  say(`Yours now! Every friend can use it.`);
+  $(`.item[data-item="${t.id}"]`).focus({ preventScroll: true }); // the buy button is gone, so focus moves to the thing
+});
+
+say(r.xmas.length && !r.owned.length ? 'The Christmas outfits are put away. You got your stars back!' : 'Tap something to try it on!');
 draw();
 enableOffline();

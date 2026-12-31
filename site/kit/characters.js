@@ -4,6 +4,8 @@
  * Each drawing is centred on 0,0 and fits a viewBox of "-44 -44 88 88".
  * All markup here is built from constants in this file, never from user input.
  */
+import { dress } from './wardrobe.js';
+
 const INK = '#2A2238';
 const O = `stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"`;
 const eyes = (x1, x2, y, r = 3.4) => [x1, x2].map(x =>
@@ -116,7 +118,8 @@ function dolphin() {
   <path d="M28 2 Q33 5 38 1" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
   <ellipse cx="22" cy="0" rx="3.4" ry="2.2" fill="#FF7F9E" opacity=".5"/>`;
 }
-export function clownfish() {
+/** @param {boolean} [party]  her own little party hat, left off while she wears another hat */
+export function clownfish(party = true) {
   return `<path d="M-20 0 L-36 -14 Q-32 0 -36 14Z" fill="#F2602A" ${O}/>
   <path d="M-8 -16 Q0 -30 12 -14Z" fill="#F2602A" ${O}/>
   <ellipse rx="25" ry="18" fill="#F2602A" ${O}/>
@@ -124,7 +127,7 @@ export function clownfish() {
   <path d="M5 -17 Q11 0 5 17 L12 14.6 Q16 0 12 -14.6Z" fill="#FFFFFF" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
   <circle cx="17" cy="-4" r="5.6" fill="#fff" ${O}/><circle cx="18.2" cy="-4" r="3" fill="${INK}"/><circle cx="19.2" cy="-5.1" r="1" fill="#fff"/>
   <path d="M18 7 Q21 9.5 24 5" fill="none" stroke="${INK}" stroke-width="2.3" stroke-linecap="round"/>
-  <path d="M-4 -26 L0 -36 L4 -26Z" fill="#FFD65C" ${O}/><circle cx="0" cy="-37" r="2.6" fill="#E84B3C" ${O}/>`;
+  ${party ? `<path d="M-4 -26 L0 -36 L4 -26Z" fill="#FFD65C" ${O}/><circle cx="0" cy="-37" r="2.6" fill="#E84B3C" ${O}/>` : ''}`;
 }
 
 function fox() {
@@ -184,6 +187,7 @@ function chameleon() {
 }
 
 /* --- The Christmas pack: a surprise outfit for every friend ---
+ * Put away for now: nothing in the site wears these. The friends' shop (kit/wardrobe.js) sells things for all year.
  * Each friend becomes something different (Benny a snowman, Eddie a wreath, Finn a gingerbread man ...), but every
  * outfit is built the same way, so they all match:
  *   - drawn over (front) or behind (back) the friend's own drawing, never replacing it, so the friend still looks like itself;
@@ -191,7 +195,6 @@ function chameleon() {
  *   - ink #2A2238 at stroke-width 2.6 for outlines, like the friends; small details at 1.6 to 2;
  *   - inside the friend's -44 -44 88 88 box, and never covering its eyes or smile (when a costume paints over the face,
  *     it draws the face again with the shared eyes(), smile() and cheeks()).
- * A new friend gets one OUTFITS entry made from these pieces.
  */
 const XMAS = { red: '#E23B3B', green: '#2E9E5B', leaf: '#3E9A3A', gold: '#FFC94D', white: '#FFFFFF', snow: '#EAF6FF', ice: '#BFE3F7', brown: '#8B5A34', coal: '#2A2238' };
 const T = `stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"`;
@@ -298,21 +301,22 @@ export const OUTFITS = {
   },
 };
 
-/** Friends wearing their Christmas outfit right now (set from the kid's wardrobe by kit/rewards.js). */
-let wearing = new Set();
-/** Dress these friends (ids) in their Christmas outfits everywhere they are drawn. @param {Iterable<string>} ids */
-export function wear(ids) { wearing = new Set(ids); }
+/** @typedef {import('./wardrobe.js').Look} Look */
+/** What each friend has on right now, by friend id (set from what the kid chose in the shop by kit/rewards.js).
+ *  @type {Record<string, Look>} */
+let wearing = {};
+/** Dress the friends everywhere they are drawn. @param {Record<string, Look>} looks */
+export function wear(looks) { wearing = looks; }
 
 /**
- * A friend's drawing. In the Christmas pack the friend's outfit is layered on: some pieces behind, some in front.
- * @param {string} id  @param {boolean} [dressed]  defaults to whether the kid has dressed this friend
+ * A friend's drawing with what it has on: some pieces go behind it, most in front.
+ * @param {string} id  @param {Look} [look]  defaults to what the kid dressed this friend in
  */
-export function charSVG(id, dressed = wearing.has(id)) {
-  const art = baseSVG(id);
-  const outfit = OUTFITS[id];
-  if (!art || !dressed || !outfit) return art;
-  const o = outfit();
-  return `${o.back ? `<g class="outfit">${o.back}</g>` : ''}${art}<g class="outfit">${o.front}</g>`;
+export function charSVG(id, look = wearing[id] || {}) {
+  const art = id === 'coco' ? clownfish(!look.head) : baseSVG(id);
+  if (!art) return art;
+  const { back, front } = dress(id, look);
+  return back + art + front;
 }
 
 /** @param {string} id */
@@ -332,7 +336,6 @@ function baseSVG(id) {
     case 'finn':    return flounder();
     case 'eddie':   return eel();
     case 'daisy':   return dolphin();
-    case 'coco':    return clownfish();
   }
   return '';
 }
