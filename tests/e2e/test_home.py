@@ -81,9 +81,10 @@ def test_home_lists_whats_coming_up_and_links_out_to_the_sign_up_form(page, base
     # Counter-example: an embedded form or a script from Google on our page, or our address sent along to it.
     page.goto(base_url)
     soon = page.locator(".soon")
-    assert soon.locator(".chip").inner_text().lower() == "coming up"
+    assert soon.locator("h2").inner_text().lower() == "coming up"
     for topic in ["Intervals", "Sharps and flats", "Loud and soft", "Music words like allegro", "Famous composers"]:
-        assert topic in soon.inner_text()
+        button = soon.get_by_role("button", name=topic)
+        assert button.is_visible() and button.locator("svg").count() == 1
     link = soon.get_by_role("link", name="Join the waitlist")
     assert link.get_attribute("href") == FORM
     assert link.get_attribute("target") == "_blank"
