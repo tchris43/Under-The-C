@@ -20,8 +20,8 @@ export const NOTES = Object.freeze([
     story:"I'm Eddie Eel! I have my very own space, right under Finn Flounder. I wiggle back and forth, but I never leave my space." },
   { id:'finn',    name:'Finn Flounder',   letter:'F', midi:53, step:-4, color:'#D2A863', on:'#2E1F07', where:'Bass staff · 2nd line, between the dots',
     story:"I'm Finn Flounder! I lie flat on my line, right between the two dots of the bass clef. That's my favorite spot!" },
-  { id:'goldie',  name:'Goldie Goldfish', letter:'G', midi:55, step:-3, color:'#F5A31A', on:'#2E1C02', where:'Bass staff · top space',
-    story:"I'm Goldie Goldfish! I swim in the top space, tucked right under Annie Anemone's wiggly arms." },
+  { id:'gary',    name:'Gary the Great',  letter:'G', midi:55, step:-3, color:'#7D93AD', on:'#14202E', where:'Bass staff · top space',
+    story:"I'm Gary the Great! I'm a great white shark with a great big smile. I swim in the top space, right under Annie Anemone." },
   { id:'annie',   name:'Annie Anemone',   letter:'A', midi:57, step:-2, color:'#9B6BE0', on:'#FFFFFF', where:'Bass staff · top line',
     story:"I'm Annie Anemone! I sit on the top line of the bass staff, like a roof. All my sea friends live down below me." },
   { id:'benny',   name:'Benny Blobfish',  letter:'B', midi:59, step:-1, color:'#F49AB0', on:'#33101A', where:'Space above the bass staff',
@@ -43,6 +43,12 @@ export const NOTES = Object.freeze([
   { id:'carl',    name:'Carl Chameleon',  letter:'C', midi:72, step:7,  color:'#6DBE4B', on:'#0F2A08', where:'Treble staff · 3rd space',
     story:"I'm Carl Chameleon! I sit at the very top of the tree, in the third space." },
 ]);
+
+/**
+ * Gary the Great took over Goldie Goldfish's note (Dec 2026). Saves from before still say 'goldie': read them as Gary's,
+ * so a kid keeps the friends, clothes and progress they had. @param {string} saved
+ */
+export const renameFriends = saved => saved.replace(/\bgoldie\b/g, 'gary');
 
 /** Note letters in the order kids learn them on the keyboard. */
 export const LETTERS = Object.freeze(['C', 'D', 'E', 'F', 'G', 'A', 'B']);

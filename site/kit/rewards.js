@@ -23,7 +23,7 @@
  * @typedef {import('./wardrobe.js').Look} Look
  * @typedef {{ get(key: string, fallback: string): string, set(key: string, value: string): void }} Store
  */
-import { NOTES } from './notes.js';
+import { NOTES, renameFriends } from './notes.js';
 import { wear } from './characters.js';
 import { THINGS, thing } from './wardrobe.js';
 import { memory } from './ui.js';
@@ -87,7 +87,7 @@ function readLooks(raw, owned) {
  */
 export function parse(text, now = new Date()) {
   let raw;
-  try { raw = JSON.parse(text); } catch { raw = null; }
+  try { raw = JSON.parse(renameFriends(text)); } catch { raw = null; }
   if (!raw || typeof raw !== 'object') return fresh(now);
   /** @type {Record<string, number>} */
   const miss = {};
