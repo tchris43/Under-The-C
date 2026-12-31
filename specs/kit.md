@@ -4,7 +4,7 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
 
 ## The Note Friends (notes.js)
 1. Fifteen friends, low C (C3) to the C above middle C (C5), ordered low to high.
-2. Left hand: Coco Clownfish C, Daisy Dolphin D, Eddie Eel E, Finn Flounder F, Goldie Goldfish G, Annie Anemone A, Benny Blobfish B, plus Charlie Cat (middle C).
+2. Left hand: Coco Clownfish C, Daisy Dolphin D, Eddie Eel E, Finn Flounder F, Gary the Great (a great white shark) G, Annie Anemone A, Benny Blobfish B, plus Charlie Cat (middle C).
 3. Right hand: Charlie Cat C, Donna Dog D, Ellie Elephant E, Felix Fox F, Gracie Giraffe G, Archie Ape A, Bella Butterfly B,
    Carl Chameleon C (the C above middle C).
 4. Each friend's name starts with its letter and it lives where the story says (see notes.js `where` and `story`).
@@ -59,6 +59,7 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 32. At least 2 friends. Level 2 needs two friends a step or skip apart; the screen says why when Play is off.
 33. The chosen friends are shared by every game; answer mode, letters on keys and level are saved per game.
 34. Broken saved choices fall back to the defaults. A device with no saved friends keeps its old hand choice.
+    Choices, clothes and progress saved for Goldie Goldfish, who had this G before, now belong to Gary the Great.
 35. The settings icon never throws away a game in progress: "Back to game", or Play with nothing changed, returns to it.
     Only a real change starts a new game. A friend still flying lands on its own note first, never on the next game.
 36. On a phone the settings icon stays in the header row, and the Level choices stay one row of two buttons.

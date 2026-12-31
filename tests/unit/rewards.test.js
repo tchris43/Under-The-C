@@ -88,6 +88,12 @@ test('a broken or tampered save falls back safely', () => {
   assert.equal(r.week.start, '2026-12-14');
 });
 
+test("Gary the Great keeps what a kid's save had for Goldie Goldfish", () => {
+  const r = parse(JSON.stringify({ stars: 3, owned: ['cap'], looks: { goldie: { head: 'cap' } }, met: ['goldie'], miss: { goldie: 2 },
+    week: { start: '2026-12-14', notes: 1, games: 0, stars: 1, fresh: ['goldie'] } }), MON);
+  assert.deepEqual([r.looks, r.met, r.miss], [{ gary: { head: 'cap' } }, ['gary'], { gary: 2 }]);
+});
+
 test('missed friends come up more often, and less again once named right', () => {
   let r = fresh(MON);
   ({ r } = recordRound(r, { friends: ['coco'], missed: ['coco'], firstTry: false, ms: 9000 }, MON));
