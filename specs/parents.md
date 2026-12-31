@@ -8,9 +8,9 @@ works offline).
 2. One line under it: made by a piano teacher for her students.
 3. A picture of the games (`shot.png`): a real screenshot of Meet the Friends with every friend on the staff.
 4. A "Try it free" button that opens Who Lives Here?.
-5. Coming soon: "Story Mode. Your child unlocks a new Note Friend for every note they master. About $4.99 one-time.
-   Want it?" with a "Get the early link" button. It opens Taylor's sign-up form on Google Forms in a new tab, and
-   passes nothing to it: no referrer, no link back to our page.
+5. "The basics are free": Meet the Friends, Who Lives Here? and Note Flash are free, steps and skips is in the full
+   version, which is almost ready, and the same "Coming up" list as the home page. A "Get the early link" button
+   opens Taylor's sign-up form on Google Forms in a new tab, and passes nothing to it: no referrer, no link back to our page.
 6. The same note about what is counted as the home page, word for word.
 7. No forms or text boxes on our site: a parent never types anything here.
 8. A small "For parents" text link at the very bottom of the home page, under the privacy note, opens it. It is

@@ -33,14 +33,16 @@ def test_try_it_free_opens_who_lives_here(page, base_url):
     clean(page)
 
 
-def test_story_mode_early_link_opens_the_form_in_a_new_tab_and_passes_nothing(page, base_url):
+def test_says_whats_free_and_the_early_link_opens_the_form_in_a_new_tab_and_passes_nothing(page, base_url):
     # Counter-example: a link without rel="noopener noreferrer" (the form could see and reach back to our page),
     # or one that replaces our page instead of opening a new tab.
     page.goto(base_url + "parents/")
     soon = " ".join(page.locator(".soon").text_content().split())  # the words, not their uppercase styling
-    for words in ("Coming soon", "Story Mode", "Your child unlocks a new Note Friend for every note they master.",
-                  "About $4.99 one-time.", "Want it?"):
+    for words in ("The basics are free", "Meet the Friends, Who Lives Here? and Note Flash are free to play.",
+                  "Steps and skips is in the full version, which is almost ready.",
+                  "Coming up: intervals, sharps and flats, loud and soft, music words like allegro, and famous composers."):
         assert words in soon, words
+    assert "Story Mode" not in soon
     link = page.get_by_role("link", name="Get the early link")
     assert link.get_attribute("href") == FORM
     assert link.get_attribute("target") == "_blank"
