@@ -43,7 +43,7 @@ def test_says_whats_free_and_the_early_link_opens_the_form_in_a_new_tab_and_pass
                   "Coming up: intervals, sharps and flats, loud and soft, music words like allegro, and famous composers."):
         assert words in soon, words
     assert "Story Mode" not in soon
-    link = page.get_by_role("link", name="Get the early link")
+    link = page.get_by_role("link", name="Join the waitlist")
     assert link.get_attribute("href") == FORM
     assert link.get_attribute("target") == "_blank"
     assert set(link.get_attribute("rel").split()) >= {"noopener", "noreferrer"}
