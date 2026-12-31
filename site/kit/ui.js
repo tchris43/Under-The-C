@@ -61,17 +61,17 @@ export const starTally = {
     if (pop) replay(el, 'pop');
   },
   /**
-   * The finish card: stars earned this game, the stars there are to spend, and the way to the Christmas shop.
+   * The finish card: stars earned this game, the stars there are to spend, and the way to the friends' shop.
    * @param {number} gained  @param {number} balance
    */
   finish(gained, balance) {
     const el = document.getElementById('earned');
     if (!el) return;
     el.innerHTML = `<span class="got">${STAR}+${Math.floor(gained)} stars</span>
-      <a class="btn shop" id="shopLink" href="../my-stars/">${TREE}<span>Spend<span class="your"> your</span> ${Math.floor(balance)} stars</span></a>`;
+      <a class="btn shop" id="shopLink" href="../my-stars/">${BAG}<span>Spend<span class="your"> your</span> ${Math.floor(balance)} stars</span></a>`;
   },
 };
-const TREE = `<svg viewBox="-12 -13 24 26" aria-hidden="true"><path d="M0 -11 L7 -2 L4 -2 L9 5 L-9 5 L-4 -2 L-7 -2Z" fill="#3E9A3A" stroke="#2A2238" stroke-width="1.6" stroke-linejoin="round"/><rect x="-2" y="5" width="4" height="5" fill="#8B5A34"/><circle cx="0" cy="-11" r="2.4" fill="#FFD65C"/></svg>`;
+const BAG = `<svg viewBox="-12 -13 24 26" aria-hidden="true"><path d="M-4.5 -4 C-4.5 -12 4.5 -12 4.5 -4" fill="none" stroke="#2A2238" stroke-width="2"/><path d="M-9 -5 H9 L10 10 H-10Z" fill="#FFD65C" stroke="#2A2238" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
 
 /** Sticker row: one empty circle per round. */
 export const stickers = {
