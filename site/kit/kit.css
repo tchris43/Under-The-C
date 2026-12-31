@@ -75,7 +75,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 .slot.pair svg { width: 62%; height: 62%; position: absolute }
 .slot.pair svg:first-child { left: -2%; top: 28% }
 .slot.pair svg:nth-child(2) { right: -2%; top: 6% }
-.slot.filled { background: color-mix(in srgb, var(--c) 30%, var(--surface)); animation: stick .4s cubic-bezier(.3,1.6,.5,1) }
+/* A filled sticker sits above the empty circle after it, so its star is never cut off on a small screen */
+.slot.filled { z-index: 1; background: color-mix(in srgb, var(--c) 30%, var(--surface)); animation: stick .4s cubic-bezier(.3,1.6,.5,1) }
 .slot .star { position: absolute; right: -4px !important; top: -4px !important; left: auto !important; width: 42% !important; height: 42% !important }
 
 /* Sheet music card */
