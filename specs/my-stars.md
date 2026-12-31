@@ -47,5 +47,5 @@ and there are no accounts. Tests: `tests/unit/rewards.test.js`, `tests/e2e/test_
     first try. A `?seed` link still deals exactly the same practice set.
 14. In Who Lives Here?, six quick first-try rounds in a row at Level 1 move the next game up to Level 2 ("Level up! Next
     game is Level 2" on the card), when the chosen friends allow Level 2. The setup screen shows Level 2 and the kid or
-    teacher can still choose Level 1.
+    teacher can still choose Level 1. On the public site Level 2 is locked (unlock.md), so nobody levels up there.
 15. The beta copy keeps its own stars and things.

@@ -219,10 +219,9 @@ def test_a_seed_link_ignores_tricky_friends(page, base_url):
     assert again == plain
 
 
-def test_quick_answers_move_up_to_level_2_and_the_kid_can_still_choose(page, base_url):
-    seed(page, base_url)
+def test_quick_answers_move_up_to_level_2_and_the_kid_can_still_choose(page, beta_url):
     fast_timers(page)
-    start_who(page, base_url)
+    start_who(page, beta_url)
     play(page, answer_who, 10)
     page.wait_for_selector("#finish:not([hidden])")
     assert page.locator("#levelUp").is_visible()

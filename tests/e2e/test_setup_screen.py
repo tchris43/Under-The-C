@@ -62,8 +62,8 @@ def test_no_back_button_before_a_game_has_started(page, base_url):
 
 
 # 3. On a phone, the Level choices stay two neat buttons on one row.
-def test_level_buttons_fit_a_phone(phone, base_url):
-    phone.goto(base_url + "who-lives-here/")
+def test_level_buttons_fit_a_phone(phone, beta_url):
+    phone.goto(beta_url + "who-lives-here/")
     boxes = [phone.locator(f'#levelSeg button[data-v="{v}"]').bounding_box() for v in ("1", "2")]
     assert abs(boxes[0]["y"] - boxes[1]["y"]) < 2, "both levels on one row"
     assert all(b["height"] < 56 for b in boxes), "no wrapped labels"
