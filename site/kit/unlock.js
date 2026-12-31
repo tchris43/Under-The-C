@@ -22,6 +22,11 @@ export const TOPICS = /** @type {const} */ ({
 export const PRICE = '$4.99';
 export const LOCK = `<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.5" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`;
 
+/** The "Join the waitlist" buttons on the home and parents pages: one anonymous tap per device, as "want-full-version". */
+export function countWaitlist() {
+  document.querySelectorAll('[data-waitlist]').forEach(a => a.addEventListener('click', () => countWanted('full-version')));
+}
+
 /** @type {HTMLDialogElement | null} */
 let box = null;
 function build() {

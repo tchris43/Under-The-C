@@ -42,6 +42,21 @@ def test_a_wrong_pick_is_gentle_and_costs_the_star(page, base_url):
     assert page.locator(".slot .star").count() == 0
 
 
+def test_the_next_circle_never_covers_a_stickers_star_on_a_phone(page, base_url):
+    # Counter-example: circles sit close together on a phone, and the next one hid the star's right side.
+    fast_timers(page)
+    page.set_viewport_size({"width": 390, "height": 664})
+    start(page, base_url)
+    answer_who(page)
+    page.wait_for_selector('.slot.now[data-r="1"]')
+    gap = page.evaluate("""() => {
+      const star = document.querySelector('.slot[data-r="0"] .star').getBoundingClientRect();
+      const next = document.querySelector('.slot[data-r="1"]').getBoundingClientRect();
+      return next.left - star.right }""")
+    on_top = [int(page.locator(f'.slot[data-r="{r}"]').evaluate("el => getComputedStyle(el).zIndex.replace('auto', '0')")) for r in (0, 1)]
+    assert gap >= 3 or on_top[0] > on_top[1], "the star is clear of the next circle and its ring, or drawn over them"
+
+
 def test_right_hand_only_asks_right_hand_notes(page, base_url):
     fast_timers(page)
     page.goto(base_url + "who-lives-here/")

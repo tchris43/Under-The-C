@@ -88,8 +88,9 @@ def test_the_box_fits_the_screen(browser_setup, base_url, size):
         context.close()
 
 
-def counted(browser_setup, root):
-    """Taps the lock twice and one topic on a copy that believes it is notefriends.app; returns what was sent out."""
+def counted(browser_setup, root, tap=None):
+    """Taps the lock twice and one topic on a copy that believes it is notefriends.app; returns what was sent out.
+    `tap` replaces those taps with its own."""
     browser, _ = browser_setup
     context = browser.new_context(service_workers="block")
     sent = []
@@ -97,7 +98,8 @@ def counted(browser_setup, root):
     def serve(route):
         u = urlparse(route.request.url)
         if u.hostname != "notefriends.app":
-            sent.append((route.request.url, route.request.headers))
+            if u.hostname != "forms.gle":  # the sign-up form opens in its own tab
+                sent.append((route.request.url, route.request.headers))
             return route.fulfill(status=200, body="")
         path = u.path.removeprefix("/beta")
         file = SITE / (path.lstrip("/") + ("index.html" if path.endswith("/") else ""))
@@ -106,6 +108,10 @@ def counted(browser_setup, root):
     context.route("**/*", serve)
     page = context.new_page()
     try:
+        if tap:
+            tap(page, f"https://notefriends.app{root}")
+            page.wait_for_timeout(100)
+            return sent
         for _ in range(2):  # the same device again: still one count
             page.goto(f"https://notefriends.app{root}who-lives-here/?lock")
             page.click("#unlockBtn")
@@ -124,5 +130,20 @@ def test_public_taps_are_counted_once_per_topic_with_nothing_about_the_device(br
     assert all("referer" not in h and "cookie" not in h for _, h in sent)
 
 
+def tap_waitlist(page, site):
+    for path in ["", "parents/"]:  # both buttons on one device: still one count
+        page.goto(site + path)
+        with page.context.expect_page():
+            page.get_by_role("link", name="Join the waitlist").click()
+
+
+def test_the_waitlist_button_counts_as_want_full_version(browser_setup):
+    # Counter-example: parents tap "Join the waitlist" and the counts say nobody did.
+    sent = counted(browser_setup, "/", tap_waitlist)
+    assert [parse_qs(urlparse(u).query) for u, _ in sent] == [{"p": ["/want-full-version"], "e": ["true"]}]
+    assert all("referer" not in h and "cookie" not in h for _, h in sent)
+
+
 def test_beta_taps_are_never_sent(browser_setup):
+    assert counted(browser_setup, "/beta/", tap_waitlist) == []
     assert counted(browser_setup, "/beta/") == []

@@ -1,7 +1,7 @@
 // @ts-check
 import { charSVG } from './kit/characters.js';
 import { enableOffline, isInstalled } from './kit/offline.js';
-import { openUnlock } from './kit/unlock.js';
+import { countWaitlist, openUnlock } from './kit/unlock.js';
 import { load } from './kit/rewards.js'; // importing it also dresses the friends in what this kid bought
 
 document.querySelectorAll('svg[data-char]').forEach(svg => {
@@ -16,6 +16,8 @@ const stars = load().stars;
 const n = document.getElementById('myStarsN');
 if (n) n.textContent = String(stars);
 enableOffline();
+
+countWaitlist();
 
 // Each "Coming up" topic opens the box for grown-ups
 document.querySelectorAll('.topics button').forEach(b => b.addEventListener('click', () => {

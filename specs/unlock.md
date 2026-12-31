@@ -12,5 +12,6 @@ Tests: `tests/e2e/test_unlock.py`.
 4. The beta copy keeps steps and skips open for the teacher's students. Adding ?lock to its link shows the lock.
 5. On the home page each "Coming up" topic opens the same box. Those aren't made yet, so it says "Coming soon!".
 6. Each tap counts once per topic per device, as "want-steps", "want-intervals" and so on, from the public site only,
-   with no id, cookie or referrer. The privacy notes say so.
+   with no id, cookie or referrer. A tap on "Join the waitlist" (home or "For parents") counts the same way, as
+   "want-full-version". The privacy notes say so.
 7. The box fits an iPad and a phone.
