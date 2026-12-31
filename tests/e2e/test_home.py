@@ -55,41 +55,35 @@ def test_on_a_phone_each_tiles_friends_sit_in_one_row_with_a_snug_label(browser_
         context.close()
 
 
-# ---------- The public site: a landing with two steps (specs/kit.md, home page 49-52) ----------
+# ---------- One home page for the public site and the beta copy (specs/kit.md, home page 49-52) ----------
 FORM = "https://forms.gle/3yCHtEfHkL5ee5Nr6"
 
 
+@pytest.mark.parametrize("copy", ["", "beta/"])
 @pytest.mark.parametrize("size", SIZES)
-def test_public_home_shows_two_steps_with_who_lives_here_biggest_and_play_on_the_first_screen(browser_setup, base_url, size):
-    # Counter-example: a teacher from a Facebook post lands on three games and doesn't know which one the video showed,
-    # or on Who Lives Here? alone, with no way for a child to meet the friends first.
-    context, page = open_home(browser_setup, base_url, size)
+def test_both_copies_show_every_game_and_whats_coming_up_on_one_screen(browser_setup, base_url, size, copy):
+    # Counter-example: a parent who saw Note Flash and steps and skips in the ad can't find them on the public home.
+    context, page = open_home(browser_setup, base_url + copy, size)
     try:
-        h = page.evaluate("innerHeight")
         tiles = page.locator(".games .game:visible")
-        assert tiles.locator(".name").all_inner_texts() == ["Meet the Friends", "Who Lives Here?"]
-        step1, step2 = tiles.nth(0), tiles.nth(1)
-        assert step1.get_attribute("href") == "under-the-sea/" and step2.get_attribute("href") == "who-lives-here/"
-        assert step1.locator(".chip").inner_text().lower() == "step 1 · start here"
-        assert step2.locator(".chip").inner_text().lower() == "step 2 · free to play"
-        assert "a friend more easily than a letter" in step2.locator(".line:visible").inner_text()
-        area = lambda t: (lambda b: b["width"] * b["height"])(t.bounding_box())
-        assert area(step2) > area(step1), "Who Lives Here? is the bigger tile"
-        play = step2.locator(".play-now")
-        assert play.is_visible() and play.bounding_box()["y"] + play.bounding_box()["height"] <= h, "Play is on the first screen"
-        assert page.locator(".privacy").is_visible()
-        assert page.evaluate("document.documentElement.scrollHeight") <= h + 1, "the landing fits without scrolling"
+        assert tiles.locator(".name").all_inner_texts() == ["Meet the Friends", "Who Lives Here?", "Note Flash"]
+        assert [t.lower() for t in tiles.locator(".chip").all_inner_texts()] == ["start here", "levels 1 and 2", "level 3"]
+        assert [tiles.nth(k).get_attribute("href") for k in range(3)] == ["under-the-sea/", "who-lives-here/", "note-flash/"]
+        assert "steps and skips" in tiles.nth(1).inner_text()
+        assert page.locator(".soon").is_visible() and page.locator(".privacy").is_visible()
+        assert page.locator(".install").is_visible() == (size != "phone")
+        assert page.evaluate("document.documentElement.scrollHeight") <= page.evaluate("innerHeight") + 1, "fits without scrolling"
     finally:
         context.close()
 
 
-def test_public_home_teases_more_games_and_links_out_to_the_sign_up_form(page, base_url):
+def test_home_lists_whats_coming_up_and_links_out_to_the_sign_up_form(page, base_url):
     # Counter-example: an embedded form or a script from Google on our page, or our address sent along to it.
     page.goto(base_url)
     soon = page.locator(".soon")
-    assert soon.is_visible()
-    assert "more games coming" in soon.locator(".chip").inner_text().lower()
-    assert "Story Mode" in soon.inner_text()
+    assert soon.locator(".chip").inner_text().lower() == "coming up"
+    for topic in ["Intervals", "Sharps and flats", "Loud and soft", "Music words like allegro", "Famous composers"]:
+        assert topic in soon.inner_text()
     link = soon.get_by_role("link", name="Get the early link")
     assert link.get_attribute("href") == FORM
     assert link.get_attribute("target") == "_blank"
@@ -98,24 +92,8 @@ def test_public_home_teases_more_games_and_links_out_to_the_sign_up_form(page, b
     clean(page)
 
 
-def test_public_home_still_has_the_parents_link_and_copyright(page, base_url):
+def test_home_has_the_parents_link_and_copyright(page, base_url):
     page.goto(base_url)
     assert page.get_by_role("link", name="For parents").is_visible()
     assert page.locator(".copyright").is_visible()
     assert page.locator(".hero p").inner_text() == "Learn the notes one at a time"
-
-
-def test_beta_home_shows_every_game_and_no_teaser(page, beta_url):
-    # Counter-example: the teacher's beta losing the other games because the public landing hides them.
-    page.goto(beta_url)
-    assert page.locator(".games .game:visible .name").all_inner_texts() == ["Meet the Friends", "Who Lives Here?", "Note Flash"]
-    assert not page.locator(".soon").is_visible()
-    assert page.locator(".play-now:visible").count() == 0
-    assert page.locator('.games .game:visible[href="who-lives-here/"] .chip').inner_text().lower() == "levels 1 and 2"
-
-
-def test_games_kept_off_the_public_home_still_open_by_their_links(page, base_url):
-    # Bookmarks and home-screen links from before the landing keep working.
-    page.goto(base_url + "note-flash/")
-    assert page.locator("h1").inner_text() == "Note Flash"
-    clean(page)

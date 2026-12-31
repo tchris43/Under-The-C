@@ -51,9 +51,9 @@ def test_right_hand_only_asks_right_hand_notes(page, base_url):
     assert set(seen) <= RIGHT
 
 
-def test_level_2_names_both_friends_then_step_or_skip(page, base_url):
+def test_level_2_names_both_friends_then_step_or_skip(page, beta_url):
     fast_timers(page)
-    page.goto(base_url + "who-lives-here/")
+    page.goto(beta_url + "who-lives-here/")
     page.click('#levelSeg button[data-v="2"]')
     page.click("#playBtn")
     play(page, answer_who, rounds=2)

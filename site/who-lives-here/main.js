@@ -18,7 +18,12 @@ import { hasStepOrSkip } from '../kit/settings.js';
 import { setup } from '../kit/setup.js';
 import { enableOffline } from '../kit/offline.js';
 import { countFinishedGame } from '../kit/plays.js';
+import { CHANNEL } from '../kit/channel.js';
+import { openUnlock } from '../kit/unlock.js';
 
+/** Steps and skips (Level 2) sit behind a priced lock on the public site. The beta copy keeps them open for the
+ *  teacher's students; adding ?lock to its link shows the lock there too, to try it. */
+const LOCKED = CHANNEL === 'stable' || new URLSearchParams(location.search).has('lock');
 const ROUNDS = 10;
 const CHOICES = 3;
 const rand = randomFromLink();
@@ -52,6 +57,7 @@ const stage = $('#stage');
 const screen = setup({
   game: 'who',
   options: ['level'],
+  onLocked: LOCKED ? () => openUnlock('steps') : undefined,
   onPlay: s => { state.level = s.level; newGame(); },
   // A friend still flying lands on its own note right away, so it never flies across the setup screen
   // or lands on the next game.
@@ -311,7 +317,7 @@ function finish() {
   save(r);
   starTally.finish(state.gained, r.stars);
   // A run of quick first-try answers moves Level 1 up to Level 2 for the next game; the setup screen can still choose.
-  const up = state.level === 1 && earnedLevelUp(state.timed) && hasStepOrSkip(pool());
+  const up = !LOCKED && state.level === 1 && earnedLevelUp(state.timed) && hasStepOrSkip(pool());
   $('#levelUp').hidden = !up;
   if (up) { state.level = 2; screen.setLevel(2); }
   syncStage();
