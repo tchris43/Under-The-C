@@ -36,7 +36,9 @@
 .items { flex: 1; display: grid; row-gap: 12px; padding: 6px 16px 18px; grid-template-columns: repeat(5, minmax(0, 1fr)) }
 .item { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
   padding: 4px 2px 9px; border: 0; border-bottom: 9px solid #B57F4E; background: none; color: inherit; cursor: pointer; touch-action: manipulation;
-  font: inherit; box-shadow: 0 3px 0 #7C5230 }
+  font: inherit }
+/* The shelf's dark edge. Not a box-shadow: that leaves faint upright lines between the things on some screens. */
+.item::after { content: ""; position: absolute; left: 0; right: 0; bottom: -12px; height: 3px; background: #7C5230 }
 .item .pic { width: 100%; max-width: 92px; aspect-ratio: 1; overflow: visible; transition: transform .12s }
 .item:active .pic { transform: translateY(2px) }
 .item.on .pic { transform: translateY(-3px) scale(1.06) }
@@ -107,6 +109,7 @@
       linear-gradient(90deg, #FFFFFF 16px, var(--a) 16px 48px, #FFFFFF 48px) }
   .items { padding: 2px 8px 12px; row-gap: 8px }
   .item { padding-bottom: 6px; border-bottom-width: 7px }
+  .item::after { bottom: -10px }
   .item .pic { max-width: 62px }
   .item .tag { font-size: 12px; padding: 1px 5px; min-height: 22px }
   .item .tag svg { width: 14px; height: 14px }
