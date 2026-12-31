@@ -1,6 +1,8 @@
-"""My Stars and the Christmas pack (specs/my-stars.md): stars from playing, the Christmas shop, this week's progress,
+"""The friends' shop (specs/my-stars.md): stars from playing, trying on and buying things, this week's progress,
 tricky friends coming back, and the automatic level up. Everything stays in this device's storage."""
 import json
+
+import pytest
 
 from helpers import answer_flash, answer_who, clean, fast_timers, play, skip
 
@@ -24,17 +26,37 @@ def start_who(page, base_url, query=""):
     page.wait_for_selector('#stage[data-phase="id"]')
 
 
-def test_a_new_device_has_no_stars_and_every_outfit_is_wrapped(page, base_url):
+def test_a_new_device_can_try_things_on_but_not_buy(page, base_url):
     page.goto(base_url + "my-stars/")
     assert page.locator("#balance strong").inner_text() == "0"
     assert page.locator("#items .item").count() == 15
+    assert page.locator("#friends button").count() == 15
     assert page.locator(".item.own").count() == 0
     assert page.locator("#weekNotes").inner_text() == "0"
     assert "Play a game" in page.locator("#weekFresh").inner_text()
-    page.click('.item[data-item="charlie"]')
+    page.click('.item[data-item="fries"]')
+    assert page.locator('#model [data-thing="fries"]').count() == 1, "Charlie is trying the fries"
     assert "10 more stars" in page.locator("#say").inner_text()
-    assert page.locator(".item.own").count() == 0, "nothing is bought without enough stars"
+    assert page.locator("#buyBtn").is_disabled()
+    page.click('.item[data-item="fries"]')
+    assert page.locator("#model .outfit").count() == 0, "tapping again puts them back"
+    assert not page.locator("#buyBtn").is_visible()
+    assert saved(page).get("owned", []) == []
     clean(page)
+
+
+def test_the_shop_has_no_holiday_theme(page, base_url):
+    seed(page, base_url, stars=5, owned=["charlie", "backdrop"])  # a save from the Christmas shop
+    page.goto(base_url + "my-stars/")
+    assert "christmas" not in page.locator(".board .shop, .top").all_inner_texts().__str__().lower()
+    assert page.locator("#balance strong").inner_text() == "45", "the stars spent on Christmas come back"
+    assert "got your stars back" in page.locator("#say").inner_text()
+    page.click('.item[data-item="cap"]')
+    page.click("#buyBtn")
+    page.reload()
+    assert page.locator("#balance strong").inner_text() == "35", "and only once"
+    start_who(page, base_url)
+    assert page.locator("#staff .world .xmas").count() == 0
 
 
 def test_a_quick_perfect_game_earns_two_stars_a_round(page, base_url):
@@ -78,40 +100,55 @@ def test_note_flash_earns_stars_too(page, base_url):
     assert "+20 stars" in page.locator("#earned").inner_text()
 
 
-def test_stars_buy_an_outfit_that_the_friend_then_wears_in_every_game(page, base_url, beta_url):
+def test_a_bought_thing_is_worn_in_every_game(page, base_url):
     seed(page, base_url, stars=25)
     page.goto(base_url + "my-stars/")
-    page.click('.item[data-item="charlie"]')
-    assert page.locator('.item[data-item="charlie"].own').count() == 1
-    assert page.locator('.item[data-item="charlie"] .outfit').count() >= 1, "Charlie is dressed"
+    page.click('.item[data-item="fries"]')
+    assert page.locator("#balance strong").inner_text() == "25", "trying on is free"
+    page.click("#buyBtn")
+    assert page.locator('.item[data-item="fries"].own.on').count() == 1
     assert page.locator("#balance strong").inner_text() == "15"
-    assert "Merry Christmas, Charlie Cat" in page.locator("#say").inner_text()
+    assert "Yours now" in page.locator("#say").inner_text()
     page.goto(base_url + "who-lives-here/")
-    assert page.locator('#friends .fr[data-i="7"] .outfit').count() >= 1
-    assert page.locator('#friends .fr[data-i="8"] .outfit').count() == 0, "Donna is not dressed yet"
+    assert page.locator('#friends .fr[data-i="7"] [data-thing="fries"]').count() == 1
+    assert page.locator('#friends .fr[data-i="8"] .outfit').count() == 0, "Donna has nothing on yet"
     page.goto(base_url)
     assert page.locator("#myStarsN").inner_text() == "15"
     clean(page)
 
 
-def test_the_backdrop_dresses_the_world_and_the_switch_takes_it_all_off(page, base_url):
-    seed(page, base_url, stars=40, owned=["ellie"])
+def test_every_friend_can_wear_what_was_bought_and_take_it_off(page, base_url):
+    seed(page, base_url, stars=0, owned=["cap", "crown"], looks={"charlie": {"head": "cap"}})
     page.goto(base_url + "my-stars/")
-    page.click('.item[data-item="backdrop"]')
-    assert page.locator('.item[data-item="backdrop"].own').count() == 1
-    assert page.locator("#balance strong").inner_text() == "10"
-    start_who(page, base_url)
-    assert page.locator("#staff .world .xmas").count() == 1
-    assert page.locator("#staff .world .xmas .flake").count() > 10
-    page.goto(base_url + "under-the-sea/")
-    page.click('[data-v="right"]')
-    assert page.locator("#world .tree .trim").count() == 1, "the big tree is trimmed"
+    page.click('#friends [data-friend="donna"]')
+    assert page.locator("#modelName").inner_text() == "Donna Dog"
+    page.click('.item[data-item="cap"]')
+    page.click('.item[data-item="crown"]')
+    assert saved(page)["looks"] == {"charlie": {"head": "cap"}, "donna": {"head": "crown"}}, "one hat at a time"
+    page.click('.item[data-item="crown"]')
+    assert page.locator("#model .outfit").count() == 0
+    assert saved(page)["owned"] == ["cap", "crown"], "taking it off keeps it"
+    page.click('#friends [data-friend="charlie"]')
+    page.click('.item[data-item="wizard"]')
+    page.click('.item[data-item="cap"]')
+    assert page.locator('#model [data-thing="cap"]').count() == 1, "back from trying a hat to the one Charlie owns"
+
+
+@pytest.mark.parametrize("size", [(1080, 740), (810, 1000), (1024, 1366), (390, 844)])
+def test_the_whole_shop_shows_without_scrolling(browser_setup, base_url, size):
+    browser, _ = browser_setup
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+    page = context.new_page()
     page.goto(base_url + "my-stars/")
-    page.click('#wearSeg [data-v="off"]')
-    start_who(page, base_url)
-    assert page.locator("#staff .world .xmas").count() == 0
-    assert page.locator(".outfit").count() == 0
-    assert saved(page)["owned"] == ["ellie", "backdrop"], "turning it off keeps what was bought"
+    before = page.locator(".shop").bounding_box()
+    page.click('.item[data-item="crown"]')
+    assert page.locator(".shop").bounding_box() == before, "trying something on never moves the shelves"
+    assert before["y"] + before["height"] <= size[1], "every shelf is on screen"
+    assert page.evaluate("document.documentElement.scrollWidth") <= size[0]
+    small = page.locator("#friends button, .item, #buyBtn").evaluate_all(
+        "els => els.map(e => e.getBoundingClientRect()).filter(b => b.height < 44 || b.width < 40).length")
+    assert small == 0, "everything is big enough to tap"
+    context.close()
 
 
 def test_this_week_shows_notes_games_and_new_friends(page, base_url):
@@ -235,23 +272,26 @@ def test_the_beta_home_has_its_own_star_button(page, beta_url):
     assert page.get_attribute("#myStars", "href") == "my-stars/"
 
 
-def test_every_outfit_stays_inside_its_friends_box(page, base_url):
+def test_every_thing_stays_inside_every_friends_box(page, base_url):
     page.goto(base_url + "my-stars/")
-    boxes = page.evaluate("""async () => {
+    outside = page.evaluate("""async () => {
         const { charSVG } = await import('../kit/characters.js');
+        const { THINGS } = await import('../kit/wardrobe.js');
         const { NOTES } = await import('../kit/notes.js');
-        return NOTES.map(n => {
-            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            svg.setAttribute('viewBox', '-44 -44 88 88'); svg.style.width = '88px'; svg.style.height = '88px';
-            // A friend's own drawing may already reach the edge (Goldie's tail); the outfit must not reach further
-            svg.innerHTML = '<g>' + charSVG(n.id, true) + '</g><g>' + charSVG(n.id, false) + '</g>';
-            document.body.appendChild(svg);
-            const [d, p] = [...svg.children].map(g => g.getBBox()); svg.remove();
-            return [n.id, d.x - Math.min(0, p.x + 44), d.y - Math.min(0, p.y + 44),
-                    d.x + d.width - Math.max(0, p.x + p.width - 44), d.y + d.height - Math.max(0, p.y + p.height - 44)];
-        });
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '-44 -44 88 88'); svg.style.width = '88px'; svg.style.height = '88px';
+        document.body.appendChild(svg);
+        const bad = [];
+        for (const n of NOTES) for (const t of THINGS) {
+            svg.innerHTML = charSVG(n.id, { [t.place]: t.id });
+            const s = svg.getBoundingClientRect(), b = svg.querySelector('.outfit').getBoundingClientRect();
+            // Boxes in a turned group come out a little big, so allow two pixels
+            if (b.left < s.left - 2 || b.top < s.top - 2 || b.right > s.right + 2 || b.bottom > s.bottom + 2)
+                bad.push([n.id, t.id, b.left - s.left, b.top - s.top, s.right - b.right, s.bottom - b.bottom].join(' '));
+        }
+        svg.remove();
+        return bad;
     }""")
-    outside = [f"{name} {x0:.0f},{y0:.0f} to {x1:.0f},{y1:.0f}" for name, x0, y0, x1, y1 in boxes if min(x0, y0) < -44 or max(x1, y1) > 44]
     assert outside == [], outside
 
 
@@ -261,13 +301,14 @@ def test_dressed_friends_still_sit_on_their_own_line_or_space(page, base_url):
     ids = ["coco", "daisy", "eddie", "finn", "goldie", "annie", "benny", "charlie", "donna", "ellie", "felix", "gracie", "archie", "bella", "carl"]
     steps = list(range(-7, 8))
     spots = {}
-    for owned in ([], ids):
-        seed(page, base_url, owned=owned)
+    outfit = {"head": "crown", "face": "glasses", "neck": "scarf", "hand": "teddy"}
+    for looks in ({}, {i: outfit for i in ids}):
+        seed(page, base_url, owned=list(outfit.values()), looks=looks)
         page.goto(base_url + "under-the-sea/")
         page.click('[data-v="all"]')
         dressed = page.locator("#world .char").evaluate_all("els => els.filter(e => e.querySelector('.outfit')).length")
-        assert dressed == len(owned)
-        spots[bool(owned)] = page.locator("#world .char").evaluate_all("""els => els.map(e => {
+        assert dressed == len(looks)
+        spots[bool(looks)] = page.locator("#world .char").evaluate_all("""els => els.map(e => {
             const m = /translate\\(([-\\d.]+)[ ,]+([-\\d.]+)\\)/.exec(e.getAttribute('transform'));
             return [Number(e.dataset.i), Number(m[1]), Number(m[2])];
         })""")

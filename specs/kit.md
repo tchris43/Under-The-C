@@ -120,6 +120,6 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     from its own link (old bookmarks and home-screen icons keep working).
 
 ## Stars, outfits and this week (kit/rewards.js) — specs/my-stars.md
-53. Stars, the Christmas pack, this week's progress and tricky friends are kept on the device only, in one saved value.
-    Importing kit/rewards.js dresses the friends (`wear` in characters.js) and the world (`setScene` in world.js) in
-    whatever the kid has unlocked, so every page draws them the same way.
+53. Stars, what was bought in the friends' shop, this week's progress and tricky friends are kept on the device only, in
+    one saved value. Importing kit/rewards.js dresses the friends (`wear` in characters.js) in what the kid chose, so
+    every page draws them the same way.

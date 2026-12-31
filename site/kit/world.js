@@ -17,7 +17,7 @@ export const LAND_TOP = 312;
 
 /** The scene the world is dressed for: '' (every day) or 'christmas' (the Christmas pack's backdrop). */
 let scene = '';
-/** Dress the world for a season (set from the kid's wardrobe by kit/rewards.js). @param {'' | 'christmas'} name */
+/** Dress the world for a season (nothing calls this while the Christmas pack is put away). @param {'' | 'christmas'} name */
 export function setScene(name) { scene = name; }
 
 const BULBS = ['#E23B3B', '#FFD65C', '#3E9A3A', '#4C8FE0', '#FF8FB2'];
