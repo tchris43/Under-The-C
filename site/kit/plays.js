@@ -39,8 +39,8 @@ function send(event) {
 }
 
 /**
- * Call when someone taps a locked or coming-up topic (kit/unlock.js). Counted once per topic per device, as
- * "want-steps", "want-intervals" ..., from the public site only. @param {string} topic
+ * Call when someone taps a locked or coming-up topic, or "Join the waitlist" (kit/unlock.js). Counted once per topic
+ * per device, as "want-steps", "want-intervals" ... "want-full-version", from the public site only. @param {string} topic
  */
 export function countWanted(topic) {
   const seen = memory.get('wanted', '').split(',').filter(Boolean);
