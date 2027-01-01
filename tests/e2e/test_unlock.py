@@ -1,4 +1,4 @@
-"""The price test (specs/unlock.md): a priced lock on steps and skips, and the "Coming up" topics, open a box for
+"""The price test (specs/unlock.md): a priced lock on steps and skips, and the "Coming soon" topics, open a box for
 grown-ups that links to the sign-up form. Taps are counted anonymously, from the public site only."""
 import mimetypes
 from urllib.parse import parse_qs, urlparse
@@ -26,7 +26,7 @@ def test_the_lock_shows_the_price_and_opens_the_box(page, base_url):
     assert page.locator('#levelSeg [data-v="2"]').count() == 0
     assert page.locator("#unlockBtn").inner_text().strip() == "Unlock steps and skips, $4.99"
     page.click("#unlockBtn")
-    check_box(page, "Steps and skips", "Almost ready!")
+    check_box(page, "Steps and skips", "Almost ready, for $4.99!")
     page.click("#unlockClose")
     assert not page.locator("#unlockBox").is_visible()
     page.click("#playBtn")  # the free level still plays
@@ -62,12 +62,19 @@ def test_beta_keeps_steps_and_skips_open_unless_the_link_asks_for_the_lock(page,
 
 
 @pytest.mark.parametrize("topic,name", [("intervals", "Intervals"), ("sharps", "Sharps and flats"), ("dynamics", "Loud and soft"),
-                                        ("words", "Music words"), ("composers", "Famous composers")])
+                                        ("words", "Musical terms"), ("composers", "Famous composers")])
 def test_each_coming_up_topic_opens_the_box(page, base_url, topic, name):
     # These don't exist yet, so the box must not say "Almost ready!".
     page.goto(base_url)
     page.click(f'.topics [data-topic="{topic}"]')
     check_box(page, name, "Coming soon!")
+    clean(page)
+
+
+def test_steps_and_skips_on_the_home_page_opens_its_priced_box(page, base_url):
+    page.goto(base_url)
+    page.click('.topics [data-topic="steps"]')
+    check_box(page, "Steps and skips", "Almost ready, for $4.99!")
     clean(page)
 
 

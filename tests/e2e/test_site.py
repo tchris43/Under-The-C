@@ -30,7 +30,9 @@ def test_page_is_called_note_friends(page, base_url, path):
     for meta in page.locator('meta[name="apple-mobile-web-app-title"]').all():
         words += meta.get_attribute("content")
         assert meta.get_attribute("content") == "Note Friends"
-    assert "Under the C" not in words
+    if path != "under-the-sea/":  # there, and only there, it is the sea view's name: a play on middle C (Taylor 2026-12-31)
+        assert "Under the C" not in words
+    assert "Under the C" not in page.title() + page.locator("h1").first.inner_text()
 
 
 def test_home_page_names_the_site_and_the_first_game(page, base_url, beta_url):
@@ -39,7 +41,7 @@ def test_home_page_names_the_site_and_the_first_game(page, base_url, beta_url):
     assert page.locator(".hero p").inner_text() == "Learn the notes one at a time"
     first = page.locator("a.game:visible").first
     assert first.locator(".name").inner_text() == "Meet the Friends"
-    assert first.locator(".chip").inner_text().lower() == "start here"
+    assert first.locator(".chip").inner_text().lower() == "1. start here"
     manifest = page.evaluate("fetch('manifest.webmanifest').then(r => r.json())")
     assert manifest["name"] == manifest["short_name"] == "Note Friends"
 

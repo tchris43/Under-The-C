@@ -25,8 +25,8 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
 15. Buttons are at least 36px tall.
 16. The beta home page links to every game, and every game links back home.
     The site is called "Note Friends" wherever a user sees it: the home heading, every page's tab title and the
-    home-screen name (the repo, web address and counter keep the name Under the C). Under the home heading, the
-    line "Learn the notes one at a time". The first game is "Meet the Friends", labelled "Start here".
+    home-screen name (the repo, web address and counter keep the name Under the C, and Meet the Friends uses it for its sea view). Under the home heading, the
+    line "Learn the notes one at a time". The first game is "Meet the Friends", labelled "1. Start here".
     A quiet "© 2026 Note Friends" sits beside the For parents link on the home page and at the foot of the parents page.
 
 ## Offline app (sw.js, kit/offline.js, manifest.webmanifest)
@@ -52,6 +52,11 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
 ## Shared setup screen (settings.js rules, setup.js screen)
 Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_screen.py` and each quiz game's browser tests. Under the Sea keeps its own view buttons.
 30. A quiz game opens on the setup screen with this device's last choices; Play starts it; the settings icon brings it back.
+30a. The very first time, a quiz game skips the setup screen and starts right away, so a new kid or parent has nothing to
+    choose (`tests/e2e/test_first_game.py`). It uses an easy set, the five sea friends from low C up to G (just met in Meet the Friends), or the friends
+    already chosen in another game. Its first question is a one-line hint in a yellow bubble: "Tap who lives here!" or
+    "Tap the letter of this note!". The settings icon is there from the start. Leaving early keeps it a first game;
+    finishing it, or pressing Play on the setup screen with a change, makes the setup screen come first from then on.
 31. Friends: hand shortcuts (Left, Right, Both) or tap friends one by one, low to high. A shortcut lights up only for an exact hand.
     On a phone the Both shortcut is hidden, since fifteen piano keys would be too narrow for small fingers.
     On an iPad (either way up) the fifteen friends sit in two rows: the left hand's eight (low C to middle C), then the
@@ -99,17 +104,19 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     letters on a phone), so a little sky with a sun and clouds may stay above the staff.
 
 ## Home page (index.html, home.css) — tests/e2e/test_home.py
-46. On an iPad or laptop the three game tiles fill the screen: one per row when held upright, three side by side on its
-    side, with big friends. The sea, a sand beach and the land's grass run along the bottom edge.
+46. Meet the Friends is one big tile with a yellow "Start free" button, so a new parent or kid knows where to tap. The
+    other two games are smaller: side by side under it when held upright, stacked beside it when on its side. Together
+    the tiles fill an iPad or laptop screen. The sea, a sand beach and the land's grass run along the bottom edge.
 47. On a phone each tile's three friends sit in one row, and its label is a snug pill, not a bar across the card.
 48. The very bottom of the page is left free for a small link.
 
-## One home page, and what is coming up (index.html, home.css) — tests/e2e/test_home.py
-49. The public site and the beta copy (/beta/) show the same home page: "Start here" Meet the Friends, "Levels 1 and 2"
-    Who Lives Here? (its line mentions steps and skips) and "Level 3" Note Flash.
-50. Under them, a "Coming up" row with the same list as the ad (intervals, sharps and flats, loud and soft, music words
-    like allegro, famous composers), each a small drawing with its words and no box around it, a button that opens the box in unlock.md, and a "Join the waitlist" button that opens the sign-up form on
-    Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
+## One home page, and what is coming soon (index.html, home.css) — tests/e2e/test_home.py
+49. The public site and the beta copy (/beta/) show the same home page, the three free games in order: "1. Start here"
+    Meet the Friends, "2. Play" Who Lives Here? and "3. Play" Note Flash.
+50. Under them, a "Coming next in the full version" row: steps and skips (made, but locked on the public site), then the same
+    list as the ad (intervals, sharps and flats, loud and soft, musical terms, famous composers), each a small drawing with
+    its words and no box around it, a button that opens the box in unlock.md, and a "Join the waitlist" button that opens
+    the sign-up form on Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
 51. Everything is on the first screen with no scrolling, at every size in 37.
 52. The iPad offline tip shows on an iPad or laptop, not on a phone.
 

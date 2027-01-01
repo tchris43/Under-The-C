@@ -101,3 +101,14 @@ test('12. settings that are the same as before count as unchanged, so Play can g
   assert.equal(sameSettings(a, { ...a, mode: 'piano' }), false);
   assert.equal(sameSettings(a, { ...a, letters: false }), false);
 });
+
+test('first game: an easy five from low C up to G, unless friends were already chosen in another game', () => {
+  const fresh = fakeStore();
+  assert.equal(S.isFirstGame('who', fresh), true);
+  assert.deepEqual(S.firstSettings('who', fresh), { pool: [0, 1, 2, 3, 4], mode: 'pad', letters: true, level: 1 });
+  saveSettings('who', { pool: LEFT, mode: 'pad', letters: true, level: 1 }, fresh, ['level']);
+  assert.equal(S.isFirstGame('who', fresh), false);
+  assert.equal(S.isFirstGame('flash', fresh), true);
+  assert.deepEqual(S.firstSettings('flash', fresh).pool, LEFT);
+  assert.equal(S.isFirstGame('who', fakeStore({ 'who-hand': 'right' })), false); // a device from before the setup screen
+});

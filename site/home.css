@@ -1,4 +1,5 @@
-/* Home: a launcher that fills the screen like an app. The three games are big tiles; the friends' world (sea and sand)
+/* Home: a launcher that fills the screen like an app. The first game is one big tile with the Play button,
+   the two after it are smaller; the friends' world (sea and sand)
    runs along the bottom. The very bottom stays free for a small link (the "For parents" link is planned there). */
 :root { --shore-sea: #9ED7EC }
 @media (prefers-color-scheme: dark) { :root { --shore-sea: #1F5E86 } }
@@ -47,28 +48,46 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .games { flex: 1; min-height: 0 }
   .game { justify-content: center }
 }
-/* Held upright: one tile per row, friends on the left, words on the right */
-@media (min-width: 700px) and (orientation: portrait) {
-  .games { grid-template-columns: 1fr; grid-auto-rows: 1fr }
-  .game { display: grid; grid-template-columns: minmax(0, 44%) 1fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 24px; row-gap: 10px; padding: 20px 28px }
-  .game .art { grid-row: 1 / -1; grid-column: 1; height: auto; align-self: center }
-  .game .art svg { width: clamp(84px, 12vw, 124px); height: clamp(84px, 12vw, 124px) }
-  .game .chip { grid-row: 2; font-size: 15px; padding: 7px 12px }
-  .game .name { grid-row: 3; font-size: clamp(32px, 4.6vw, 44px) }
-  .game .line { grid-row: 4; font-size: clamp(17px, 2.2vw, 21px) }
+/* A big iPad: the two smaller games get bigger words as well */
+@media (min-width: 1000px) and (min-height: 1000px) {
+  .game:not(.first) { padding: 14px 24px; gap: 9px }
+  .game:not(.first) .art svg { width: 96px; height: 96px }
+  .game:not(.first) .art { height: 100px; margin: 0 }
+  .game:not(.first) .name { font-size: 34px }
+  .game:not(.first) .line { font-size: 18px; line-height: 1.3 }
 }
-/* On its side: three tall tiles side by side */
+/* Held upright: the first game across the top, the two after it side by side under it */
+@media (min-width: 700px) {
+  .first { padding: 20px 28px }
+  .first .art { height: auto }
+  .first .name { font-size: clamp(40px, 5.6vw, 58px) }
+  .first .line { font-size: clamp(18px, 2.2vw, 22px) }
+  .first .chip { font-size: 15px; padding: 7px 12px }
+  .first .go { font-size: 24px; min-height: 64px; padding: 0 40px; margin-top: 10px }
+}
+@media (min-width: 700px) and (orientation: portrait) {
+  .games { grid-template-columns: 1fr 1fr; grid-template-rows: 1.25fr 1fr }
+  .first { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 46%) 1fr; grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: 24px; row-gap: 10px }
+  .first .art { grid-row: 1 / -1; grid-column: 1; align-self: center }
+  .first .art svg { width: clamp(108px, 14vw, 150px); height: clamp(108px, 14vw, 150px) }
+  .first .art svg + svg { margin-left: -14px }
+  .first .chip { grid-row: 2 }
+  .first .name { grid-row: 3 }
+  .first .line { grid-row: 4 }
+  .first .go { grid-row: 5; justify-self: start }
+}
+/* On its side the heading shares a row with the topics, so it takes two short lines */
+@media (min-width: 900px) and (orientation: landscape) { .soon h2 { width: 7.8em } }
+/* On its side: the first game fills the left, the two after it are stacked on the right */
 @media (min-width: 900px) and (orientation: landscape) {
   body.home .app { max-width: 1160px }
-  .games { grid-template-columns: repeat(3, 1fr) }
-  .game { gap: 12px; padding: 24px }
-  .game .art { height: auto; margin-bottom: 18px }
-  .game .art svg { width: clamp(76px, 8.2vw, 112px); height: clamp(76px, 8.2vw, 112px) }
-  .game .art svg + svg { margin-left: -18px }
-  .game .art svg:nth-child(2) { transform: translateY(-22px) }
-  .game .chip { font-size: 14px }
-  .game .name { font-size: clamp(28px, 3vw, 38px) }
-  .game .line { font-size: clamp(16px, 1.6vw, 19px) }
+  .games { grid-template-columns: 1.45fr 1fr; grid-template-rows: 1fr 1fr }
+  .first { grid-row: 1 / -1; align-items: center; text-align: center; gap: 12px }
+  .first .chip { align-self: center }
+  .first .art { margin: 18px 0 }
+  .first .art svg { width: clamp(110px, 13vw, 168px); height: clamp(110px, 13vw, 168px) }
+  .first .art svg + svg { margin-left: -18px }
+  .first .art svg:nth-child(2) { transform: translateY(-22px) }
 }
 
 /* Phone: all three games, the offline tip and the privacy note on one screen (no scrolling).
@@ -89,6 +108,11 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .game .chip { font-size: 11px; padding: 4px 8px }
   .game .name { font-size: 22px }
   .game .line { font-size: 14px; line-height: 1.35 }
+  .first { grid-template-columns: 112px 1fr; grid-template-rows: auto auto auto auto }
+  .first .art svg { width: 54px; height: 54px }
+  .first .art svg + svg { margin-left: -24px }
+  .first .name { font-size: 22px; white-space: nowrap }
+  .first .go { justify-self: start; min-height: 44px; padding: 0 24px; font-size: 18px; margin: 2px 0 4px }
   .install { padding: 10px 14px; gap: 12px; border-radius: 16px }
   .install svg { width: 24px; height: 24px }
   .install p { font-size: 14px; line-height: 1.4 }
@@ -100,9 +124,9 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 /* A quiet copyright beside the parents link, styled like the privacy note */
 .for-parents .copyright { margin-left: 4px; opacity: .7 }
 
-/* ---------- "Coming up": what is next, a small drawing for each, with the sign-up for grown-ups ---------- */
+/* ---------- "Coming next in the full version": what is next, a small drawing for each, with the sign-up for grown-ups ---------- */
 .soon { display: flex; align-items: center; gap: 18px; padding: 4px 6px }
-.soon h2 { margin: 0; flex: none; font: 800 24px/1 var(--font-display) }
+.soon h2 { margin: 0; flex: none; font: 800 24px/1.05 var(--font-display); text-wrap: balance }
 .soon .btn { flex: none }
 .topics { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 10px }
 .topics button { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; background: none; border: 0; border-radius: 10px;
@@ -133,18 +157,37 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .game .line { line-height: 1.3 }
   .game { padding-top: 7px; padding-bottom: 8px }
   .soon { gap: 8px; padding: 4px 4px 0 }
-  .soon h2 { font-size: 21px }
+  .soon h2 { font-size: 18px }
   .soon .btn { min-height: 40px; padding: 0 12px; font-size: 14px }
-  .topics { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px }
-  .topics button { flex-direction: column; justify-content: flex-start; gap: 4px; font-size: 12px; text-align: center }
-  .topics svg { width: 48px; height: 46px }
+  .topics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px }
+  .topics button { flex-direction: column; justify-content: flex-start; gap: 4px; font-size: 11px; letter-spacing: -.02em; text-align: center }
+  .topics svg { width: 42px; height: 40px }
   .privacy { font-size: 11.5px; line-height: 1.35 }
   .install { display: none }
 }
 /* Safari on its side is the shortest */
 @media (min-width: 900px) and (max-height: 800px) {
   .soon { padding: 2px 6px; gap: 14px }
+  .soon h2 { font-size: 18px }
   .soon .btn { min-height: 40px; font-size: 15px; padding: 0 14px }
   .topics button { font-size: 14px; gap: 6px }
   .install { padding: 5px 16px }
+}
+/* ...so the two games on the right lie on their sides too: friends on the left, words beside them */
+@media (min-width: 900px) and (max-height: 860px) and (orientation: landscape) {
+  .game:not(.first) { display: grid; grid-template-columns: 132px 1fr; grid-template-rows: 1fr auto auto auto 1fr; column-gap: 14px; row-gap: 6px; padding: 8px 16px 8px 12px }
+  .game:not(.first) .art { grid-row: 1 / -1; align-self: center; height: auto; gap: 0 }
+  .game:not(.first) .art svg { width: 64px; height: 64px }
+  .game:not(.first) .art svg + svg { margin-left: -28px }
+  .game:not(.first) .art svg:nth-child(2) { transform: translateY(-14px) }
+  .game:not(.first) .chip { grid-row: 2; padding: 5px 9px }
+  .game:not(.first) .name { grid-row: 3; font-size: 25px }
+  .game:not(.first) .line { grid-row: 4; font-size: 15px; line-height: 1.3 }
+  .first { gap: 7px; padding: 8px 20px }
+  .first .art { margin: 12px 0 0 }
+  .first .art svg { width: 108px; height: 108px }
+  .first .art svg:nth-child(2) { transform: translateY(-10px) }
+  .first .name { font-size: 42px }
+  .first .line { font-size: 17px }
+  .first .go { min-height: 54px; font-size: 22px; margin-top: 4px }
 }

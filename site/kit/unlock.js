@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * "For grown-ups" box for things that aren't for sale yet: the price on the steps and skips lock, and the topics in the
- * home page's "Coming up" card. Opening it counts one anonymous tap per topic per device (kit/plays.js), so we learn
+ * home page's "Coming soon" card. Opening it counts one anonymous tap per topic per device (kit/plays.js), so we learn
  * what parents want; its button opens the sign-up form on Google Forms and passes nothing to it.
  * Nothing is sold here: no price is charged and nobody types anything on our site.
  */
@@ -10,13 +10,13 @@ import { countWanted } from './plays.js';
 export const FORM = 'https://forms.gle/3yCHtEfHkL5ee5Nr6';
 
 /** @typedef {'steps' | 'intervals' | 'sharps' | 'dynamics' | 'words' | 'composers'} Topic */
-/** `made` = it exists already and only the payment is missing, so only then may the box say "Almost ready!". */
+/** `made` = it exists already and only the payment is missing, so only then may the box say it is almost ready and name the price. */
 export const TOPICS = /** @type {const} */ ({
   steps: { name: 'Steps and skips', made: true },
   intervals: { name: 'Intervals', made: false },
   sharps: { name: 'Sharps and flats', made: false },
   dynamics: { name: 'Loud and soft', made: false },
-  words: { name: 'Music words', made: false },
+  words: { name: 'Musical terms', made: false },
   composers: { name: 'Famous composers', made: false },
 });
 export const PRICE = '$4.99';
@@ -47,6 +47,6 @@ export function openUnlock(topic) {
   const t = TOPICS[topic];
   /** @type {HTMLElement} */ (box.querySelector('#unlockName')).textContent = t.name;
   /** @type {HTMLElement} */ (box.querySelector('#unlockSay')).textContent =
-    `${t.made ? 'Almost ready!' : 'Coming soon!'}\nJoin the list for the founding price.`;
+    `${t.made ? `Almost ready, for ${PRICE}!` : 'Coming soon!'}\nJoin the list for the founding price.`;
   if (!box.open) box.showModal();
 }

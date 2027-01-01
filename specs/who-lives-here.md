@@ -4,7 +4,7 @@ Levels 1 and 2. Tests: `tests/e2e/test_who_lives_here.py`.
 
 1. A game is ten rounds. Each round earns a sticker of its friend(s), with a gold star if it was right first try.
    The whole star shows, also on a phone: the next empty circle never covers it.
-2. The shared setup screen comes first (see kit.md): friends and level. Only the chosen friends come up.
+2. The shared setup screen comes first, except on a device's first game (see kit.md 30a): friends and level. Only the chosen friends come up.
    During play there are no settings buttons on screen, only the settings icon, which brings the setup screen back.
 
 ## Level 1
