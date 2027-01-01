@@ -47,6 +47,10 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
 26. Finishing a whole game in Note Flash or Who Lives Here? adds one to this device's count.
 27. Only the public site sends, and only milestones 1 to 10 ("home-play-3", "tab-play-10plus"): no id, cookie or referrer.
 28. The beta copy and local testing never send anything.
+28a. How far visitors get is counted the same way, each once per device (tests/e2e/test_visits.py): "visit-home" (the home
+    page opened), "visit-started" (the first friend, key or answer tapped in any game), "visit-met-friends" (in Meet the
+    Friends, every friend on screen met, or Next tapped after meeting at least one) and "visit-signup" (a link to the
+    sign-up form tapped). Opening a game without tapping anything is not a start.
 29. The home page says plainly what is counted. Taps on locked and coming-up topics: see unlock.md.
 
 ## Shared setup screen (settings.js rules, setup.js screen)

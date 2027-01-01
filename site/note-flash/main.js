@@ -17,7 +17,7 @@ import { load, save, recordRound, recordGame, weightOf } from '../kit/rewards.js
 import { setup } from '../kit/setup.js';
 import { pianoKeys } from '../kit/settings.js';
 import { enableOffline } from '../kit/offline.js';
-import { countFinishedGame } from '../kit/plays.js';
+import { countFinishedGame, countVisit } from '../kit/plays.js';
 
 const ROUNDS = 10;
 const rand = randomFromLink();
@@ -111,6 +111,7 @@ function nextCard() {
  */
 function answer(letter, el, keyIndex) {
   if (state.locked) return;
+  countVisit('started');
   const n = NOTES[state.target];
   const exact = keyIndex !== undefined;
   const right = exact ? keyIndex === state.target : letter === n.letter;

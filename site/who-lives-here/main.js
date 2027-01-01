@@ -17,7 +17,7 @@ import { load, save, recordRound, recordGame, weightOf, earnedLevelUp } from '..
 import { hasStepOrSkip } from '../kit/settings.js';
 import { setup } from '../kit/setup.js';
 import { enableOffline } from '../kit/offline.js';
-import { countFinishedGame } from '../kit/plays.js';
+import { countFinishedGame, countVisit } from '../kit/plays.js';
 import { CHANNEL } from '../kit/channel.js';
 import { openUnlock } from '../kit/unlock.js';
 
@@ -182,6 +182,7 @@ function askInterval() {
 /** @param {number} i  @param {HTMLElement} el */
 function chooseAnimal(i, el) {
   if (state.locked || state.phase !== 'id') return;
+  countVisit('started');
   const n = NOTES[i], target = state.notes[state.idx], x = xsFor()[state.idx];
   state.tries++;
   if (i === target) {

@@ -9,6 +9,7 @@ import { charSVG, clownfish } from '../kit/characters.js';
 import { Sound } from '../kit/sound.js';
 import { $, radioGroup, memory, hasKeyboard, reducedMotion, replay } from '../kit/ui.js';
 import { enableOffline } from '../kit/offline.js';
+import { countVisit } from '../kit/plays.js';
 import { worldMarkup } from '../kit/world.js';
 import '../kit/rewards.js'; // dresses the friends in what this kid bought
 
@@ -151,11 +152,16 @@ function buildPiano() {
 }
 
 /* ---------- Every input ends up here ---------- */
+/** Friends met since this page opened. @type {Set<number>} */
+const met = new Set();
 /** @param {number} i  @param {{ sound?: boolean }} [opts] */
 function onNote(i, { sound = true } = {}) {
   state.sel = i;
   if (sound) Sound.play(NOTES[i].midi);
   applySel(true);
+  met.add(i);
+  countVisit('started');
+  if (visible().every(f => met.has(f))) countVisit('met-friends');
   if (!state.touched) { state.touched = true; $('#hint').classList.add('gone'); }
 }
 
@@ -315,6 +321,8 @@ function leaveEveryoneOnAPhone() {
 phoneWidth.addEventListener('change', leaveEveryoneOnAPhone);
 
 /* ---------- Buttons ---------- */
+// Going on to the game after meeting a friend also finishes the introduction; going straight past it doesn't.
+$('#nextBtn').addEventListener('click', () => { if (met.size) countVisit('met-friends'); });
 $('#replayBtn').addEventListener('click', () => onNote(state.sel));
 let parading = false;
 $('#paradeBtn').addEventListener('click', async () => {

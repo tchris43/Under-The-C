@@ -1,4 +1,9 @@
 """Small helpers shared by the browser tests."""
+import mimetypes
+from urllib.parse import parse_qs, urlparse
+
+from conftest import SITE
+
 LETTER_OF = "CDEFGABCDEFGABC"  # note index -> letter, matching site/kit/notes.js
 LEFT = set(range(0, 8))
 RIGHT = set(range(7, 15))
@@ -52,3 +57,42 @@ def play(page, answer, rounds=10):
         seen.append(answer(page))
         skip(page)
     return seen
+
+
+# ---------- What the public site counts ----------
+def sent_from(browser_setup, root, visit):
+    """Runs visit(page, site) on a copy that believes it is notefriends.app (root "/") or its beta ("/beta/").
+    Returns what it tried to send to other sites, as (url, headers); nothing really leaves."""
+    browser, _ = browser_setup
+    context = browser.new_context(service_workers="block")
+    sent = []
+
+    def serve(route):
+        u = urlparse(route.request.url)
+        if u.hostname != "notefriends.app":
+            if u.hostname != "forms.gle":  # the sign-up form opens in its own tab
+                sent.append((route.request.url, route.request.headers))
+            return route.fulfill(status=200, body="")
+        path = u.path.removeprefix("/beta")
+        file = SITE / (path.lstrip("/") + ("index.html" if path.endswith("/") else ""))
+        return route.fulfill(body=file.read_bytes(), content_type=mimetypes.guess_type(file.name)[0] or "text/plain")
+
+    context.route("**/*", serve)
+    page = context.new_page()
+    try:
+        visit(page, f"https://notefriends.app{root}")
+        page.wait_for_timeout(100)
+        return sent
+    finally:
+        context.close()
+
+
+def names(sent):
+    """The count names, after checking each one went to GoatCounter with nothing else attached."""
+    out = []
+    for url, _ in sent:
+        u = urlparse(url)
+        query = parse_qs(u.query)
+        assert u.hostname == "under-the-c.goatcounter.com" and set(query) == {"p", "e"} and query["e"] == ["true"], url
+        out.append(query["p"][0].removeprefix("/"))
+    return out

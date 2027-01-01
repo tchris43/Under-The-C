@@ -14,5 +14,5 @@ Tests: `tests/e2e/test_unlock.py`.
    says the same as the lock. The others aren't made yet, so the box says "Coming soon!".
 6. Each tap counts once per topic per device, as "want-steps", "want-intervals" and so on, from the public site only,
    with no id, cookie or referrer. A tap on "Join the waitlist" (home or "For parents") counts the same way, as
-   "want-full-version". The privacy notes say so.
+   "want-full-version". Both sign-up links also count once per device as "visit-signup" (kit.md, 28a). The privacy notes say so.
 7. The box fits an iPad and a phone.
