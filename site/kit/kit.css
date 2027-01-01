@@ -68,7 +68,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 /* Sticker row */
 .progress { display: flex; align-items: center; gap: 12px }
 .progress .count { font: 800 18px/1 var(--font-display); color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums }
-.slots { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; flex: 1; min-width: 0 }
+/* minmax(0, ...): in Safari plain 1fr columns grew with the row's height and slid the last circles over the star count */
+.slots { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: center; gap: 6px; flex: 1; min-width: 0 }
 .slot { aspect-ratio: 1; border-radius: 50%; background: var(--slot); display: grid; place-items: center; position: relative; max-width: 52px }
 .slot.now { box-shadow: 0 0 0 3px var(--accent) }
 .slot svg { width: 92%; height: 92%; overflow: visible }
