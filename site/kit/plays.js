@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * Counting finished games, privately.
+ * Counting finished games, and how far visitors get, privately.
  *
  * Each device counts its own finished games (a game = all ten rounds). On the public site only, when a
  * device finishes its 1st, 2nd ... 10th game, one anonymous milestone such as "home-play-4" is sent to
@@ -47,6 +47,23 @@ export function countWanted(topic) {
   if (seen.includes(topic)) return;
   memory.set('wanted', [...seen, topic].join(','));
   if (shouldSend({ code: COUNTER_CODE, host: location.hostname, channel: CHANNEL, n: 1 })) send(`want-${topic}`);
+}
+
+/** How far a visitor got: opened the home page, tapped something in any game, met the friends, tapped a sign-up link. */
+/** @typedef {'home' | 'started' | 'met-friends' | 'signup'} Visit */
+/** Already counted on this page, so a device that blocks storage doesn't send one for every tap. @type {Set<Visit>} */
+const visited = new Set();
+/**
+ * Call when a visitor reaches a step. Counted once per step per device, as "visit-home", "visit-started",
+ * "visit-met-friends" or "visit-signup", from the public site only. The steps are never linked to each other. @param {Visit} step
+ */
+export function countVisit(step) {
+  if (visited.has(step)) return;
+  visited.add(step);
+  const seen = memory.get('visited', '').split(',').filter(Boolean);
+  if (seen.includes(step)) return;
+  memory.set('visited', [...seen, step].join(','));
+  if (shouldSend({ code: COUNTER_CODE, host: location.hostname, channel: CHANNEL, n: 1 })) send(`visit-${step}`);
 }
 
 /** Call when a kid finishes a whole game. Returns this device's finished-game count. */

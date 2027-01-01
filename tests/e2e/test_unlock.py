@@ -1,12 +1,8 @@
 """The price test (specs/unlock.md): a priced lock on steps and skips, and the "Coming soon" topics, open a box for
 grown-ups that links to the sign-up form. Taps are counted anonymously, from the public site only."""
-import mimetypes
-from urllib.parse import parse_qs, urlparse
-
 import pytest
 
-from conftest import SITE
-from helpers import answer_who, clean, fast_timers, play
+from helpers import answer_flash, answer_who, clean, fast_timers, names, play, sent_from
 
 FORM = "https://forms.gle/3yCHtEfHkL5ee5Nr6"
 SIZES = {"ipad-portrait": (810, 1080), "ipad-landscape": (1080, 810), "phone": (390, 844)}
@@ -95,45 +91,17 @@ def test_the_box_fits_the_screen(browser_setup, base_url, size):
         context.close()
 
 
-def counted(browser_setup, root, tap=None):
-    """Taps the lock twice and one topic on a copy that believes it is notefriends.app; returns what was sent out.
-    `tap` replaces those taps with its own."""
-    browser, _ = browser_setup
-    context = browser.new_context(service_workers="block")
-    sent = []
-
-    def serve(route):
-        u = urlparse(route.request.url)
-        if u.hostname != "notefriends.app":
-            if u.hostname != "forms.gle":  # the sign-up form opens in its own tab
-                sent.append((route.request.url, route.request.headers))
-            return route.fulfill(status=200, body="")
-        path = u.path.removeprefix("/beta")
-        file = SITE / (path.lstrip("/") + ("index.html" if path.endswith("/") else ""))
-        return route.fulfill(body=file.read_bytes(), content_type=mimetypes.guess_type(file.name)[0] or "text/plain")
-
-    context.route("**/*", serve)
-    page = context.new_page()
-    try:
-        if tap:
-            tap(page, f"https://notefriends.app{root}")
-            page.wait_for_timeout(100)
-            return sent
-        for _ in range(2):  # the same device again: still one count
-            page.goto(f"https://notefriends.app{root}who-lives-here/?lock")
-            page.click("#unlockBtn")
-        page.goto(f"https://notefriends.app{root}")
-        page.click('.topics [data-topic="intervals"]')
-        page.wait_for_timeout(100)
-        return sent
-    finally:
-        context.close()
+def tap_locks(page, site):
+    for _ in range(2):  # the same device again: still one count
+        page.goto(site + "who-lives-here/?lock")
+        page.click("#unlockBtn")
+    page.goto(site)
+    page.click('.topics [data-topic="intervals"]')
 
 
 def test_public_taps_are_counted_once_per_topic_with_nothing_about_the_device(browser_setup):
-    sent = counted(browser_setup, "/")
-    assert [urlparse(u).hostname for u, _ in sent] == ["under-the-c.goatcounter.com"] * 2
-    assert [parse_qs(urlparse(u).query) for u, _ in sent] == [{"p": ["/want-steps"], "e": ["true"]}, {"p": ["/want-intervals"], "e": ["true"]}]
+    sent = sent_from(browser_setup, "/", tap_locks)
+    assert names(sent) == ["want-steps", "visit-home", "want-intervals"]
     assert all("referer" not in h and "cookie" not in h for _, h in sent)
 
 
@@ -146,11 +114,56 @@ def tap_waitlist(page, site):
 
 def test_the_waitlist_button_counts_as_want_full_version(browser_setup):
     # Counter-example: parents tap "Join the waitlist" and the counts say nobody did.
-    sent = counted(browser_setup, "/", tap_waitlist)
-    assert [parse_qs(urlparse(u).query) for u, _ in sent] == [{"p": ["/want-full-version"], "e": ["true"]}]
+    sent = sent_from(browser_setup, "/", tap_waitlist)
+    assert names(sent) == ["visit-home", "want-full-version", "visit-signup"]
     assert all("referer" not in h and "cookie" not in h for _, h in sent)
 
 
 def test_beta_taps_are_never_sent(browser_setup):
-    assert counted(browser_setup, "/beta/", tap_waitlist) == []
-    assert counted(browser_setup, "/beta/") == []
+    assert sent_from(browser_setup, "/beta/", tap_waitlist) == []
+    assert sent_from(browser_setup, "/beta/", tap_locks) == []
+
+
+QUIZZES = {"who-lives-here/": answer_who, "note-flash/": answer_flash}
+
+
+def finish(page, site, game):
+    fast_timers(page)
+    page.goto(site + game)
+    page.click("#playBtn")
+    assert not page.locator(".invite").is_visible()
+    play(page, QUIZZES[game])
+    page.wait_for_selector("#finish:not([hidden])")
+
+
+@pytest.mark.parametrize("game", QUIZZES)
+@pytest.mark.parametrize("size", [*SIZES.values(), (1080, 740), (390, 664)])
+def test_a_finished_game_invites_grown_ups_below_the_card(browser_setup, base_url, size, game):
+    browser, _ = browser_setup
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+    page = context.new_page()
+    try:
+        finish(page, base_url, game)
+        assert page.locator(".invite p").inner_text() == "Grown-ups: want more? Be first to get the full version at a founding price."
+        link = page.get_by_role("link", name="Join the list")
+        assert link.get_attribute("href") == FORM and link.get_attribute("target") == "_blank"
+        assert set(link.get_attribute("rel").split()) >= {"noopener", "noreferrer"}
+        b, card = page.locator(".invite").bounding_box(), page.locator("#stage").bounding_box()
+        assert b["x"] >= 0 and b["x"] + b["width"] <= size[0] and b["y"] + b["height"] <= size[1], "all on screen"
+        assert b["y"] >= card["y"] + card["height"] - 1, "below the card, away from the kid's buttons"
+        assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"), "the page scrolls"
+        page.click("#againBtn")
+        assert not page.locator(".invite").is_visible(), "gone when the next game starts"
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("game", QUIZZES)
+def test_the_finish_invitation_has_its_own_count(browser_setup, game):
+    def visit(page, site):
+        finish(page, site, game)
+        for _ in range(2):  # the same device again: still one count
+            with page.context.expect_page():
+                page.get_by_role("link", name="Join the list").click()
+    assert names(sent_from(browser_setup, "/", visit)) == ["visit-started", "tab-play-1", "want-list-finish", "visit-signup"]
+    assert sent_from(browser_setup, "/beta/", visit) == []

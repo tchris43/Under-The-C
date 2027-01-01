@@ -22,4 +22,5 @@ Its sea view is called "Under the C", a play on words: the sea friends live belo
    the big tree stands on it); the ground is only drawn when land friends are on screen.
 6. Parade plays every friend on screen from low to high, then cheers.
 7. Laptop: the piano rows play the keys (shown on the keys); Note letters mode types A–G; arrows walk up and down.
+7a. Meeting every friend on screen, or tapping Next after meeting one, counts as finishing (kit.md, 28a).
 8. No spoken voice. Only piano sounds.
