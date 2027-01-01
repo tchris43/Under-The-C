@@ -1,4 +1,4 @@
-"""The price test (specs/unlock.md): a priced lock on steps and skips, and the "Coming up" topics, open a box for
+"""The price test (specs/unlock.md): a priced lock on steps and skips, and the "Coming soon" topics, open a box for
 grown-ups that links to the sign-up form. Taps are counted anonymously, from the public site only."""
 import mimetypes
 from urllib.parse import parse_qs, urlparse
@@ -62,7 +62,7 @@ def test_beta_keeps_steps_and_skips_open_unless_the_link_asks_for_the_lock(page,
 
 
 @pytest.mark.parametrize("topic,name", [("intervals", "Intervals"), ("sharps", "Sharps and flats"), ("dynamics", "Loud and soft"),
-                                        ("words", "Music words"), ("composers", "Famous composers")])
+                                        ("words", "Musical terms"), ("composers", "Famous composers")])
 def test_each_coming_up_topic_opens_the_box(page, base_url, topic, name):
     # These don't exist yet, so the box must not say "Almost ready!".
     page.goto(base_url)

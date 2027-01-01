@@ -19,7 +19,7 @@ enableOffline();
 
 countWaitlist();
 
-// Each "Coming up" topic opens the box for grown-ups
+// Each "Coming soon" topic opens the box for grown-ups
 document.querySelectorAll('.topics button').forEach(b => b.addEventListener('click', () => {
   openUnlock(/** @type {import('./kit/unlock.js').Topic} */ (/** @type {HTMLElement} */ (b).dataset.topic));
 }));

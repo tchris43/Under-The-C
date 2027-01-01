@@ -100,7 +100,7 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 /* A quiet copyright beside the parents link, styled like the privacy note */
 .for-parents .copyright { margin-left: 4px; opacity: .7 }
 
-/* ---------- "Coming up": what is next, a small drawing for each, with the sign-up for grown-ups ---------- */
+/* ---------- "Coming soon": what is next, a small drawing for each, with the sign-up for grown-ups ---------- */
 .soon { display: flex; align-items: center; gap: 18px; padding: 4px 6px }
 .soon h2 { margin: 0; flex: none; font: 800 24px/1 var(--font-display) }
 .soon .btn { flex: none }

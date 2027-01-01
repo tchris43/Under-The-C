@@ -104,11 +104,11 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 47. On a phone each tile's three friends sit in one row, and its label is a snug pill, not a bar across the card.
 48. The very bottom of the page is left free for a small link.
 
-## One home page, and what is coming up (index.html, home.css) — tests/e2e/test_home.py
+## One home page, and what is coming soon (index.html, home.css) — tests/e2e/test_home.py
 49. The public site and the beta copy (/beta/) show the same home page: "Start here" Meet the Friends, "Levels 1 and 2"
     Who Lives Here? (its line mentions steps and skips) and "Level 3" Note Flash.
-50. Under them, a "Coming up" row with the same list as the ad (intervals, sharps and flats, loud and soft, music words
-    like allegro, famous composers), each a small drawing with its words and no box around it, a button that opens the box in unlock.md, and a "Join the waitlist" button that opens the sign-up form on
+50. Under them, a "Coming soon" row with the same list as the ad (intervals, sharps and flats, loud and soft, musical
+    terms, famous composers), each a small drawing with its words and no box around it, a button that opens the box in unlock.md, and a "Join the waitlist" button that opens the sign-up form on
     Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
 51. Everything is on the first screen with no scrolling, at every size in 37.
 52. The iPad offline tip shows on an iPad or laptop, not on a phone.
