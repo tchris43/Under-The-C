@@ -143,3 +143,27 @@ def test_on_an_ipad_the_celebration_fills_the_card(browser_setup, base_url, size
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"), "the page scrolls"
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("size", [(390, 664), (375, 553), (360, 640)])
+@pytest.mark.parametrize("game", GAMES)
+def test_on_a_short_phone_nothing_in_the_celebration_is_cut_off(browser_setup, base_url, size, game):
+    # Counter-example: Note Flash in a phone's browser, where the title poked out of the top of the card and the
+    # buttons out of the bottom. Beta's "Level up!" line makes the card fullest, so it is shown here too.
+    browser, _ = browser_setup
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+    page = context.new_page()
+    try:
+        GAMES[game](page, base_url)
+        end_entrance(page)
+        page.evaluate("document.querySelector('#levelUp')?.removeAttribute('hidden')")
+        card = page.locator("#finish").bounding_box()
+        parts = page.locator("#finish > *").evaluate_all(
+            "els => els.filter(e => e.offsetParent !== null).map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom] })")
+        assert min(t for t, _ in parts) >= card["y"], "the top is cut off"
+        assert max(b for _, b in parts) <= card["y"] + card["height"], "the bottom is cut off"
+        invite = page.locator(".invite").bounding_box()
+        assert invite["y"] + invite["height"] <= size[1], "the invitation is on screen"
+        assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"), "the page scrolls"
+    finally:
+        context.close()

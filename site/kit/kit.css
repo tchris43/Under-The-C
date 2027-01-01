@@ -200,7 +200,12 @@ body:not(.kb) .kbtip { display: none }
   .finish .earned .got { font-size: 17px; white-space: nowrap }
   .finish .earned .your { display: none }
   .finish .btn { min-height: 44px; padding: 0 12px; font-size: 15px }
-  .finish-btns { flex-wrap: nowrap }
+  .finish .finish-btns { flex-wrap: nowrap }
+}
+/* A small phone whose letters run wide: a little smaller, so each row of buttons stays one row */
+@container (max-height: 520px) and (max-width: 345px) {
+  .finish .btn { padding: 0 10px; gap: 6px; font-size: 14px; white-space: nowrap }
+  .finish .earned .got { font-size: 16px }
 }
 .finish-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
 /* The invitation for grown-ups (kit/unlock.js) shows in the finished game's hidden answer area, and only then */
@@ -282,6 +287,12 @@ body[data-screen="play"] .stage .staff { margin-top: 0 }
   body[data-screen="play"] .game { container-type: inline-size }
   body[data-screen="play"] .stage { flex: 3 1 0; max-height: calc((100cqw - 6px) * 470 / 600 + 60px) }
   body[data-screen="play"] :is(.answer-area, .choices) { flex: 1 1 0 }
+}
+/* A short phone: when the game is done its card takes room from the hidden answers, so nothing in "You did it!" is cut
+   off. 300px holds every line, with "Level up!"; 64px keeps room for the invitation under the card. */
+@media (orientation: portrait) and (max-width: 560px) {
+  body[data-screen="play"] .game:has(.finish:not([hidden])) .stage { min-height: 300px }
+  body[data-screen="play"] .game:has(.finish:not([hidden])) :is(.answer-area, .choices) { min-height: 64px }
 }
 
 /* The friends' world (kit/world.js): night stars, bubbles rising, seaweed swaying */
