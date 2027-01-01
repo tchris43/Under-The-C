@@ -301,7 +301,6 @@ function setSection(v) {
   if (!(v in SECTIONS)) return;
   state.section = /** @type {Section} */ (v);
   memory.set('sea-section', v);
-  $('#tagline').textContent = SECTIONS[state.section].tag;
   if (!visible().includes(state.sel)) state.sel = MIDDLE_C;
   buildPiano(); updateTip(); buildScene();
 }

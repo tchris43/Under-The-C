@@ -5,12 +5,13 @@ Tests: `tests/e2e/test_unlock.py`.
 
 1. On the public site, steps and skips (Who Lives Here? Level 2) is locked. Its setup screen shows Level 1 and a button
    with a lock: "Unlock steps and skips, $4.99". Everything else is free.
-2. Tapping the lock opens a box marked "For grown-ups": "Steps and skips. Almost ready! Join the list for the founding
+2. Tapping the lock opens a box marked "For grown-ups": "Steps and skips. Almost ready, for $4.99! Join the list for the founding
    price." with "Join the list" (the sign-up form, in a new tab, passing nothing to it) and "Not now".
 3. The locked level can't be reached another way: a device that saved Level 2 goes back to Level 1, and quick answers
    don't level up into it.
 4. The beta copy keeps steps and skips open for the teacher's students. Adding ?lock to its link shows the lock.
-5. On the home page each "Coming soon" topic opens the same box. Those aren't made yet, so it says "Coming soon!".
+5. On the home page each topic under "Coming next in the full version" opens the same box. Steps and skips comes first and
+   says the same as the lock. The others aren't made yet, so the box says "Coming soon!".
 6. Each tap counts once per topic per device, as "want-steps", "want-intervals" and so on, from the public site only,
    with no id, cookie or referrer. A tap on "Join the waitlist" (home or "For parents") counts the same way, as
    "want-full-version". The privacy notes say so.

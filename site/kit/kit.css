@@ -86,6 +86,8 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-body
 /* The quiz staff sits in the friends' world: the strip above it (the question and Hear button) is sky */
 .stage > .sheet:has(> .staff) { background: var(--sky-top) }
 .ask { position: absolute; left: 16px; top: 14px; right: 150px; font: 800 clamp(18px, 2.6vw, 24px)/1.1 var(--font-display); color: var(--sheet-ink) }
+/* The one-line hint on the first question of a device's first game */
+.ask.hint { right: auto; max-width: calc(100% - 170px); padding: 10px 16px; margin: -4px 0 0 -4px; border: 3px solid #27213D; border-radius: 16px; background: #FFD65C; color: #27213D }
 .hear.btn { position: absolute; right: 14px; top: 12px; min-height: 44px; padding: 0 14px; background: #FFFFFF; color: #27213D; border-color: #27213D; box-shadow: 0 4px 0 #27213D }
 .note-g, .ghost { transition: opacity .3s }
 .cur-ring { fill: none; stroke: var(--accent); stroke-width: 5; transform-box: fill-box; transform-origin: 50% 50%; animation: pulse 1.2s ease-in-out infinite }
@@ -137,6 +139,7 @@ body:not(.kb) .kbtip { display: none }
 @media (max-width: 560px) {
   .slots { gap: 4px }
   .ask { right: 64px }
+  .ask.hint { max-width: calc(100% - 92px); padding: 9px 12px }
   .hear.btn span { display: none }
   .seg button { padding: 0 10px; font-size: 14px }
 }

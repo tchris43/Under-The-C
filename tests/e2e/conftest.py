@@ -18,6 +18,10 @@ SITE = Path(__file__).resolve().parents[2] / "site"
 BROWSERS = [b.strip() for b in os.environ.get("BROWSERS", "chromium").split(",") if b.strip()]
 
 
+PLAYED_BEFORE = """for (const copy of ['under-the-c', 'under-the-c-beta']) for (const [k, v] of [['who-level', '1'], ['flash-mode', 'pad']])
+  if (localStorage.getItem(`${copy}:${k}`) === null) localStorage.setItem(`${copy}:${k}`, v);"""
+
+
 class _QuietHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -68,6 +72,15 @@ def browser_setup(request, pw):
         options.pop("default_browser_type", None)
     else:
         options = {"viewport": {"width": 1100, "height": 1200}}
+    # Most tests are about a device that has played before, which opens a quiz game on the setup screen.
+    # A brand-new device (test_first_game.py) asks for its page with browser.new_device(...).
+    browser.new_device = browser.new_context
+
+    def played_before(**kwargs):
+        context = browser.new_device(**kwargs)
+        context.add_init_script(PLAYED_BEFORE)
+        return context
+    browser.new_context = played_before
     yield browser, options
     browser.close()
 

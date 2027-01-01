@@ -40,7 +40,7 @@ def test_says_whats_free_and_the_early_link_opens_the_form_in_a_new_tab_and_pass
     soon = " ".join(page.locator(".soon").text_content().split())  # the words, not their uppercase styling
     for words in ("The basics are free", "Meet the Friends, Who Lives Here? and Note Flash are free to play.",
                   "Steps and skips is in the full version, which is almost ready.",
-                  "Coming soon: intervals, sharps and flats, loud and soft, musical terms, and famous composers."):
+                  "Coming next in the full version: intervals, sharps and flats, loud and soft, musical terms, and famous composers."):
         assert words in soon, words
     assert "Story Mode" not in soon
     link = page.get_by_role("link", name="Join the waitlist")

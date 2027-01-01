@@ -1,9 +1,12 @@
 # Meet the Friends (site/under-the-sea/)
 
 The first game: meet the friends. Its title is "Meet the Friends" (the folder keeps its old name so links keep working).
-Its sea view is still called Under the Sea. Tests: `tests/e2e/test_under_the_sea.py`.
+Its sea view is called "Under the C", a play on words: the sea friends live below middle C. Tests: `tests/e2e/test_under_the_sea.py`.
 
-1. Opens on Under the Sea: the seven sea friends plus Charlie Cat, with matching piano keys.
+1. Opens on Under the C: the seven sea friends plus Charlie Cat, with matching piano keys. The picture's label says
+   "Under the C: below middle C" (left off on a phone), and Charlie's card says the sea friends live below him, under the C.
+1a. It is the introduction, not the game yet: the line under the title says "First, meet the friends. Then play!", and a
+   yellow "Next: play the game" button (just "Next" on a phone) is always there and goes to Who Lives Here?.
 2. Tapping a friend plays its note, makes it hop, highlights its line or space, and shows its card: letter, name, where it lives, story.
    Its piano key stays softly lit until another friend or key is chosen.
 3. Tapping a piano key does the same for that key's friend. Sliding across keys plays each one.
@@ -11,7 +14,7 @@ Its sea view is still called Under the Sea. Tests: `tests/e2e/test_under_the_sea
    When the scene is tall (an iPad held upright), the staff and friends grow into the sky instead of leaving it empty,
    and everything still fits on one screen. On an iPad on its side the sea and right-hand friends stay just as big.
    On a phone Everyone is hidden (fifteen keys and friends would be too small for small fingers); a phone that had
-   Everyone saved, or a window narrowed to phone width, goes back to Under the Sea.
+   Everyone saved, or a window narrowed to phone width, goes back to Under the C.
 5. Coco lives inside his circus tent in his space; Daisy has her hoop on the middle line; Finn lies between the bass clef dots.
    Donna Dog's dirt hole is in the space under the treble staff; Felix Fox naps on his log in the first space; one big tree
    holds Archie Ape, Bella Butterfly and Carl Chameleon. Every friend sits clearly on its own line or space.

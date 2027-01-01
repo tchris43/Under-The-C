@@ -5,7 +5,7 @@
  * Level 2: two notes. Name both friends, then decide: step or skip?
  *   step = next-door neighbours (line to space), skip = jump over one (line to line, space to space).
  * Ten rounds a game; a sticker for each, with a gold star when it was right first try.
- * The shared setup screen (kit/setup.js) comes first: friends and level.
+ * The shared setup screen (kit/setup.js) comes first: friends and level. A device's very first game skips it.
  */
 import { NOTES, yOf, spatialX, intervalKind } from '../kit/notes.js';
 import { charSVG } from '../kit/characters.js';
@@ -144,7 +144,9 @@ function askAnimal() {
   const target = state.notes[state.idx];
   const options = animalChoices(target, pool(), CHOICES, rand);
   state.askedAt = performance.now();
-  say(state.level === 1 ? 'Who lives here?' : state.idx === 0 ? 'Who lives on the first note?' : 'Who lives on the second note?');
+  const hint = screen.isFirst() && state.round === 0;
+  $('#ask').classList.toggle('hint', hint);
+  say(hint ? 'Tap who lives here!' : state.level === 1 ? 'Who lives here?' : state.idx === 0 ? 'Who lives on the first note?' : 'Who lives on the second note?');
   markCurrent();
   const ch = $('#choices');
   ch.className = 'choices';
@@ -313,6 +315,7 @@ function finish() {
   stickers.markCurrent($('#slots'), -1);
   state.phase = 'done';
   countFinishedGame();
+  if (screen.isFirst()) screen.finished();
   const r = recordGame(load());
   save(r);
   starTally.finish(state.gained, r.stars);
@@ -359,7 +362,7 @@ $('#againBtn').addEventListener('click', newGame);
 
 $('#changeBtn').addEventListener('click', screen.open);
 
-/* ---------- Start: the shared setup screen comes first, with this device's last choices ---------- */
+/* ---------- Start: a first game begins right away; after that the shared setup screen comes first ---------- */
 staff.innerHTML = staffMarkup();
-screen.open();
+screen.start();
 enableOffline();

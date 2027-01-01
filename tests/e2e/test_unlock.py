@@ -26,7 +26,7 @@ def test_the_lock_shows_the_price_and_opens_the_box(page, base_url):
     assert page.locator('#levelSeg [data-v="2"]').count() == 0
     assert page.locator("#unlockBtn").inner_text().strip() == "Unlock steps and skips, $4.99"
     page.click("#unlockBtn")
-    check_box(page, "Steps and skips", "Almost ready!")
+    check_box(page, "Steps and skips", "Almost ready, for $4.99!")
     page.click("#unlockClose")
     assert not page.locator("#unlockBox").is_visible()
     page.click("#playBtn")  # the free level still plays
@@ -68,6 +68,13 @@ def test_each_coming_up_topic_opens_the_box(page, base_url, topic, name):
     page.goto(base_url)
     page.click(f'.topics [data-topic="{topic}"]')
     check_box(page, name, "Coming soon!")
+    clean(page)
+
+
+def test_steps_and_skips_on_the_home_page_opens_its_priced_box(page, base_url):
+    page.goto(base_url)
+    page.click('.topics [data-topic="steps"]')
+    check_box(page, "Steps and skips", "Almost ready, for $4.99!")
     clean(page)
 
 
