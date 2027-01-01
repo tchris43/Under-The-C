@@ -200,7 +200,12 @@ body:not(.kb) .kbtip { display: none }
   .finish .earned .got { font-size: 17px; white-space: nowrap }
   .finish .earned .your { display: none }
   .finish .btn { min-height: 44px; padding: 0 12px; font-size: 15px }
-  .finish-btns { flex-wrap: nowrap }
+  .finish .finish-btns { flex-wrap: nowrap }
+}
+/* A small phone whose letters run wide: a little smaller, so each row of buttons stays one row */
+@container (max-height: 520px) and (max-width: 345px) {
+  .finish .btn { padding: 0 10px; gap: 6px; font-size: 14px; white-space: nowrap }
+  .finish .earned .got { font-size: 16px }
 }
 .finish-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center }
 /* The invitation for grown-ups (kit/unlock.js) shows in the finished game's hidden answer area, and only then */
