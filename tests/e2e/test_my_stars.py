@@ -314,3 +314,18 @@ def test_dressed_friends_still_sit_on_their_own_line_or_space(page, base_url):
     assert spots[True] == spots[False], "dressing a friend never moves it"
     for i, _, y in spots[True]:
         assert y == 320 - steps[i] * 20, f"{ids[i]} sits on its own line or space"
+
+
+@pytest.mark.parametrize("game,answer", [("who-lives-here/", answer_who), ("note-flash/", answer_flash)])
+def test_the_circles_never_cover_the_star_count_on_a_phone(page, base_url, game, answer):
+    # Counter-example: in Safari the circles grew after the first answer and the last ones hid the star by the count.
+    fast_timers(page)
+    page.set_viewport_size({"width": 390, "height": 664})
+    seed(page, base_url, stars=98, earned=98)
+    page.goto(base_url + game)
+    page.click("#playBtn")
+    for done in range(3):
+        last, count = page.locator(".slot").last.bounding_box(), page.locator("#starCount").bounding_box()
+        assert last["x"] + last["width"] <= count["x"], f"after {done} answers"
+        answer(page)
+        page.wait_for_selector(f'.slot.now[data-r="{done + 1}"]')
