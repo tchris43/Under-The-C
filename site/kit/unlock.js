@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * "For grown-ups" box for things that aren't for sale yet: the price on the steps and skips lock, and the topics in the
- * home page's "Coming up" card. Opening it counts one anonymous tap per topic per device (kit/plays.js), so we learn
+ * home page's "Coming soon" card. Opening it counts one anonymous tap per topic per device (kit/plays.js), so we learn
  * what parents want; its button opens the sign-up form on Google Forms and passes nothing to it.
  * Nothing is sold here: no price is charged and nobody types anything on our site.
  */
@@ -16,7 +16,7 @@ export const TOPICS = /** @type {const} */ ({
   intervals: { name: 'Intervals', made: false },
   sharps: { name: 'Sharps and flats', made: false },
   dynamics: { name: 'Loud and soft', made: false },
-  words: { name: 'Music words', made: false },
+  words: { name: 'Musical terms', made: false },
   composers: { name: 'Famous composers', made: false },
 });
 export const PRICE = '$4.99';
