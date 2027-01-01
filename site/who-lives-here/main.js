@@ -19,7 +19,7 @@ import { setup } from '../kit/setup.js';
 import { enableOffline } from '../kit/offline.js';
 import { countFinishedGame, countVisit } from '../kit/plays.js';
 import { CHANNEL } from '../kit/channel.js';
-import { openUnlock } from '../kit/unlock.js';
+import { openUnlock, showInvite } from '../kit/unlock.js';
 
 /** Steps and skips (Level 2) sit behind a priced lock on the public site. The beta copy keeps them open for the
  *  teacher's students; adding ?lock to its link shows the lock there too, to try it. */
@@ -313,6 +313,7 @@ function finish() {
   $('#finish').hidden = false;
   $('#noteG').innerHTML = ''; $('#revealG').innerHTML = ''; $('#arcG').innerHTML = ''; $('#homes').innerHTML = '';
   $('#choices').innerHTML = '';
+  showInvite($('#choices'));
   stickers.markCurrent($('#slots'), -1);
   state.phase = 'done';
   countFinishedGame();

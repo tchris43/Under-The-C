@@ -2,7 +2,7 @@
 grown-ups that links to the sign-up form. Taps are counted anonymously, from the public site only."""
 import pytest
 
-from helpers import answer_who, clean, fast_timers, names, play, sent_from
+from helpers import answer_flash, answer_who, clean, fast_timers, names, play, sent_from
 
 FORM = "https://forms.gle/3yCHtEfHkL5ee5Nr6"
 SIZES = {"ipad-portrait": (810, 1080), "ipad-landscape": (1080, 810), "phone": (390, 844)}
@@ -122,3 +122,48 @@ def test_the_waitlist_button_counts_as_want_full_version(browser_setup):
 def test_beta_taps_are_never_sent(browser_setup):
     assert sent_from(browser_setup, "/beta/", tap_waitlist) == []
     assert sent_from(browser_setup, "/beta/", tap_locks) == []
+
+
+QUIZZES = {"who-lives-here/": answer_who, "note-flash/": answer_flash}
+
+
+def finish(page, site, game):
+    fast_timers(page)
+    page.goto(site + game)
+    page.click("#playBtn")
+    assert not page.locator(".invite").is_visible()
+    play(page, QUIZZES[game])
+    page.wait_for_selector("#finish:not([hidden])")
+
+
+@pytest.mark.parametrize("game", QUIZZES)
+@pytest.mark.parametrize("size", [*SIZES.values(), (1080, 740), (390, 664)])
+def test_a_finished_game_invites_grown_ups_below_the_card(browser_setup, base_url, size, game):
+    browser, _ = browser_setup
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+    page = context.new_page()
+    try:
+        finish(page, base_url, game)
+        assert page.locator(".invite p").inner_text() == "Grown-ups: want more? Be first to get the full version at a founding price."
+        link = page.get_by_role("link", name="Join the list")
+        assert link.get_attribute("href") == FORM and link.get_attribute("target") == "_blank"
+        assert set(link.get_attribute("rel").split()) >= {"noopener", "noreferrer"}
+        b, card = page.locator(".invite").bounding_box(), page.locator("#stage").bounding_box()
+        assert b["x"] >= 0 and b["x"] + b["width"] <= size[0] and b["y"] + b["height"] <= size[1], "all on screen"
+        assert b["y"] >= card["y"] + card["height"] - 1, "below the card, away from the kid's buttons"
+        assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1"), "the page scrolls"
+        page.click("#againBtn")
+        assert not page.locator(".invite").is_visible(), "gone when the next game starts"
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("game", QUIZZES)
+def test_the_finish_invitation_has_its_own_count(browser_setup, game):
+    def visit(page, site):
+        finish(page, site, game)
+        for _ in range(2):  # the same device again: still one count
+            with page.context.expect_page():
+                page.get_by_role("link", name="Join the list").click()
+    assert names(sent_from(browser_setup, "/", visit)) == ["visit-started", "tab-play-1", "want-list-finish", "visit-signup"]
+    assert sent_from(browser_setup, "/beta/", visit) == []

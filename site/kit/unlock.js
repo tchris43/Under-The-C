@@ -28,6 +28,24 @@ export function countWaitlist() {
   document.querySelectorAll('[data-waitlist]').forEach(a => a.addEventListener('click', () => { countWanted('full-version'); countVisit('signup'); }));
 }
 
+/** @type {HTMLElement | null} */
+let invite = null;
+/**
+ * The invitation for grown-ups when a game is finished. It sits in `area`, the answer area under the "You did it!" card,
+ * away from the kid's buttons, and shows only while that card does (kit.css). A tap counts as "want-list-finish".
+ * @param {HTMLElement} area
+ */
+export function showInvite(area) {
+  if (!invite) {
+    invite = document.createElement('aside');
+    invite.className = 'invite';
+    invite.innerHTML = `<p><strong>Grown-ups: want more?</strong> Be first to get the full version at a founding price.</p>
+      <a class="btn soft" href="${FORM}" target="_blank" rel="noopener noreferrer">Join the list</a>`;
+    /** @type {HTMLElement} */ (invite.querySelector('a')).addEventListener('click', () => { countWanted('list-finish'); countVisit('signup'); });
+  }
+  area.append(invite);
+}
+
 /** @type {HTMLDialogElement | null} */
 let box = null;
 function build() {

@@ -15,4 +15,7 @@ Tests: `tests/e2e/test_unlock.py`.
 6. Each tap counts once per topic per device, as "want-steps", "want-intervals" and so on, from the public site only,
    with no id, cookie or referrer. A tap on "Join the waitlist" (home or "For parents") counts the same way, as
    "want-full-version". Both sign-up links also count once per device as "visit-signup" (kit.md, 28a). The privacy notes say so.
+6a. When a quiz game ends, a line for grown-ups sits under the "You did it!" card, away from the kid's buttons: "Grown-ups: want
+   more? Be first to get the full version at a founding price." with "Join the list" (the same form, in a new tab). A tap
+   counts as "want-list-finish". It goes away when the next game starts.
 7. The box fits an iPad and a phone.

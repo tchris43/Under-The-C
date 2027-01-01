@@ -18,6 +18,7 @@ import { setup } from '../kit/setup.js';
 import { pianoKeys } from '../kit/settings.js';
 import { enableOffline } from '../kit/offline.js';
 import { countFinishedGame, countVisit } from '../kit/plays.js';
+import { showInvite } from '../kit/unlock.js';
 
 const ROUNDS = 10;
 const rand = randomFromLink();
@@ -176,6 +177,7 @@ function finish() {
   $('#finishRow').innerHTML = state.results.map((r, k) => `<svg viewBox="-44 -44 88 88" aria-hidden="true" style="--k:${k}">${charSVG(NOTES[r.i].id)}</svg>`).join('');
   $('#finishMsg').textContent = firsts === ROUNDS ? 'Every note right on the first try!' : `${firsts} of ${ROUNDS} right on the first try`;
   $('#finish').hidden = false;
+  showInvite($('#answerArea'));
   stickers.markCurrent($('#slots'), -1);
   stage.dataset.phase = 'finished';
   Sound.cheer();
