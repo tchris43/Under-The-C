@@ -10,7 +10,7 @@ Tests: `tests/e2e/test_unlock.py`.
 3. The locked level can't be reached another way: a device that saved Level 2 goes back to Level 1, and quick answers
    don't level up into it.
 4. The beta copy keeps steps and skips open for the teacher's students. Adding ?lock to its link shows the lock.
-5. On the home page each topic under "Coming soon: the full version" opens the same box. Steps and skips comes first and
+5. On the home page each topic under "Coming next in the full version" opens the same box. Steps and skips comes first and
    says the same as the lock. The others aren't made yet, so the box says "Coming soon!".
 6. Each tap counts once per topic per device, as "want-steps", "want-intervals" and so on, from the public site only,
    with no id, cookie or referrer. A tap on "Join the waitlist" (home or "For parents") counts the same way, as

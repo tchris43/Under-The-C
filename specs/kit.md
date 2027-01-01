@@ -113,7 +113,7 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 ## One home page, and what is coming soon (index.html, home.css) — tests/e2e/test_home.py
 49. The public site and the beta copy (/beta/) show the same home page, the three free games in order: "1. Start here"
     Meet the Friends, "2. Play" Who Lives Here? and "3. Play" Note Flash.
-50. Under them, a "Coming soon: the full version" row: steps and skips (made, but locked on the public site), then the same
+50. Under them, a "Coming next in the full version" row: steps and skips (made, but locked on the public site), then the same
     list as the ad (intervals, sharps and flats, loud and soft, musical terms, famous composers), each a small drawing with
     its words and no box around it, a button that opens the box in unlock.md, and a "Join the waitlist" button that opens
     the sign-up form on Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.

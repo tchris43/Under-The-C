@@ -77,7 +77,7 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .first .go { grid-row: 5; justify-self: start }
 }
 /* On its side the heading shares a row with the topics, so it takes two short lines */
-@media (min-width: 900px) and (orientation: landscape) { .soon h2 { width: 7.4em } }
+@media (min-width: 900px) and (orientation: landscape) { .soon h2 { width: 7.8em } }
 /* On its side: the first game fills the left, the two after it are stacked on the right */
 @media (min-width: 900px) and (orientation: landscape) {
   body.home .app { max-width: 1160px }
@@ -124,7 +124,7 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 /* A quiet copyright beside the parents link, styled like the privacy note */
 .for-parents .copyright { margin-left: 4px; opacity: .7 }
 
-/* ---------- "Coming soon": what is next, a small drawing for each, with the sign-up for grown-ups ---------- */
+/* ---------- "Coming next in the full version": what is next, a small drawing for each, with the sign-up for grown-ups ---------- */
 .soon { display: flex; align-items: center; gap: 18px; padding: 4px 6px }
 .soon h2 { margin: 0; flex: none; font: 800 24px/1.05 var(--font-display); text-wrap: balance }
 .soon .btn { flex: none }
