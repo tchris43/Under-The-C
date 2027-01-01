@@ -92,6 +92,7 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 40. The title pops in, then the friends from the game hop in one after another, left to right.
 41. The friends sit in tidy rows, all on screen: 5 + 5, or one row of 10 when the card is very wide (Safari on its side).
     The title and friends grow with the card, so on an iPad they fill it, still with no scrolling.
+    On a short phone the card grows over the room of the hidden answers, so nothing in it is cut off.
 42. With "reduce motion" on, nothing moves: the celebration is simply there, settled.
 
 ## The quiz staff (kit/staff.js) — tests/e2e/test_quiz_staff.py
