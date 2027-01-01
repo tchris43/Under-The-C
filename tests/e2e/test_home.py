@@ -32,8 +32,28 @@ def test_on_an_ipad_the_game_tiles_fill_the_screen(browser_setup, beta_url, size
         assert covered >= 0.45 * h, f"the tiles cover {covered / h:.0%} of the screen's height"
         shore = rects(page, ".shore")[0]
         assert shore[3] >= h - 1 and shore[1] < h, "the sea and sand sit along the bottom edge"
-        friends = rects(page, ".games .game:visible .art svg")
-        assert min(r[2] - r[0] for r in friends) >= 76, "big friends on each tile"
+        friends = rects(page, ".games .first .art svg")
+        assert min(r[2] - r[0] for r in friends) >= 76, "big friends on the first tile"
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_the_first_game_stands_out_with_the_only_play_button(browser_setup, base_url, size):
+    # Counter-example: three tiles of the same size, so a parent coming from the ad doesn't know what to tap.
+    context, page = open_home(browser_setup, base_url, size)
+    try:
+        first, *others = [(r[2] - r[0]) * (r[3] - r[1]) for r in rects(page, ".games .game")]
+        assert first >= 1.3 * max(others), "the first game is clearly the biggest"
+        go = page.locator(".games .go")
+        assert go.count() == 1 and go.inner_text() == "Play free"
+        box, tile = rects(page, ".games .go")[0], rects(page, ".games .first")[0]
+        assert box[3] - box[1] >= 44 and tile[1] < box[1] and box[3] < tile[3], "a full-size button inside its tile"
+        for r, inner in zip(rects(page, ".games .game"), page.locator(".games .game").evaluate_all(
+                "els => els.map(e => Math.max(...[...e.children].map(c => c.getBoundingClientRect().bottom)))")):
+            assert inner <= r[3], "no words spill out of a tile"
+        go.click()
+        page.wait_for_url("**/under-the-sea/")
     finally:
         context.close()
 
@@ -67,7 +87,7 @@ def test_both_copies_show_every_game_and_whats_coming_up_on_one_screen(browser_s
     try:
         tiles = page.locator(".games .game:visible")
         assert tiles.locator(".name").all_inner_texts() == ["Meet the Friends", "Who Lives Here?", "Note Flash"]
-        assert [t.lower() for t in tiles.locator(".chip").all_inner_texts()] == ["start here", "levels 1 and 2", "level 3"]
+        assert [t.lower() for t in tiles.locator(".chip").all_inner_texts()] == ["start here", "play next", "then this"]
         assert [tiles.nth(k).get_attribute("href") for k in range(3)] == ["under-the-sea/", "who-lives-here/", "note-flash/"]
         assert "steps and skips" in tiles.nth(1).inner_text()
         assert page.locator(".soon").is_visible() and page.locator(".privacy").is_visible()

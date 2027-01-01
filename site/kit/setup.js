@@ -7,6 +7,7 @@
  * `<div id="game" hidden>`, and a header `.top`. Markup comes only from constants and the friends table.
  *
  *   const screen = setup({ game: 'flash', options: ['mode', 'letters'], onPlay: s => newGame(s) });
+ *   screen.start();  // the first game on a device starts right away on an easy set; after that, the setup screen
  *   screen.open();   // e.g. from a "Change settings" button
  *
  * Opening the screen never throws away a game in progress: "Back to game", or Play with nothing changed,
@@ -17,7 +18,7 @@ import { charSVG } from './characters.js';
 import { Sound } from './sound.js';
 import { $, radioGroup, memory } from './ui.js';
 import { LOCK, PRICE } from './unlock.js';
-import { loadSettings, saveSettings, sameSettings, checkSettings, handOf } from './settings.js';
+import { loadSettings, firstSettings, isFirstGame, saveSettings, sameSettings, checkSettings, handOf } from './settings.js';
 
 /** @typedef {import('./settings.js').Settings} Settings */
 /** @typedef {'level' | 'mode' | 'letters'} Option  friends are always shown */
@@ -34,10 +35,11 @@ const PLAY = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><p
 /**
  * `onLocked` puts Level 2 behind a priced lock: only Level 1 can be played, and tapping the lock calls it.
  * @param {{ game: string, options: Option[], onLocked?: () => void, onPlay: (s: Settings) => void, onOpen?: () => void, onResume?: () => void }} config
- * @returns {{ open: () => void, settings: Settings, setLevel: (level: 1 | 2) => void }}
+ * @returns {{ start: () => void, open: () => void, settings: Settings, setLevel: (level: 1 | 2) => void, isFirst: () => boolean, finished: () => void }}
  */
 export function setup({ game, options, onPlay, onOpen, onResume, onLocked }) {
-  const s = loadSettings(game, memory);
+  let first = isFirstGame(game, memory);
+  const s = first ? firstSettings(game, memory) : loadSettings(game, memory);
   if (onLocked) s.level = 1; // a device that saved Level 2 before the lock goes back to Level 1
   let started = false;
   /** @type {Settings} */ let before = { ...s, pool: [...s.pool] };
@@ -119,10 +121,23 @@ export function setup({ game, options, onPlay, onOpen, onResume, onLocked }) {
   function play() {
     if (checkSettings({ pool: s.pool, level: has('level') ? s.level : 1 })) return;
     if (started && sameSettings(s, before)) { back(); return; }
-    saveSettings(game, s, memory, options);
+    finished();
     started = true;
     show();
     onPlay(s);
+  }
+  /** A first game begins at once, so a new kid or parent has nothing to set up. Leaving it early keeps it "first". */
+  function start() {
+    if (!first) { open(); return; }
+    started = true;
+    refresh();
+    show();
+    onPlay(s);
+  }
+  /** The first game is over (or was set up by hand): save the choices, and show the setup screen from now on. */
+  function finished() {
+    first = false;
+    saveSettings(game, s, memory, options);
   }
   $('#playBtn').addEventListener('click', play);
   $('#backBtn').addEventListener('click', back);
@@ -135,5 +150,5 @@ export function setup({ game, options, onPlay, onOpen, onResume, onLocked }) {
     markLevel(String(level));
   }
 
-  return { open, settings: s, setLevel };
+  return { start, open, settings: s, setLevel, isFirst: () => first, finished };
 }

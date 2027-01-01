@@ -5,6 +5,7 @@
  * When the answer is right, the friend who lives there pops onto the note as the reward.
  * After two misses, a faint friend appears on the note as a hint.
  * The shared setup screen (kit/setup.js) comes first: friends, how to answer, letters on keys.
+ * A device's very first game skips it.
  */
 import { NOTES, LETTERS, yOf, spatialX } from '../kit/notes.js';
 import { charSVG } from '../kit/characters.js';
@@ -91,7 +92,9 @@ function nextCard() {
   $('#noteG').innerHTML = noteMarkup(n.step, x);
   $('#noteG').setAttribute('opacity', '1');
   $('#revealG').innerHTML = ''; $('#homes').innerHTML = ''; $('#ghostG').setAttribute('opacity', '0');
-  say('What note is this?');
+  const hint = screen.isFirst() && state.round === 0;
+  $('#ask').classList.toggle('hint', hint);
+  say(hint ? 'Tap the letter of this note!' : 'What note is this?');
   $('#count').textContent = `${state.round + 1} / ${ROUNDS}`;
   stickers.markCurrent($('#slots'), state.round);
   document.querySelectorAll('.lk').forEach(b => { b.classList.remove('ok', 'no'); /** @type {HTMLElement} */ (b).style.removeProperty('--c'); });
@@ -176,6 +179,7 @@ function finish() {
   stage.dataset.phase = 'finished';
   Sound.cheer();
   countFinishedGame();
+  if (screen.isFirst()) screen.finished();
   const r = recordGame(load());
   save(r);
   starTally.finish(state.gained, r.stars);
@@ -233,7 +237,7 @@ $('#againBtn').addEventListener('click', newGame);
 
 $('#changeBtn').addEventListener('click', screen.open);
 
-/* ---------- Start: the shared setup screen comes first, with this device's last choices ---------- */
+/* ---------- Start: a first game begins right away; after that the shared setup screen comes first ---------- */
 $('#staff').innerHTML = staffMarkup();
-screen.open();
+screen.start();
 enableOffline();
