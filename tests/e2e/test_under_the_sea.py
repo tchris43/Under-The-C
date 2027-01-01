@@ -1,4 +1,4 @@
-"""Under the Sea: meet the friends, both hands."""
+"""Under the C: meet the friends, both hands."""
 import pytest
 
 from helpers import clean, fast_timers, skip
@@ -225,5 +225,31 @@ def test_turning_to_a_phone_width_leaves_everyone(browser_setup, base_url):
         page.wait_for_timeout(200)
         assert page.locator("#world .char").count() == 8
         assert page.locator('#sectionSeg button[data-v="sea"]').get_attribute("aria-checked") == "true"
+    finally:
+        context.close()
+
+
+# The introduction leads on to the game (specs/under-the-sea.md 1, 1a).
+@pytest.mark.parametrize("size", [(1080, 740), (810, 1000), (390, 844)], ids=["ipad-side", "ipad-upright", "phone"])
+def test_it_says_under_the_c_and_leads_on_to_the_game(browser_setup, base_url, size):
+    # Counter-example: a new kid taps friends for a while and never finds out there is a game after this.
+    browser, _ = browser_setup
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+    page = context.new_page()
+    try:
+        page.goto(base_url + "under-the-sea/")
+        assert page.locator("#tagline").inner_text() == "First, meet the friends. Then play!"
+        assert page.locator('#sectionSeg button[data-v="sea"]').inner_text() == "Under the C"
+        assert "below middle C" in page.locator("#seaTag").text_content()
+        assert "under the C!" in page.locator("#cardStory").inner_text()
+        box = page.locator("#nextBtn").bounding_box()
+        assert box["height"] >= 44 and box["x"] + box["width"] <= size[0], "a full-size button on screen"
+        for other in ("h1", "#paradeBtn", "#sectionSeg"):
+            o = page.locator(other).bounding_box()
+            apart = (o["x"] + o["width"] <= box["x"] or box["x"] + box["width"] <= o["x"]
+                     or o["y"] + o["height"] <= box["y"] or box["y"] + box["height"] <= o["y"])
+            assert apart, f"Next covers {other}"
+        page.click("#nextBtn")
+        page.wait_for_url("**/who-lives-here/")
     finally:
         context.close()

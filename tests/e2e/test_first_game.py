@@ -3,7 +3,7 @@ import pytest
 
 from helpers import answer_flash, answer_who, fast_timers, play, skip
 
-EASY = {7, 8, 9, 10, 11}  # middle C up to G
+EASY = {0, 1, 2, 3, 4}  # low C up to G: sea friends, as in Meet the Friends
 GAMES = {"who-lives-here/": (answer_who, "Tap who lives here!", "Who lives here?"),
          "note-flash/": (answer_flash, "Tap the letter of this note!", "What note is this?")}
 

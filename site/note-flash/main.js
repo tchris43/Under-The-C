@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * NOTE FLASH (Level 3): flashcards with no animal on the note.
+ * NOTE FLASH: flashcards with no animal on the note.
  * Letter Pad: tap the letter. Piano Keys: find the exact key (the right C, not just any C).
  * When the answer is right, the friend who lives there pops onto the note as the reward.
  * After two misses, a faint friend appears on the note as a hint.
@@ -34,7 +34,7 @@ const screen = setup({
   game: 'flash',
   options: ['mode', 'letters'],
   onPlay: () => { showMode(); newGame(); },
-  onOpen: () => { $('#tagline').textContent = 'Level 3 · Set up practice'; },
+  onOpen: () => { $('#tagline').textContent = 'Set up practice'; },
   onResume: showMode,
 });
 const settings = screen.settings;
@@ -68,7 +68,7 @@ function buildPiano() {
 function showMode() {
   $('#pad').hidden = settings.mode !== 'pad';
   $('#pianoWrap').hidden = settings.mode !== 'piano';
-  $('#tagline').textContent = settings.mode === 'pad' ? 'Level 3 · Tap the letter of the note' : 'Level 3 · Find the note on the piano';
+  $('#tagline').textContent = settings.mode === 'pad' ? 'Tap the letter of the note' : 'Find the note on the piano';
   $('#kbtip').innerHTML = settings.mode === 'pad'
     ? 'Laptop: type the letter <kbd>A</kbd>–<kbd>G</kbd>.'
     : 'Laptop: type the letter <kbd>A</kbd>–<kbd>G</kbd>. Tap the piano to practise finding the exact key.';

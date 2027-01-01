@@ -46,7 +46,7 @@ def test_the_first_game_stands_out_with_the_only_play_button(browser_setup, base
         first, *others = [(r[2] - r[0]) * (r[3] - r[1]) for r in rects(page, ".games .game")]
         assert first >= 1.3 * max(others), "the first game is clearly the biggest"
         go = page.locator(".games .go")
-        assert go.count() == 1 and go.inner_text() == "Play free"
+        assert go.count() == 1 and go.inner_text() == "Start free"
         box, tile = rects(page, ".games .go")[0], rects(page, ".games .first")[0]
         assert box[3] - box[1] >= 44 and tile[1] < box[1] and box[3] < tile[3], "a full-size button inside its tile"
         for r, inner in zip(rects(page, ".games .game"), page.locator(".games .game").evaluate_all(
@@ -87,9 +87,9 @@ def test_both_copies_show_every_game_and_whats_coming_up_on_one_screen(browser_s
     try:
         tiles = page.locator(".games .game:visible")
         assert tiles.locator(".name").all_inner_texts() == ["Meet the Friends", "Who Lives Here?", "Note Flash"]
-        assert [t.lower() for t in tiles.locator(".chip").all_inner_texts()] == ["start here", "play next", "then this"]
+        assert [t.lower() for t in tiles.locator(".chip").all_inner_texts()] == ["1. start here", "2. play", "3. play"]
         assert [tiles.nth(k).get_attribute("href") for k in range(3)] == ["under-the-sea/", "who-lives-here/", "note-flash/"]
-        assert "steps and skips" in tiles.nth(1).inner_text()
+        assert page.locator('.topics [data-topic="steps"]').is_visible(), "steps and skips is with the full version"
         assert page.locator(".soon").is_visible() and page.locator(".privacy").is_visible()
         assert page.locator(".install").is_visible() == (size != "phone")
         assert page.evaluate("document.documentElement.scrollHeight") <= page.evaluate("innerHeight") + 1, "fits without scrolling"
@@ -101,8 +101,8 @@ def test_home_lists_whats_coming_up_and_links_out_to_the_sign_up_form(page, base
     # Counter-example: an embedded form or a script from Google on our page, or our address sent along to it.
     page.goto(base_url)
     soon = page.locator(".soon")
-    assert soon.locator("h2").inner_text().lower() == "coming soon"
-    for topic in ["Intervals", "Sharps and flats", "Loud and soft", "Musical terms", "Famous composers"]:
+    assert soon.locator("h2").inner_text().lower() == "coming soon: the full version"
+    for topic in ["Steps and skips", "Intervals", "Sharps and flats", "Loud and soft", "Musical terms", "Famous composers"]:
         button = soon.get_by_role("button", name=topic)
         assert button.is_visible() and button.locator("svg").count() == 1
     link = soon.get_by_role("link", name="Join the waitlist")

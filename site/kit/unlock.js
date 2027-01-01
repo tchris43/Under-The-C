@@ -10,7 +10,7 @@ import { countWanted } from './plays.js';
 export const FORM = 'https://forms.gle/3yCHtEfHkL5ee5Nr6';
 
 /** @typedef {'steps' | 'intervals' | 'sharps' | 'dynamics' | 'words' | 'composers'} Topic */
-/** `made` = it exists already and only the payment is missing, so only then may the box say "Almost ready!". */
+/** `made` = it exists already and only the payment is missing, so only then may the box say it is almost ready and name the price. */
 export const TOPICS = /** @type {const} */ ({
   steps: { name: 'Steps and skips', made: true },
   intervals: { name: 'Intervals', made: false },
@@ -47,6 +47,6 @@ export function openUnlock(topic) {
   const t = TOPICS[topic];
   /** @type {HTMLElement} */ (box.querySelector('#unlockName')).textContent = t.name;
   /** @type {HTMLElement} */ (box.querySelector('#unlockSay')).textContent =
-    `${t.made ? 'Almost ready!' : 'Coming soon!'}\nJoin the list for the founding price.`;
+    `${t.made ? `Almost ready, for ${PRICE}!` : 'Coming soon!'}\nJoin the list for the founding price.`;
   if (!box.open) box.showModal();
 }

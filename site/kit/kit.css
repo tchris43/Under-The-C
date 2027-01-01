@@ -139,6 +139,7 @@ body:not(.kb) .kbtip { display: none }
 @media (max-width: 560px) {
   .slots { gap: 4px }
   .ask { right: 64px }
+  .ask.hint { max-width: calc(100% - 92px); padding: 9px 12px }
   .hear.btn span { display: none }
   .seg button { padding: 0 10px; font-size: 14px }
 }

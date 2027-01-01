@@ -141,3 +141,14 @@ kbd { font:800 12px/1 var(--font-body); border:1.5px solid var(--ink-soft); bord
 }
 /* On a phone Everyone is hidden (main.js also leaves it): fifteen keys and friends would be too small. */
 @media (max-width: 560px) { #sectionSeg [data-v="all"] { display: none } }
+
+/* The way on to the first game: always there, so this page reads as the introduction */
+.next svg { width: 22px; height: 22px }
+@media (min-width: 561px) { .top { row-gap: 6px } .controls { flex: 1 1 auto } .next { margin-left: auto } .next span { margin-left: -8px } }
+@media (max-width: 560px) {
+  .top { position: relative }
+  .next.btn { position: absolute; top: 0; right: 0; min-height: 44px; padding: 0 12px; gap: 4px; font-size: 15px }
+  .next span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+  .brand { padding-right: 106px }
+  .brand h1 { font-size: 20px }
+}

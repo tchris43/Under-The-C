@@ -90,8 +90,8 @@ export function saveSettings(game, s, store, options = ['mode', 'letters', 'leve
   if (options.includes('level')) store.set(`${game}-level`, String(s.level));
 }
 
-/** The five friends of a very first game: middle C up to G, the first notes most beginners learn. */
-export const EASY = [7, 8, 9, 10, 11];
+/** The five friends of a very first game: low C up to G, sea friends the kid has just met in Meet the Friends. */
+export const EASY = [0, 1, 2, 3, 4];
 
 /** True until this device has finished a game, or pressed Play on its setup screen. @param {string} game  @param {Store} store */
 export const isFirstGame = (game, store) => ['level', 'mode', 'hand'].every(k => store.get(`${game}-${k}`, '') === '');

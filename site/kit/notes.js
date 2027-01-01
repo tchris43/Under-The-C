@@ -27,7 +27,7 @@ export const NOTES = Object.freeze([
   { id:'benny',   name:'Benny Blobfish',  letter:'B', midi:59, step:-1, color:'#F49AB0', on:'#33101A', where:'Space above the bass staff',
     story:"I'm Benny Blobfish! I bob at the very top of the sea, in the space right under Charlie Cat. Bob, bob, bob!" },
   { id:'charlie', name:'Charlie Cat',     letter:'C', midi:60, step:0,  color:'#4C8FE0', on:'#0F1E33', where:'Middle C · its own line',
-    story:"I'm Charlie Cat! I sit on my own little line in the middle. It looks just like my long whiskers! The sea friends live below me." },
+    story:"I'm Charlie Cat! I sit on my own little line in the middle. It looks just like my long whiskers! The sea friends live below me, under the C!" },
   { id:'donna',   name:'Donna Dog',       letter:'D', midi:62, step:1,  color:'#C8834A', on:'#2A1606', where:'Space below the treble staff',
     story:"I'm Donna Dog! I love to dig holes, so I live in the space just underneath the treble staff, in my hole." },
   { id:'ellie',   name:'Ellie Elephant',  letter:'E', midi:64, step:2,  color:'#A3ACB9', on:'#1E2230', where:'Treble staff · 1st line',
