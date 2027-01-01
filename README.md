@@ -14,9 +14,10 @@ Every game offers Left hand, Right hand and Both hands practice.
 
 - A static website: no accounts, logins, cookies, ads or trackers, and no server or database.
 - No outside scripts, fonts or libraries. Every page tells the browser to load nothing from any other site.
-- One anonymous count: on the public site, finishing a game sends a milestone such as "home-play-4" to
+- Anonymous counts only: on the public site, finishing a game sends a milestone such as "home-play-4" to
   GoatCounter (a privacy-friendly, open-source counter). No id, name, cookie or referrer: it says *a* device
-  finished its 4th game, never *which*. The beta copy and local testing send nothing.
+  finished its 4th game, never *which*. It also counts, once per device, opening the home page, starting a game,
+  meeting the friends, and tapping a sign-up link or a coming-up topic. The beta copy and local testing send nothing.
 - Progress (last hand chosen, games finished) stays only in that device's browser.
 
 ## Two copies: public and beta
