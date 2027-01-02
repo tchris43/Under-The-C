@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="home.css">
 <script type="module" src="home.js"></script>
 </head>
-<body class="home">
+<body class="home" data-view="start">
 <main class="app">
   <header class="hero">
     <svg class="hero-art" viewBox="-44 -44 88 88" aria-hidden="true" data-char="coco"></svg>
@@ -36,9 +36,19 @@
       <h1>Note Friends</h1>
       <p>Learn the notes one at a time</p>
     </div>
+    <span class="free" id="startCount">Free. No sign-up.</span>
     <div class="wait"><span>Full version coming soon</span><a class="btn soft" href="https://forms.gle/3yCHtEfHkL5ee5Nr6" target="_blank" rel="noopener noreferrer" data-waitlist>Join the waitlist</a></div>
     <a class="btn soft my-stars" href="my-stars/" id="myStars" aria-label="Friends' Shop"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0 -10 L3 -3 L10 -3 L4.5 1.5 L6.5 9 L0 4.5 L-6.5 9 L-4.5 1.5 L-10 -3 L-3 -3Z" fill="#FFD65C" stroke="#2A2238" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="myStarsN">0</span><span class="word">&nbsp;stars</span></a>
   </header>
+
+  <!-- Someone new plays right here; home.js shows the games instead to a device that has played before -->
+  <section class="start" id="start" aria-label="First game">
+    <h2 id="startTitle" aria-live="polite">Letters are hard. <b>Animals are easy.</b></h2>
+    <div class="scene"><svg id="startStaff" preserveAspectRatio="xMidYMax meet" aria-hidden="true"></svg><button type="button" id="startTap" aria-label="Tap Ellie Elephant"></button></div>
+    <div class="panel" id="startPanel" aria-live="polite"></div>
+    <p class="links"><button type="button" id="moreGames">More games</button><a href="https://forms.gle/3yCHtEfHkL5ee5Nr6" target="_blank" rel="noopener noreferrer" data-waitlist>Join the waitlist</a><a href="parents/">For parents</a><a href="about/">About</a></p>
+    <p class="counted">We count visits, games and taps anonymously. No names, accounts, cookies or ads.</p>
+  </section>
 
   <nav class="games" aria-label="Games">
     <a class="game first" href="under-the-sea/" style="--c:#5FB8C9">
