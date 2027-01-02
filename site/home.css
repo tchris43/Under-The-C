@@ -121,6 +121,8 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 }
 .for-parents { margin: -6px auto 0; text-align: center; font-size: 13px }
 .for-parents a { display: inline-block; padding: 6px 12px; color: var(--ink-soft); font-weight: 700 }
+/* A phone has room for the word "About" only, so the line stays one row and the screen stays put */
+@media (max-width: 560px) { .for-parents .why { display: none } }
 /* A quiet copyright beside the parents link, styled like the privacy note */
 .for-parents .copyright { margin-left: 4px; opacity: .7 }
 

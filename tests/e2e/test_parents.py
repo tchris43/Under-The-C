@@ -10,8 +10,13 @@ FORM = "https://forms.gle/3yCHtEfHkL5ee5Nr6"
 def test_says_what_it_is_and_who_made_it(page, base_url):
     page.goto(base_url + "parents/")
     assert page.locator("h1").inner_text() == "Learn the notes one at a time."
-    assert "Made by a piano teacher for her students." in page.locator(".by").inner_text()
+    assert "Made by a piano teacher’s husband, for her students." in page.locator(".by").inner_text()
     clean(page)
+
+
+def test_says_up_front_that_it_is_safe(page, base_url):
+    page.goto(base_url + "parents/")
+    assert page.locator(".safe").inner_text() == "No ads, no accounts, and nothing that identifies your child."
 
 
 def test_shows_a_picture_of_the_games(page, base_url):

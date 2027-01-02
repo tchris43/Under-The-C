@@ -1,0 +1,11 @@
+/* About: a few short lines on who made the games, then a way in. */
+.about { max-width: 40rem; gap: 18px }
+.about p { margin: 0; font-weight: 600; font-size: 19px; line-height: 1.5 }
+.about .mark { display: flex; align-items: center; gap: 10px; font: 800 20px/1 var(--font-display) }
+.about .mark svg { width: 40px; height: 40px; overflow: visible }
+.about h1 { margin: 0; font: 800 clamp(28px, 4.4vw, 42px)/1.12 var(--font-display); text-wrap: balance }
+.cast { display: flex }
+.cast svg { width: 84px; height: 84px; overflow: visible }
+.about .try { align-self: flex-start; min-height: 56px; padding: 0 26px; font-size: 21px }
+.about .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; font-size: 14px; color: var(--ink-soft) }
+.foot a { padding: 6px 0; color: inherit; font-weight: 700 }

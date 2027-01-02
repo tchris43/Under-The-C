@@ -27,7 +27,9 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
     The site is called "Note Friends" wherever a user sees it: the home heading, every page's tab title and the
     home-screen name (the repo, web address and counter keep the name Under the C, and Meet the Friends uses it for its sea view). Under the home heading, the
     line "Learn the notes one at a time". The first game is "Meet the Friends", labelled "1. Start here".
-    A quiet "© 2026 Note Friends" sits beside the For parents link on the home page and at the foot of the parents page.
+    A quiet "© 2026 Note Friends" sits beside the For parents and About links on the home page and at the foot of the parents page.
+    Any page's link, pasted in a message or a post, shows the same preview: `icons/link-preview.png` (drawn from the kit,
+    1200 by 630), the name and one line. These are plain tags in the page; nothing is loaded from them on our site.
 
 ## Offline app (sw.js, kit/offline.js, manifest.webmanifest)
 17. After one visit, every page opens and plays with no internet (tests/e2e/test_offline.py).

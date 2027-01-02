@@ -22,6 +22,20 @@ def test_page_locks_down_what_it_can_load(page, base_url, path):
 
 
 @pytest.mark.parametrize("path", PAGES)
+def test_a_shared_link_shows_our_picture_and_one_line(page, base_url, path):
+    # Counter-example: a relative picture address, which messaging apps ignore, or a picture that isn't on the site.
+    page.goto(base_url + path)
+    tag = lambda name: page.get_attribute(f'meta[property="og:{name}"]', "content")
+    assert tag("title") == "Note Friends: piano note games for kids"
+    assert "An animal friend lives on every line and space." in tag("description")
+    assert tag("image") == "https://notefriends.app/icons/link-preview.png"
+    assert page.get_attribute('meta[name="twitter:card"]', "content") == "summary_large_image"
+    size = page.evaluate("async u => { const i = new Image(); i.src = u; await i.decode(); return [i.naturalWidth, i.naturalHeight] }",
+                         base_url + "icons/link-preview.png")
+    assert size == [int(tag("image:width")), int(tag("image:height"))] == [1200, 630]
+
+
+@pytest.mark.parametrize("path", PAGES)
 def test_page_is_called_note_friends(page, base_url, path):
     # Counter-example: a tab or home-screen title still saying the old name, "Under the C".
     page.goto(base_url + path)
