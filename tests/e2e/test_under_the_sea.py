@@ -238,8 +238,8 @@ def test_it_says_under_the_c_and_leads_on_to_the_game(browser_setup, base_url, s
     page = context.new_page()
     try:
         page.goto(base_url + "under-the-sea/")
-        assert page.locator("#tagline").inner_text() == "First, meet the friends. Then play!"
-        assert page.locator('#sectionSeg button[data-v="sea"]').inner_text() == "Under the C"
+        assert page.locator("#tagline").inner_text() == "Meet each friend. Then play the game!"
+        assert page.locator('#sectionSeg button[data-v="sea"]').text_content() == "Under the C (left hand)"
         assert "below middle C" in page.locator("#seaTag").text_content()
         assert "under the C!" in page.locator("#cardStory").inner_text()
         box = page.locator("#playBtn").bounding_box()

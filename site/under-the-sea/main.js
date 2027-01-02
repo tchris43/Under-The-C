@@ -154,7 +154,7 @@ function buildPiano() {
 /* ---------- Every input ends up here ---------- */
 /** Friends met since this page opened. @type {Set<number>} */
 const met = new Set();
-/** Play is there from the start, in white; after this many friends it turns bright yellow. */
+/** Play is big and green from the start; after this many friends it hops now and then: time to play. */
 const READY = 3;
 /** @param {number} i  @param {{ sound?: boolean }} [opts] */
 function onNote(i, { sound = true } = {}) {
@@ -164,7 +164,7 @@ function onNote(i, { sound = true } = {}) {
   met.add(i);
   countVisit('started');
   if (visible().every(f => met.has(f))) countVisit('met-friends');
-  if (met.size >= READY) $('#playBtn').classList.remove('soft');
+  if (met.size >= READY) $('#playBtn').classList.add('ready');
   if (!state.touched) { state.touched = true; $('#hint').classList.add('gone'); }
 }
 
