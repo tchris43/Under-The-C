@@ -154,6 +154,8 @@ function buildPiano() {
 /* ---------- Every input ends up here ---------- */
 /** Friends met since this page opened. @type {Set<number>} */
 const met = new Set();
+/** After this many friends, a big button invites the kid on to Who Lives Here? */
+const READY = 3;
 /** @param {number} i  @param {{ sound?: boolean }} [opts] */
 function onNote(i, { sound = true } = {}) {
   state.sel = i;
@@ -162,6 +164,7 @@ function onNote(i, { sound = true } = {}) {
   met.add(i);
   countVisit('started');
   if (visible().every(f => met.has(f))) countVisit('met-friends');
+  if (met.size >= READY) { $('#findBtn').hidden = false; $('#nextBtn').classList.add('soft'); } // knows a few friends: time to play, and one yellow button
   if (!state.touched) { state.touched = true; $('#hint').classList.add('gone'); }
 }
 
@@ -322,7 +325,7 @@ phoneWidth.addEventListener('change', leaveEveryoneOnAPhone);
 
 /* ---------- Buttons ---------- */
 // Going on to the game after meeting a friend also finishes the introduction; going straight past it doesn't.
-$('#nextBtn').addEventListener('click', () => { if (met.size) countVisit('met-friends'); });
+['#nextBtn', '#findBtn'].forEach(b => $(b).addEventListener('click', () => { if (met.size) countVisit('met-friends'); }));
 $('#replayBtn').addEventListener('click', () => onNote(state.sel));
 let parading = false;
 $('#paradeBtn').addEventListener('click', async () => {

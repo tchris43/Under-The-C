@@ -31,7 +31,7 @@
 <main class="app wide">
   <header class="top">
     <div class="brand">
-      <a class="btn home" href="../" aria-label="All games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
+      <a class="btn home" href="../?games" aria-label="All games"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Games</a>
       <svg viewBox="-44 -44 88 88" aria-hidden="true" id="brandIcon"></svg>
       <div><h1>Meet the Friends</h1><p id="tagline">First, meet the friends. Then play!</p></div>
     </div>
@@ -64,10 +64,13 @@
       </div>
       <p class="story" id="cardStory"></p>
     </div>
-    <button type="button" class="btn soft replay" id="replayBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>
-      <span>Again</span>
-    </button>
+    <div class="actions">
+      <button type="button" class="btn soft replay" id="replayBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8"/><path d="M4 4v4.5h4.5"/></svg>
+        <span>Again</span>
+      </button>
+      <a class="btn find" id="findBtn" href="../who-lives-here/" hidden>Find the friends!<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7"/></svg></a>
+    </div>
   </section>
 
   <section class="piano-wrap" aria-label="Piano">

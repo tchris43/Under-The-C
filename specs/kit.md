@@ -125,6 +125,10 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     its words and no box around it, a button that opens the box in unlock.md. A "Join the waitlist" button at the top of the page, above the
     games and quieter than "Start free", so it is seen without scrolling even on a small phone, opens the sign-up form on Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
 51. Everything is on the first screen with no scrolling, at every size in 37.
+51a. A device where nothing was ever tapped in a game skips this page: it opens straight on Meet the Friends, so a visitor from
+    the ad has nothing to choose (Taylor 2027-01-02). The visit still counts as "visit-home", once, before it goes on, and this page
+    never flashes by. Every "Games" link brings it up as usual (its link carries ?games), and so does any visit after the first
+    tap on a friend. Adding ?new to the link shows what a new visitor sees.
 52. The iPad offline tip shows on an iPad or laptop, not on a phone.
 
 ## Stars, outfits and this week (kit/rewards.js) — specs/my-stars.md

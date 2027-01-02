@@ -7,6 +7,10 @@ Its sea view is called "Under the C", a play on words: the sea friends live belo
    "Under the C: below middle C" (left off on a phone), and Charlie's card says the sea friends live below him, under the C.
 1a. It is the introduction, not the game yet: the line under the title says "First, meet the friends. Then play!", and a
    yellow "Next: play the game" button (just "Next" on a phone) is always there and goes to Who Lives Here?.
+1b. After three different friends, a big yellow "Find the friends!" button appears under the story, next to Again, and goes to
+   Who Lives Here?. The Next button turns white then, so one button stands out. Nothing moves to make room for it.
+1c. New visitors land here (kit.md 51a), many on a phone in Safari, so it fits without scrolling there too: on a short phone the
+   friend's second picture is left off and the piano is shorter, so the friends on the staff stay big.
 2. Tapping a friend plays its note, makes it hop, highlights its line or space, and shows its card: letter, name, where it lives, story.
    Its piano key stays softly lit until another friend or key is chosen.
 3. Tapping a piano key does the same for that key's friend. Sliding across keys plays each one.
@@ -22,5 +26,5 @@ Its sea view is called "Under the C", a play on words: the sea friends live belo
    the big tree stands on it); the ground is only drawn when land friends are on screen.
 6. Parade plays every friend on screen from low to high, then cheers.
 7. Laptop: the piano rows play the keys (shown on the keys); Note letters mode types A–G; arrows walk up and down.
-7a. Meeting every friend on screen, or tapping Next after meeting one, counts as finishing (kit.md, 28a).
+7a. Meeting every friend on screen, or tapping Next or "Find the friends!" after meeting one, counts as finishing (kit.md, 28a).
 8. No spoken voice. Only piano sounds.
