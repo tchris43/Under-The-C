@@ -8,17 +8,30 @@ body.home { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction
 body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 
 .hero { display: flex; align-items: center; gap: 16px; padding: 12px 0 4px }
-.hero .my-stars { margin-left: auto; flex: none; font-size: 18px }
+.hero .my-stars { flex: none; font-size: 18px }
+/* The sign-up for grown-ups, up here so it is seen without scrolling; soft, so "Start free" stays the loudest button */
+.wait { margin-left: auto; display: flex; align-items: center; gap: 12px; flex: none; font-weight: 700; font-size: 15px; color: var(--ink-soft) }
+.wait .btn { font-size: 16px; padding: 0 16px }
 .hero .my-stars svg { width: 28px; height: 28px }
 /* A phone: the star button shrinks to the star and its number, so the heading keeps its one line */
 @media (max-width: 560px) {
   .hero .my-stars { padding: 0 8px; gap: 3px; font-size: 15px; min-height: 44px }
   .hero .my-stars svg { width: 22px; height: 22px }
   .hero .my-stars .word { display: none }
+  /* ...and the sign-up gets its own slim row under the heading */
+  .hero { flex-wrap: wrap; row-gap: 6px }
+  .hero > div:not(.wait) { flex: 1; min-width: 0 }
+  .wait { order: 1; width: 100%; justify-content: space-between; font-size: 14px }
+  .wait .btn { min-height: 36px; font-size: 14px; padding: 0 12px }
 }
 .hero-art { width: 76px; height: 76px; flex: none; overflow: visible }
 .hero h1 { margin: 0; font: 800 clamp(34px, 6vw, 52px)/1 var(--font-display) }
 .hero p { margin: 6px 0 0; font-weight: 700; font-size: 17px; color: var(--ink-soft) }
+/* An iPad held upright: the heading stays on one line beside the two buttons */
+@media (min-width: 561px) and (max-width: 899px) {
+  .wait span { display: none }
+  .hero h1 { font-size: 5.2vw; white-space: nowrap }
+}
 
 .games { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px }
 .game { display: flex; flex-direction: column; gap: 8px; padding: 18px; text-decoration: none; color: var(--ink);
@@ -94,7 +107,7 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
    Each card lies on its side: the three friends in a row on the left (overlapping a little), the words on the right. */
 @media (max-width: 560px) {
   .app { padding-top: 10px; gap: 12px }
-  .hero { gap: 12px; padding: 4px 0 0 }
+  .hero { gap: 3px 12px; padding: 0 }
   .hero-art { width: 56px; height: 56px }
   .hero h1 { font-size: 30px; white-space: nowrap }
   .hero p { font-size: 15px; margin-top: 4px }
@@ -121,13 +134,14 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 }
 .for-parents { margin: -6px auto 0; text-align: center; font-size: 13px }
 .for-parents a { display: inline-block; padding: 6px 12px; color: var(--ink-soft); font-weight: 700 }
+/* A phone has room for the word "About" only, so the line stays one row and the screen stays put */
+@media (max-width: 560px) { .for-parents .why { display: none } }
 /* A quiet copyright beside the parents link, styled like the privacy note */
 .for-parents .copyright { margin-left: 4px; opacity: .7 }
 
-/* ---------- "Coming next in the full version": what is next, a small drawing for each, with the sign-up for grown-ups ---------- */
+/* ---------- "Coming next in the full version": what is next, a small drawing for each ---------- */
 .soon { display: flex; align-items: center; gap: 18px; padding: 4px 6px }
 .soon h2 { margin: 0; flex: none; font: 800 24px/1.05 var(--font-display); text-wrap: balance }
-.soon .btn { flex: none }
 .topics { flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 10px }
 .topics button { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0; background: none; border: 0; border-radius: 10px;
   color: var(--ink); font: 700 15px/1.15 var(--font-body); text-align: left; cursor: pointer; touch-action: manipulation }
@@ -144,11 +158,9 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .install { padding: 8px 16px }
   .install p { font-size: 15px; line-height: 1.35 }
 }
-/* Held upright, and on a phone: the sign-up button sits beside the heading, with the topics in one row under them */
+/* Held upright, and on a phone: the heading, with the topics in one row under it */
 @media (max-width: 899px), (orientation: portrait) {
-  .soon { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px }
-  .soon .btn { grid-row: 1; grid-column: 2; min-height: 42px }
-  .topics { grid-column: 1 / -1 }
+  .soon { display: grid; gap: 8px }
 }
 /* Phone: each drawing above its words. The add-to-home-screen tip is about iPads, so it is left off here. */
 @media (max-width: 560px) {
@@ -156,9 +168,8 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .games { gap: 10px }
   .game .line { line-height: 1.3 }
   .game { padding-top: 7px; padding-bottom: 8px }
-  .soon { gap: 8px; padding: 4px 4px 0 }
+  .soon { gap: 8px; padding: 2px 4px 0 }
   .soon h2 { font-size: 18px }
-  .soon .btn { min-height: 40px; padding: 0 12px; font-size: 14px }
   .topics { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px }
   .topics button { flex-direction: column; justify-content: flex-start; gap: 4px; font-size: 11px; letter-spacing: -.02em; text-align: center }
   .topics svg { width: 42px; height: 40px }
@@ -169,7 +180,6 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 @media (min-width: 900px) and (max-height: 800px) {
   .soon { padding: 2px 6px; gap: 14px }
   .soon h2 { font-size: 18px }
-  .soon .btn { min-height: 40px; font-size: 15px; padding: 0 14px }
   .topics button { font-size: 14px; gap: 6px }
   .install { padding: 5px 16px }
 }
