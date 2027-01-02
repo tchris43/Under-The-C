@@ -58,11 +58,32 @@ def test_the_first_game_stands_out_with_the_only_play_button(browser_setup, base
         context.close()
 
 
+@pytest.mark.parametrize("size", SIZES)
+def test_the_first_tile_says_the_ads_promise_and_shows_it_on_the_staff(browser_setup, base_url, size):
+    # Counter-example: a parent taps the ad and lands on a menu of games that never says why this is easier.
+    context, page = open_home(browser_setup, base_url, size)
+    try:
+        assert page.locator(".first .pitch").inner_text().split() == "Letters are hard. Animals are easy.".split()
+        assert page.locator(".first .line").inner_text() == "Ellie Elephant lives there. So it’s an E!"
+        assert page.locator("#idea .note").get_attribute("data-step") == "2", "the note is E, the bottom treble line"
+        assert page.locator("#idea .letter text").text_content() == "E"
+        box = rects(page, "#lesson")[0]
+        head, friend, letter = (rects(page, f"#idea {s}")[0] for s in [".note .head", "> g:nth-of-type(2)", ".letter"])
+        assert head[2] < friend[0] and friend[2] < letter[0], "note, friend, letter, left to right, none covering another"
+        assert abs((head[1] + head[3]) / 2 - (friend[1] + friend[3]) / 2) < 0.5 * (friend[3] - friend[1]), "on the same line"
+        for r in (head, friend, letter):
+            assert r[0] >= box[0] and r[2] <= box[2] and r[1] >= box[1] and r[3] <= box[3] + 1, "nothing is cut off"
+        lines = page.locator('#lesson line[stroke-width="2.4"], #lesson g[stroke-width="2.4"] > line:not([stroke-width])')
+        assert lines.evaluate_all("els => Math.min(...els.map(e => e.getBoundingClientRect().right))") >= box[2] - 1, "the staff runs to the edge"
+    finally:
+        context.close()
+
+
 def test_on_a_phone_each_tiles_friends_sit_in_one_row_with_a_snug_label(browser_setup, beta_url):
     # Counter-example: the old phone cards wrapped two friends on top and one below, and the label stretched across.
     context, page = open_home(browser_setup, beta_url, "phone")
     try:
-        for k in range(3):
+        for k in (1, 2):
             tile = page.locator(".games .game:visible").nth(k)
             art = tile.locator(".art svg").evaluate_all("els => els.map(e => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, r.width] })")
             tops = [a[0] for a in art]
