@@ -21,8 +21,8 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   /* ...and the sign-up gets its own slim row under the heading */
   .hero { flex-wrap: wrap; row-gap: 6px }
   .hero > div:not(.wait) { flex: 1; min-width: 0 }
-  .wait { order: 1; width: 100%; justify-content: space-between; font-size: 13px }
-  .wait .btn { min-height: 36px; font-size: 14px; padding: 0 12px; white-space: nowrap }
+  .wait { order: 1; width: 100%; justify-content: space-between; font-size: 14px }
+  .wait .btn { min-height: 36px; font-size: 14px; padding: 0 12px }
 }
 .hero-art { width: 76px; height: 76px; flex: none; overflow: visible }
 .hero h1 { margin: 0; font: 800 clamp(34px, 6vw, 52px)/1 var(--font-display) }
@@ -70,9 +70,24 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .game:not(.first) .line { font-size: 18px; line-height: 1.3 }
 }
 /* Held upright: the first game across the top, the two after it side by side under it */
+@media (min-width: 700px) {
+  .first { padding: 20px 28px }
+  .first .art { height: auto }
+  .first .name { font-size: clamp(40px, 5.6vw, 58px) }
+  .first .line { font-size: clamp(18px, 2.2vw, 22px) }
+  .first .chip { font-size: 15px; padding: 7px 12px }
+  .first .go { font-size: 24px; min-height: 64px; padding: 0 40px; margin-top: 10px }
+}
 @media (min-width: 700px) and (orientation: portrait) {
-  .games { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(300px, 1fr) auto }
-  .first { grid-column: 1 / -1 }
+  .games { grid-template-columns: 1fr 1fr; grid-template-rows: 1.25fr 1fr }
+  .first { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 46%) 1fr; grid-template-rows: 1fr auto auto auto auto 1fr; column-gap: 24px; row-gap: 10px }
+  .first .art { grid-row: 1 / -1; grid-column: 1; align-self: center }
+  .first .art svg { width: clamp(108px, 14vw, 150px); height: clamp(108px, 14vw, 150px) }
+  .first .art svg + svg { margin-left: -14px }
+  .first .chip { grid-row: 2 }
+  .first .name { grid-row: 3 }
+  .first .line { grid-row: 4 }
+  .first .go { grid-row: 5; justify-self: start }
 }
 /* On its side the heading shares a row with the topics, so it takes two short lines */
 @media (min-width: 900px) and (orientation: landscape) { .soon h2 { width: 7.8em } }
@@ -80,7 +95,12 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 @media (min-width: 900px) and (orientation: landscape) {
   body.home .app { max-width: 1160px }
   .games { grid-template-columns: 1.45fr 1fr; grid-template-rows: 1fr 1fr }
-  .first { grid-row: 1 / -1 }
+  .first { grid-row: 1 / -1; align-items: center; text-align: center; gap: 12px }
+  .first .chip { align-self: center }
+  .first .art { margin: 18px 0 }
+  .first .art svg { width: clamp(110px, 13vw, 168px); height: clamp(110px, 13vw, 168px) }
+  .first .art svg + svg { margin-left: -18px }
+  .first .art svg:nth-child(2) { transform: translateY(-22px) }
 }
 
 /* Phone: all three games, the offline tip and the privacy note on one screen (no scrolling).
@@ -88,9 +108,9 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 @media (max-width: 560px) {
   .app { padding-top: 10px; gap: 12px }
   .hero { gap: 3px 12px; padding: 0 }
-  .hero-art { width: 48px; height: 48px }
+  .hero-art { width: 56px; height: 56px }
   .hero h1 { font-size: 30px; white-space: nowrap }
-  .hero p { font-size: 13px; margin-top: 4px; white-space: nowrap }
+  .hero p { font-size: 15px; margin-top: 4px }
   .games { gap: 12px }
   .game { display: grid; grid-template-columns: 104px 1fr; grid-template-rows: auto auto auto; column-gap: 10px; row-gap: 4px;
     padding: 12px 14px 12px 8px; border-radius: 20px; box-shadow: 0 5px 0 var(--line) }
@@ -101,6 +121,11 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .game .chip { font-size: 11px; padding: 4px 8px }
   .game .name { font-size: 22px }
   .game .line { font-size: 14px; line-height: 1.35 }
+  .first { grid-template-columns: 112px 1fr; grid-template-rows: auto auto auto auto }
+  .first .art svg { width: 54px; height: 54px }
+  .first .art svg + svg { margin-left: -24px }
+  .first .name { font-size: 22px; white-space: nowrap }
+  .first .go { justify-self: start; min-height: 44px; padding: 0 24px; font-size: 18px; margin: 2px 0 4px }
   .install { padding: 10px 14px; gap: 12px; border-radius: 16px }
   .install svg { width: 24px; height: 24px }
   .install p { font-size: 14px; line-height: 1.4 }
@@ -140,7 +165,7 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
 /* Phone: each drawing above its words. The add-to-home-screen tip is about iPads, so it is left off here. */
 @media (max-width: 560px) {
   body.home .app { gap: 8px }
-  .games { gap: 8px }
+  .games { gap: 10px }
   .game .line { line-height: 1.3 }
   .game { padding-top: 7px; padding-bottom: 8px }
   .soon { gap: 8px; padding: 2px 4px 0 }
@@ -168,88 +193,11 @@ body.home .app { flex: 1; width: 100%; padding-bottom: 8px }
   .game:not(.first) .chip { grid-row: 2; padding: 5px 9px }
   .game:not(.first) .name { grid-row: 3; font-size: 25px }
   .game:not(.first) .line { grid-row: 4; font-size: 15px; line-height: 1.3 }
+  .first { gap: 7px; padding: 8px 20px }
+  .first .art { margin: 12px 0 0 }
+  .first .art svg { width: 108px; height: 108px }
+  .first .art svg:nth-child(2) { transform: translateY(-10px) }
+  .first .name { font-size: 42px }
+  .first .line { font-size: 17px }
+  .first .go { min-height: 54px; font-size: 22px; margin-top: 4px }
 }
-
-/* ---------- The first tile makes the ad's promise: the words, the idea in one picture, then one big button ---------- */
-.game.first { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 4px 16px; padding: 16px 20px 18px }
-.first .pitch { grid-column: 1 / -1; font: 800 clamp(34px, 3.7vw, 54px)/1.05 var(--font-display); text-wrap: balance }
-.first .pitch b { font-weight: inherit; white-space: nowrap }
-.game.first .art { grid-column: 1 / -1; grid-row: 2; position: relative; align-self: stretch; height: auto; min-height: 100px; margin: 6px 0 2px;
-  border: 3px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--q-sky-top) }
-.game.first .art svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; transform: none }
-.letter rect { fill: var(--accent); stroke: #27213D; stroke-width: 4 }
-.letter text { font: 800 64px/1 var(--font-display); text-anchor: middle; fill: var(--on-accent) }
-.game.first .line { grid-column: 1 / -1; font-size: clamp(17px, 2vw, 22px); line-height: 1.3; margin-bottom: 6px }
-.game.first .chip { grid-column: 1; grid-row: 4; align-self: end }
-.game.first .name { grid-column: 1; grid-row: 5; font-size: 26px }
-.first .go { white-space: nowrap; grid-column: 2; grid-row: 4 / 6; align-self: center; min-height: 64px; padding: 0 44px; font-size: 26px }
-@media (max-width: 560px) {
-  .game.first { grid-template-rows: auto 98px auto auto auto; gap: 2px 10px; padding: 8px 12px 9px }
-  .first .pitch { font-size: 26px }
-  .game.first .art { min-height: 0; margin: 6px 0 2px; border-width: 2.5px; border-radius: 14px }
-  .game.first .line { font-size: 14px }
-  .game.first .name { font-size: 18px; white-space: nowrap }
-  .first .go { min-height: 50px; padding: 0 18px; font-size: 19px }
-  /* The two games after it: the label above the friends and the name beside it, so everything still fits one screen */
-  .game:not(.first) { grid-template-rows: auto 1fr; row-gap: 2px }
-  .game:not(.first) .chip { grid-column: 1; grid-row: 1; align-self: center; margin-left: 6px }
-  .game:not(.first) .art { grid-column: 1; grid-row: 2; padding-top: 10px }
-  .game:not(.first) .name { grid-column: 2; grid-row: 1 }
-  .game:not(.first) .line { grid-column: 2; grid-row: 2 }
-  .game:not(.first) { padding-top: 5px; padding-bottom: 5px }
-  .game:not(.first) .line { font-size: 13.5px; line-height: 1.25 }
-}
-/* Safari on its side is the shortest: a slimmer first tile */
-@media (min-width: 900px) and (max-height: 800px) { .game.first { padding: 10px 18px 12px; row-gap: 2px } .first .go { min-height: 56px } .game.first .line { font-size: 18px; margin-bottom: 2px } }
-
-/* ---------- A new visitor's first screen: play starts right here (start.js) ---------- */
-[data-view="games"] :is(.start, .free), [data-view="start"] :is(.games, .soon, .install, .privacy, .for-parents, .wait, .my-stars, .hero p) { display: none }
-.free { margin-left: auto; font-weight: 700; font-size: 15px; color: var(--ink-soft) }
-[data-view="start"] .hero { padding: 0; gap: 10px; flex-wrap: nowrap }
-[data-view="start"] .hero-art { width: 40px; height: 40px }
-[data-view="start"] .hero h1 { font-size: 22px }
-[data-view="start"] .shore { display: none }
-body.home[data-view="start"] .app { max-width: 1080px; padding: 12px 16px 10px; gap: 10px }
-.start { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 14px }
-.start h2 { margin: 0; min-height: 1.1em; font: 800 clamp(31px, 3.8vw, 42px)/1.1 var(--font-display); text-wrap: balance }
-.start h2 b { font-weight: inherit; white-space: nowrap }
-/* Held upright there is room for two lines: always that much, so the staff stays put when the words change */
-@media (max-width: 560px), (orientation: portrait) {
-  .start h2 { font-size: clamp(31px, 6.4vw, 60px); min-height: 2.2em; display: grid; align-content: center }
-  .start h2 b { display: block }
-}
-.scene { flex: 1; min-height: 190px; position: relative; border: 3px solid var(--line); border-radius: 24px; box-shadow: 0 6px 0 var(--line); overflow: hidden; background: var(--sky-top) }
-.scene svg { position: absolute; inset: 0; width: 100%; height: 100% }
-#startTap { position: absolute; inset: 0; width: 100%; border: 0; border-radius: 20px; background: none; cursor: pointer; touch-action: manipulation }
-#startTap:focus-visible { outline-offset: -8px }
-.glow { fill: #FFD65C; fill-opacity: .45; stroke: #FFB934; stroke-width: 5; transform-box: fill-box; transform-origin: center; animation: pulse 1.5s ease-in-out infinite }
-.hand { fill: #FFFFFF; stroke: #27213D; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
-.scene .pop { transform-box: fill-box; transform-origin: center; animation: popin .35s cubic-bezier(.3,1.5,.5,1) }
-#ghost { opacity: .55 }
-/* One fixed height for the words, the cards and the button, so the staff never jumps between steps */
-.panel { flex: none; height: 158px; display: grid; align-items: center }
-.tell { margin: 0; text-align: center; font: 700 clamp(21px, 3vw, 28px)/1.3 var(--font-display) }
-.tell b { white-space: nowrap }
-.btn.big { min-height: 76px; font-size: 28px; border-radius: 20px; width: 100%; max-width: 520px; justify-self: center }
-.picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 2vw, 18px); height: 100%; padding-bottom: 6px }
-.pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 6px 2px; cursor: pointer; touch-action: manipulation; min-width: 0;
-  border: 3px solid var(--line); border-radius: 20px; box-shadow: 0 6px 0 var(--line); background: color-mix(in srgb, var(--c) 20%, var(--surface)); color: var(--ink);
-  font: 800 clamp(13px, 2vw, 18px)/1.1 var(--font-body) }
-.pick:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--line) }
-.pick svg { width: 92px; height: 92px; flex: none; overflow: visible }
-.pick.no { opacity: .4; filter: grayscale(.7); pointer-events: none }
-.pick.shake { animation: shake .4s }
-.links { margin: 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 0 clamp(4px, 3vw, 28px) }
-.links :is(a, button) { min-height: 36px; padding: 0 4px; display: inline-flex; align-items: center; background: none; border: 0; cursor: pointer; touch-action: manipulation;
-  font: 700 14px/1 var(--font-body); color: var(--ink-soft); text-decoration: underline }
-.start .counted { margin: -12px 0 0; text-align: center; font-size: 12px; line-height: 1.35; opacity: .7 }
-@media (max-width: 560px) {
-  .start { gap: 12px }
-  .links { gap: 0 2px; justify-content: space-between }
-  .panel { height: 132px }
-  .pick svg { width: 76px; height: 76px }
-  .links :is(a, button) { font-size: 13px }
-  .start .counted { font-size: 11px }
-}
-@media (max-height: 600px) { .scene { min-height: 130px } .panel { height: 112px } .pick svg { width: 62px; height: 62px } .start h2 { font-size: 27px } .start { gap: 9px } }
-@media (prefers-reduced-motion: reduce) { .glow, .scene .pop, .pick.shake { animation: none } }
