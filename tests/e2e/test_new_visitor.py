@@ -59,7 +59,7 @@ def test_a_device_that_has_played_opens_on_the_games(newcomer, base_url, key, va
 
 
 @pytest.mark.parametrize("newcomer", SIZES, indirect=True)
-def test_play_is_there_from_the_start_and_brightens_after_three_friends(newcomer, base_url):
+def test_play_is_there_from_the_start_and_hops_after_three_friends(newcomer, base_url):
     # Counter-example: a visitor taps friends for a while and never finds the game, or has to scroll to the button.
     page = newcomer
     open_as_new(page, base_url)
@@ -70,27 +70,30 @@ def test_play_is_there_from_the_start_and_brightens_after_three_friends(newcomer
         box = find.bounding_box()
         assert box["y"] + box["height"] <= page.viewport_size["height"], "Play is on the screen"
 
-    def white():
-        return "soft" in find.get_attribute("class").split()
+    def hopping():
+        return find.evaluate("e => getComputedStyle(e).animationName") == "readyhop"
     fits()
     for i in (0, 3, 3):
         page.click(f'#piano .wkey[data-i="{i}"]')
-        assert white(), "the same friend twice is still two friends"
+        assert not hopping(), "the same friend twice is still two friends"
     before = page.locator(".wkey").first.bounding_box()
     page.click('#piano .wkey[data-i="3"]')
     for i in (1, 2, 4, 5, 6, 7, 3):
         page.click(f'#piano .wkey[data-i="{i}"]')
         fits()
-    page.wait_for_timeout(600)
+    assert hopping()
+    page.emulate_media(reduced_motion="reduce")  # holds Play still to measure it
     assert page.locator(".wkey").first.bounding_box() == before, "nothing moved to make room"
     box, card = find.bounding_box(), page.locator("#card").bounding_box()
-    assert box["height"] >= 44 and box["x"] + box["width"] <= card["x"] + card["width"] and box["y"] + box["height"] <= card["y"] + card["height"]
-    assert find.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "its words fit inside it"
-    reward = page.locator("#reward").bounding_box()
-    apart = reward["x"] + reward["width"] <= box["x"] + 1 or reward["y"] + reward["height"] <= box["y"] + 1
-    assert apart and page.locator("#rewardText").inner_text() == "Find a friend to earn your first star"
+    apart = box["y"] >= card["y"] + card["height"] or box["x"] >= card["x"] + card["width"]
+    assert apart, "Play is a button of its own: inside the card it looked like choosing that friend"
+    assert box["height"] >= 56 and box["width"] >= 250, "the biggest button here"
+    words = page.locator("#playBtn .words").bounding_box()
+    assert words["x"] + words["width"] <= box["x"] + box["width"] - 6 and words["y"] >= box["y"] and words["y"] + words["height"] <= box["y"] + box["height"]
+    assert page.locator("#playBtn b").inner_text() == "Play the game"
+    assert page.locator("#rewardText").inner_text() == "Find a friend to earn your first star"
+    assert page.evaluate("card.scrollHeight <= card.clientHeight + 1"), "the whole story shows"
     assert page.get_by_role("button", name="Again").bounding_box()["width"] >= 44
-    assert white() is False
     find.click()
     page.wait_for_url("**/who-lives-here/")
     page.wait_for_selector(".choice")  # a first game starts right away
