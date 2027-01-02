@@ -111,6 +111,7 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     letters on a phone), so a little sky with a sun and clouds may stay above the staff.
 
 ## Home page (index.html, home.css) — tests/e2e/test_home.py
+A device that has never played opens on the first game in start.md instead; "More games" there shows the page below.
 46. Meet the Friends is one big tile with a yellow "Start free" button, so a new parent or kid knows where to tap. The
     other two games are smaller: side by side under it when held upright, stacked beside it when on its side. Together
     the tiles fill an iPad or laptop screen. The sea, a sand beach and the land's grass run along the bottom edge.
