@@ -24,7 +24,7 @@ def test_games_work_offline_after_one_visit(page, base_url, browser_setup):
         for path in PAGES:
             page.goto(base_url + path)
             assert page.locator("h1").inner_text() in ("Note Friends", "Meet the Friends", "Who Lives Here?", "Note Flash", "Friends' Shop",
-                                                       "Learn the notes one at a time.")
+                                                       "Learn the notes one at a time.", "Made by the husband of a piano teacher, for her students.")
         # and a game still plays
         page.goto(base_url + "note-flash/")
         page.click("#playBtn")

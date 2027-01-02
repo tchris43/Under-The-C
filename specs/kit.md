@@ -27,7 +27,9 @@ What every game relies on. Tests: `tests/unit/notes.test.js`, `tests/unit/logic.
     The site is called "Note Friends" wherever a user sees it: the home heading, every page's tab title and the
     home-screen name (the repo, web address and counter keep the name Under the C, and Meet the Friends uses it for its sea view). Under the home heading, the
     line "Learn the notes one at a time". The first game is "Meet the Friends", labelled "1. Start here".
-    A quiet "© 2026 Note Friends" sits beside the For parents link on the home page and at the foot of the parents page.
+    A quiet "© 2026 Note Friends" sits beside the For parents and About links on the home page and at the foot of the parents page.
+    Any page's link, pasted in a message or a post, shows the same preview: `icons/link-preview.png` (drawn from the kit,
+    1200 by 630), the name and one line. These are plain tags in the page; nothing is loaded from them on our site.
 
 ## Offline app (sw.js, kit/offline.js, manifest.webmanifest)
 17. After one visit, every page opens and plays with no internet (tests/e2e/test_offline.py).
@@ -120,8 +122,8 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     Meet the Friends, "2. Play" Who Lives Here? and "3. Play" Note Flash.
 50. Under them, a "Coming next in the full version" row: steps and skips (made, but locked on the public site), then the same
     list as the ad (intervals, sharps and flats, loud and soft, musical terms, famous composers), each a small drawing with
-    its words and no box around it, a button that opens the box in unlock.md, and a "Join the waitlist" button that opens
-    the sign-up form on Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
+    its words and no box around it, a button that opens the box in unlock.md. A "Join the waitlist" button at the top of the page, above the
+    games and quieter than "Start free", so it is seen without scrolling even on a small phone, opens the sign-up form on Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
 51. Everything is on the first screen with no scrolling, at every size in 37.
 52. The iPad offline tip shows on an iPad or laptop, not on a phone.
 

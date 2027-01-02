@@ -105,12 +105,31 @@ def test_home_lists_whats_coming_up_and_links_out_to_the_sign_up_form(page, base
     for topic in ["Steps and skips", "Intervals", "Sharps and flats", "Loud and soft", "Musical terms", "Famous composers"]:
         button = soon.get_by_role("button", name=topic)
         assert button.is_visible() and button.locator("svg").count() == 1
-    link = soon.get_by_role("link", name="Join the waitlist")
+    link = page.locator(".hero").get_by_role("link", name="Join the waitlist")
+    assert page.get_by_role("link", name="Join the waitlist").count() == 1
     assert link.get_attribute("href") == FORM
     assert link.get_attribute("target") == "_blank"
     assert set(link.get_attribute("rel").split()) >= {"noopener", "noreferrer"}
     assert page.locator("iframe, form, input").count() == 0
     clean(page)
+
+
+@pytest.mark.parametrize("size", [(1080, 740), (810, 1000), (390, 664), (375, 553)],
+                         ids=["ipad-landscape", "ipad-portrait", "phone-in-safari", "small-phone-in-safari"])
+def test_the_waitlist_button_and_start_free_are_both_seen_without_scrolling(browser_setup, base_url, size):
+    # Counter-example: the button down in "Coming next", under the fold on a phone once Safari's bars take their share.
+    browser, _ = browser_setup
+    context = browser.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=True)
+    page = context.new_page()
+    try:
+        page.goto(base_url)
+        join = page.get_by_role("link", name="Join the waitlist").bounding_box()
+        assert join["height"] >= 36
+        assert join["y"] + join["height"] <= page.locator("nav.games").bounding_box()["y"] + 1, "above the games"
+        start = page.locator(".first .go").bounding_box()
+        assert start["y"] + start["height"] <= size[1]
+    finally:
+        context.close()
 
 
 def test_home_has_the_parents_link_and_copyright(page, base_url):
