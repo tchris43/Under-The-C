@@ -1,7 +1,7 @@
 """A new visitor opens straight on Meet the Friends and is led on to the game (specs/kit.md 51a, under-the-sea.md 1b, 1c)."""
 import pytest
 
-from helpers import names, sent_from
+from helpers import answer_who, names, sent_from
 
 SIZES = {"ipad-side": (1080, 740), "ipad-upright": (810, 1000), "big-ipad": (1366, 1024), "phone": (390, 844),
          "phone-in-safari": (390, 664), "small-phone-in-safari": (375, 553)}
@@ -59,18 +59,23 @@ def test_a_device_that_has_played_opens_on_the_games(newcomer, base_url, key, va
 
 
 @pytest.mark.parametrize("newcomer", SIZES, indirect=True)
-def test_three_friends_bring_up_the_way_to_the_game_and_everything_fits(newcomer, base_url):
+def test_play_is_there_from_the_start_and_brightens_after_three_friends(newcomer, base_url):
     # Counter-example: a visitor taps friends for a while and never finds the game, or has to scroll to the button.
     page = newcomer
     open_as_new(page, base_url)
-    find = page.locator("#findBtn")
+    find = page.locator("#playBtn")
 
     def fits():
         assert page.evaluate("document.documentElement.scrollHeight <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth + 1")
+        box = find.bounding_box()
+        assert box["y"] + box["height"] <= page.viewport_size["height"], "Play is on the screen"
+
+    def white():
+        return "soft" in find.get_attribute("class").split()
     fits()
     for i in (0, 3, 3):
         page.click(f'#piano .wkey[data-i="{i}"]')
-        assert find.is_hidden(), "the same friend twice is still two friends"
+        assert white(), "the same friend twice is still two friends"
     before = page.locator(".wkey").first.bounding_box()
     page.click('#piano .wkey[data-i="3"]')
     for i in (1, 2, 4, 5, 6, 7, 3):
@@ -81,10 +86,30 @@ def test_three_friends_bring_up_the_way_to_the_game_and_everything_fits(newcomer
     box, card = find.bounding_box(), page.locator("#card").bounding_box()
     assert box["height"] >= 44 and box["x"] + box["width"] <= card["x"] + card["width"] and box["y"] + box["height"] <= card["y"] + card["height"]
     assert find.evaluate("e => e.scrollWidth <= e.clientWidth + 1"), "its words fit inside it"
-    assert "soft" in page.locator("#nextBtn").get_attribute("class")
+    reward = page.locator("#reward").bounding_box()
+    apart = reward["x"] + reward["width"] <= box["x"] + 1 or reward["y"] + reward["height"] <= box["y"] + 1
+    assert apart and page.locator("#rewardText").inner_text() == "Find a friend to earn your first star"
+    assert page.get_by_role("button", name="Again").bounding_box()["width"] >= 44
+    assert white() is False
     find.click()
     page.wait_for_url("**/who-lives-here/")
     page.wait_for_selector(".choice")  # a first game starts right away
+
+
+def test_the_star_it_promises_is_the_star_a_kid_gets(newcomer, base_url):
+    # Counter-example: it says "your first star" and finding a friend gives none, or a kid with stars is told it's the first.
+    page = newcomer
+    open_as_new(page, base_url)
+    for i in range(3):
+        page.click(f'#piano .wkey[data-i="{i}"]')
+    page.click("#playBtn")
+    page.wait_for_selector(".choice")
+    answer_who(page)
+    page.wait_for_function("+document.querySelector('#starCount span').textContent >= 1")
+    page.goto(base_url + "under-the-sea/")
+    for i in range(3):
+        page.click(f'#piano .wkey[data-i="{i}"]')
+    assert page.locator("#rewardText").inner_text() == "Find friends to earn more stars"
 
 
 def fresh_visit(taps, tap_find=False):
@@ -94,7 +119,7 @@ def fresh_visit(taps, tap_find=False):
         for i in range(taps):
             page.click(f'#piano .wkey[data-i="{i}"]')
         if tap_find:
-            page.click("#findBtn")
+            page.click("#playBtn")
             page.wait_for_url("**/who-lives-here/")
     return visit
 

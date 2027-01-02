@@ -11,7 +11,7 @@ import { $, radioGroup, memory, hasKeyboard, reducedMotion, replay } from '../ki
 import { enableOffline } from '../kit/offline.js';
 import { countVisit } from '../kit/plays.js';
 import { worldMarkup } from '../kit/world.js';
-import '../kit/rewards.js'; // dresses the friends in what this kid bought
+import { load } from '../kit/rewards.js'; // importing it also dresses the friends in what this kid bought
 
 const INK = '#2A2238';
 // AUDIT: BLEED must exceed the widest letterbox gap; 2000 drawing units covers any screen we target.
@@ -154,7 +154,7 @@ function buildPiano() {
 /* ---------- Every input ends up here ---------- */
 /** Friends met since this page opened. @type {Set<number>} */
 const met = new Set();
-/** After this many friends, a big button invites the kid on to Who Lives Here? */
+/** Play is there from the start, in white; after this many friends it turns bright yellow. */
 const READY = 3;
 /** @param {number} i  @param {{ sound?: boolean }} [opts] */
 function onNote(i, { sound = true } = {}) {
@@ -164,7 +164,7 @@ function onNote(i, { sound = true } = {}) {
   met.add(i);
   countVisit('started');
   if (visible().every(f => met.has(f))) countVisit('met-friends');
-  if (met.size >= READY) { $('#findBtn').hidden = false; $('#nextBtn').classList.add('soft'); } // knows a few friends: time to play, and one yellow button
+  if (met.size >= READY) $('#playBtn').classList.remove('soft');
   if (!state.touched) { state.touched = true; $('#hint').classList.add('gone'); }
 }
 
@@ -325,7 +325,8 @@ phoneWidth.addEventListener('change', leaveEveryoneOnAPhone);
 
 /* ---------- Buttons ---------- */
 // Going on to the game after meeting a friend also finishes the introduction; going straight past it doesn't.
-['#nextBtn', '#findBtn'].forEach(b => $(b).addEventListener('click', () => { if (met.size) countVisit('met-friends'); }));
+$('#playBtn').addEventListener('click', () => { if (met.size) countVisit('met-friends'); });
+if (load().earned) $('#rewardText').textContent = 'Find friends to earn more stars';
 $('#replayBtn').addEventListener('click', () => onNote(state.sel));
 let parading = false;
 $('#paradeBtn').addEventListener('click', async () => {
