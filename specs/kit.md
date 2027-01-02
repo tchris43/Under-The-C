@@ -114,7 +114,10 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
 46. Meet the Friends is one big tile with a yellow "Start free" button, so a new parent or kid knows where to tap. The
     other two games are smaller: side by side under it when held upright, stacked beside it when on its side. Together
     the tiles fill an iPad or laptop screen. The sea, a sand beach and the land's grass run along the bottom edge.
-47. On a phone each tile's three friends sit in one row, and its label is a snug pill, not a bar across the card.
+46a. That first tile makes the ad's promise before anything else: "Letters are hard. Animals are easy.", then the idea in one
+    picture on the games' own staff (the note E on its line, Ellie Elephant on the same line, and the letter E), with
+    "Ellie Elephant lives there. So it's an E!" under it. The staff's lines run across the whole picture at every size.
+47. On a phone each of the two smaller tiles' three friends sit in one row, and its label is a snug pill, not a bar across the card.
 48. The very bottom of the page is left free for a small link.
 
 ## One home page, and what is coming soon (index.html, home.css) — tests/e2e/test_home.py
