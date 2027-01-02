@@ -8,7 +8,7 @@ def test_says_who_made_it_and_leads_to_the_first_game(page, base_url):
     page.goto(base_url + "about/")
     assert page.locator("h1").inner_text() == "Made by the husband of a piano teacher, for her students."
     assert page.get_by_role("link", name="For parents").get_attribute("href") == "../parents/"
-    assert page.get_by_role("link", name="All games").get_attribute("href") == "../"
+    assert page.get_by_role("link", name="All games").get_attribute("href") == "../?games"
     page.get_by_role("link", name="Meet the Friends").click()
     page.wait_for_url("**/under-the-sea/")
     clean(page)

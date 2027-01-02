@@ -111,14 +111,10 @@ Rules tests: `tests/unit/settings.test.js`. Screen tests: `tests/e2e/test_setup_
     letters on a phone), so a little sky with a sun and clouds may stay above the staff.
 
 ## Home page (index.html, home.css) — tests/e2e/test_home.py
-A device that has never played opens on the first game in start.md instead; "More games" there shows the page below.
 46. Meet the Friends is one big tile with a yellow "Start free" button, so a new parent or kid knows where to tap. The
     other two games are smaller: side by side under it when held upright, stacked beside it when on its side. Together
     the tiles fill an iPad or laptop screen. The sea, a sand beach and the land's grass run along the bottom edge.
-46a. That first tile makes the ad's promise before anything else: "Letters are hard. Animals are easy.", then the idea in one
-    picture on the games' own staff (the note E on its line, Ellie Elephant on the same line, and the letter E), with
-    "Ellie Elephant lives there. So it's an E!" under it. The staff's lines run across the whole picture at every size.
-47. On a phone each of the two smaller tiles' three friends sit in one row, and its label is a snug pill, not a bar across the card.
+47. On a phone each tile's three friends sit in one row, and its label is a snug pill, not a bar across the card.
 48. The very bottom of the page is left free for a small link.
 
 ## One home page, and what is coming soon (index.html, home.css) — tests/e2e/test_home.py
@@ -129,6 +125,10 @@ A device that has never played opens on the first game in start.md instead; "Mor
     its words and no box around it, a button that opens the box in unlock.md. A "Join the waitlist" button at the top of the page, above the
     games and quieter than "Start free", so it is seen without scrolling even on a small phone, opens the sign-up form on Google Forms in a new tab and passes nothing to it (no referrer). Nothing from Google is on our page.
 51. Everything is on the first screen with no scrolling, at every size in 37.
+51a. A device where nothing was ever tapped in a game skips this page: it opens straight on Meet the Friends, so a visitor from
+    the ad has nothing to choose (Taylor 2027-01-02). The visit still counts as "visit-home", once, before it goes on, and this page
+    never flashes by. Every "Games" link brings it up as usual (its link carries ?games), and so does any visit after the first
+    tap on a friend. Adding ?new to the link shows what a new visitor sees.
 52. The iPad offline tip shows on an iPad or laptop, not on a phone.
 
 ## Stars, outfits and this week (kit/rewards.js) — specs/my-stars.md

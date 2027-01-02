@@ -16,7 +16,6 @@ const FILES = [
   'index.html',
   'home.css',
   'home.js',
-  'start.js',
   'favicon.svg',
   'manifest.webmanifest',
   'icons/apple-touch-icon.png',

@@ -44,7 +44,7 @@ def test_next_finishes_the_friends_only_after_meeting_one(browser_setup, friends
     def visit(page, site):
         page.goto(site + SEA)
         meet(page, *friends)
-        page.click("#nextBtn")
+        page.click("#playBtn")
         page.wait_for_url("**/who-lives-here/")
     assert names(sent_from(browser_setup, "/", visit)) == counts
 

@@ -242,14 +242,14 @@ def test_it_says_under_the_c_and_leads_on_to_the_game(browser_setup, base_url, s
         assert page.locator('#sectionSeg button[data-v="sea"]').inner_text() == "Under the C"
         assert "below middle C" in page.locator("#seaTag").text_content()
         assert "under the C!" in page.locator("#cardStory").inner_text()
-        box = page.locator("#nextBtn").bounding_box()
+        box = page.locator("#playBtn").bounding_box()
         assert box["height"] >= 44 and box["x"] + box["width"] <= size[0], "a full-size button on screen"
         for other in ("h1", "#paradeBtn", "#sectionSeg"):
             o = page.locator(other).bounding_box()
             apart = (o["x"] + o["width"] <= box["x"] or box["x"] + box["width"] <= o["x"]
                      or o["y"] + o["height"] <= box["y"] or box["y"] + box["height"] <= o["y"])
-            assert apart, f"Next covers {other}"
-        page.click("#nextBtn")
+            assert apart, f"Play covers {other}"
+        page.click("#playBtn")
         page.wait_for_url("**/who-lives-here/")
     finally:
         context.close()
